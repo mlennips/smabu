@@ -6,20 +6,21 @@ ARG LAUNCHING_FROM_VS
 ARG FINAL_BASE_IMAGE=${LAUNCHING_FROM_VS:+aotdebug}
 
 # Diese Stufe wird verwendet, wenn sie von VS im Schnellmodus ausgeführt wird (Standardeinstellung für Debugkonfiguration).
-FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS base
+FROM mcr.microsoft.com/dotnet/aspnet:11.0 AS base
 USER app
 WORKDIR /app
 EXPOSE 8080
 
 
 # Diese Stufe wird zum Erstellen des Dienstprojekts verwendet.
-FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
 # Installieren Sie clang/zlib1g-dev-Abhängigkeiten für die Veröffentlichung unter nativ
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
     clang zlib1g-dev
 ARG BUILD_CONFIGURATION=Release
 WORKDIR /src
+COPY ["Directory.Packages.props", "./"]
 COPY ["src/LIT.Smabu.API/LIT.Smabu.API.csproj", "src/LIT.Smabu.API/"]
 RUN dotnet restore "./src/LIT.Smabu.API/LIT.Smabu.API.csproj"
 COPY . .
@@ -41,7 +42,7 @@ RUN apt-get update \
 USER app
 
 # Diese Stufe wird in der Produktion oder bei Ausführung von VS im regulären Modus verwendet (Standard, wenn die Debugkonfiguration nicht verwendet wird).
-FROM ${FINAL_BASE_IMAGE:-mcr.microsoft.com/dotnet/runtime-deps:8.0} AS final
+FROM ${FINAL_BASE_IMAGE:-mcr.microsoft.com/dotnet/runtime-deps:11.0} AS final
 WORKDIR /app
 EXPOSE 8080
 COPY --from=publish /app/publish .

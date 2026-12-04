@@ -1,7 +1,8 @@
 using LIT.Smabu.UseCases;
 using LIT.Smabu.Domain;
 using LIT.Smabu.Infrastructure;
-using Microsoft.OpenApi.Models;
+using Microsoft.OpenApi;
+using Scalar.AspNetCore;
 using LIT.Smabu.API.Endpoints;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
@@ -94,8 +95,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 
 builder.Services.AddMemoryCache();
 builder.Services.AddAuthorization();
-builder.Services.AddEndpointsApiExplorer();
-AddSwagger(builder, azureClientId);
+AddOpenApiDocument(builder);
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddInfrastructureServices(builder.Configuration);
 builder.Services.AddDomainServices();
@@ -105,17 +105,8 @@ WebApplication app = builder.Build();
 
 if (app.Environment.IsDevelopment())
 {
-    app.UseSwagger(c =>
-    {
-        c.RouteTemplate = "swagger/{documentName}/swagger.{json|yaml}";
-    });
-    app.UseSwaggerUI(options =>
-    {
-        options.OAuthAppName("Swagger Client");
-        options.OAuthClientId(azureClientId);
-        options.OAuthClientSecret(azureClientSecret);
-        options.OAuthUseBasicAuthenticationWithAccessCodeGrant();
-    });
+    app.MapOpenApi();
+    app.MapScalarApiReference(options => options.AddPreferredSecuritySchemes("Bearer"));
 }
 
 app.SeedDatabaseAsync().GetAwaiter();
@@ -138,34 +129,31 @@ app.RegisterFinancialEndpoints();
 
 app.Run();
 
-static void AddSwagger(WebApplicationBuilder builder, string azureClientId)
+static void AddOpenApiDocument(WebApplicationBuilder builder)
 {
-    builder.Services.AddSwaggerGen(c =>
+    builder.Services.AddOpenApi(options =>
     {
-        Dictionary<string, string> scopes = builder.Configuration["DownstreamApi:Scopes"]?.Split(' ')?.ToDictionary(x => x) ?? [];
-        scopes.Add($"api://{azureClientId}/access_as_user", "Access application on user behalf");
-        c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+        options.AddDocumentTransformer((document, _, _) =>
         {
-            In = ParameterLocation.Header,
-            Description = "Please enter token",
-            Name = "Authorization",
-            Type = SecuritySchemeType.Http,
-            BearerFormat = "JWT",
-            Scheme = "bearer"
-        });
-        c.AddSecurityRequirement(new OpenApiSecurityRequirement
-        {
+            document.Components ??= new OpenApiComponents();
+            document.Components.SecuritySchemes = new Dictionary<string, IOpenApiSecurityScheme>
             {
-                new OpenApiSecurityScheme
+                ["Bearer"] = new OpenApiSecurityScheme
                 {
-                    Reference = new OpenApiReference
-                    {
-                        Type=ReferenceType.SecurityScheme,
-                        Id="Bearer"
-                    }
-                },
-                Array.Empty<string>()
-            }
+                    Description = "Please enter token",
+                    Type = SecuritySchemeType.Http,
+                    BearerFormat = "JWT",
+                    Scheme = "bearer"
+                }
+            };
+            document.Security =
+            [
+                new OpenApiSecurityRequirement
+                {
+                    [new OpenApiSecuritySchemeReference("Bearer", document)] = []
+                }
+            ];
+            return Task.CompletedTask;
         });
     });
 }

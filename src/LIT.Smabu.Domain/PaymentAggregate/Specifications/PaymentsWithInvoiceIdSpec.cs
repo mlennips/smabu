@@ -5,5 +5,5 @@ using System.Linq;
 
 namespace LIT.Smabu.Domain.PaymentAggregate.Specifications
 {
-    public class PaymentsWithInvoiceIdSpec(InvoiceId[] invoiceIds) : Specification<Payment>(x => invoiceIds.Contains(x.InvoiceId));
+    public class PaymentsWithInvoiceIdSpec(InvoiceId[] invoiceIds) : Specification<Payment>(x => Enumerable.Contains(invoiceIds, x.InvoiceId));
 }
