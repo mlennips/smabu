@@ -11,3 +11,6 @@ csharp_style_var_for_built_in_types = true
 
 # IDE0005: Generate documentation file
 dotnet_diagnostic.IDE0005.severity = none
+
+# CA1860: Count > 0 anstatt .Any()
+dotnet_diagnostic.CA1860.severity = none
