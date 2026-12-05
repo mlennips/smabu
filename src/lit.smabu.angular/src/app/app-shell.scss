@@ -1,0 +1,67 @@
+:host {
+  display: block;
+  min-height: 100dvh;
+}
+
+.app-shell {
+  min-height: 100dvh;
+}
+
+mat-sidenav {
+  width: min(18rem, 85vw);
+}
+
+.app-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.app-toolbar svg {
+  fill: none;
+  height: 1.5rem;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-width: 2;
+  width: 1.5rem;
+}
+
+.brand {
+  color: inherit;
+  font-weight: 600;
+  margin-inline-start: 0.75rem;
+  text-decoration: none;
+}
+
+.toolbar-spacer {
+  flex: 1;
+}
+
+.local-badge {
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  line-height: 1;
+  padding: 0.4rem 0.65rem;
+}
+
+.main-content {
+  margin-inline: auto;
+  max-width: 76rem;
+  min-height: calc(100dvh - 9rem);
+  padding: clamp(1.25rem, 4vw, 3rem);
+  width: 100%;
+}
+
+.app-footer {
+  color: var(--mat-sys-on-surface-variant);
+  font-size: 0.8rem;
+  padding: 1rem clamp(1.25rem, 4vw, 3rem);
+  text-align: center;
+}
+
+@media (max-width: 40rem) {
+  .local-badge {
+    display: none;
+  }
+}

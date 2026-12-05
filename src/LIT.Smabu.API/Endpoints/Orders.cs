@@ -30,19 +30,22 @@ namespace LIT.Smabu.API.Endpoints
                 await mediator.SendAndMatchAsync(command,
                     onSuccess: Results.Ok,
                     onFailure: Results.BadRequest))
-                .Produces<OrderId>();
+                .Produces<OrderId>()
+                .Produces<ErrorDetail>(StatusCodes.Status400BadRequest);
 
             api.MapGet("/", async (IMediator mediator) =>
                 await mediator.SendAndMatchAsync(new ListOrdersQuery(),
                     onSuccess: Results.Ok,
                     onFailure: Results.BadRequest))
-                .Produces<OrderDTO[]>();
+                .Produces<OrderDTO[]>()
+                .Produces<ErrorDetail>(StatusCodes.Status400BadRequest);
 
             api.MapGet("/{orderId}", async (IMediator mediator, Guid orderId, bool withItems = false) =>
                 await mediator.SendAndMatchAsync(new GetOrderQuery(new(orderId)),
                     onSuccess: Results.Ok,
                     onFailure: Results.BadRequest))
-                .Produces<OrderDTO[]>();
+                .Produces<OrderDTO>()
+                .Produces<ErrorDetail>(StatusCodes.Status400BadRequest);
 
             api.MapPut("/{orderId}", async (IMediator mediator, Guid orderId, UpdateOrderCommand command) =>
                 await mediator.SendAndMatchAsync(command,

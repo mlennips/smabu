@@ -5,13 +5,15 @@ This project serves as a practical exercise to explore Domain-Driven Design (DDD
 - Implementation of Domain-Driven Design (DDD) principles
 - Clean architecture promoting separation of concerns
 - Minimal API structure for streamlined development
-- React Single Page Application (SPA) 
+- React Single Page Application (SPA), retained during the gradual migration to Angular
+- Angular Single Page Application (SPA) foundation with Angular Material
 - RESTful API endpoints for client-server communication
 
 ## Technologies Used
 - ASP.NET Core: A cross-platform framework for building modern web applications.
 - Minimal API: A simplified way to build APIs with ASP.NET Core.
-- React/TypeScript: For the front-end SPA.
+- React/TypeScript: Existing front-end SPA, retained during migration.
+- Angular/TypeScript: New front-end SPA, migrated incrementally.
 - Azure CosmosDB: Database for persistence.
 
 ## Architecture
@@ -26,6 +28,22 @@ The project follows a Clean Architecture pattern, which includes:
 - Mediator
 - Command
 - CQRS (Approach)
+
+## Angular local development
+
+The Angular workspace is in `src/lit.smabu.angular` and uses Node.js 24 and npm 11.
+
+```powershell
+cd src\lit.smabu.angular
+npm ci
+npm start
+```
+
+Open `http://localhost:4200`; the configured API base URL is `http://localhost:5100`. To run Angular with the existing React app and API through Aspire, use `dotnet run --project src\LIT.Smabu.AppHost\LIT.Smabu.AppHost.csproj`. React remains available as a separate AppHost resource.
+
+**Data safety:** A normal API/AppHost start currently runs Cosmos seeding and a legacy import. Verify the active Cosmos configuration and a recoverable backup before starting the full AppHost. Starting the Angular dev server alone does not start the API.
+
+Run the Angular checks from its workspace: `npm run lint`, `npm test`, and `npm run build`. Regenerate the API client from the repository root with `dotnet tool restore` and `scripts\generate-api-client.ps1` after building the API.
 
 # Custom License Agreement for smabu
 

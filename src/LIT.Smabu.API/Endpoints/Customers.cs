@@ -23,7 +23,8 @@ namespace LIT.Smabu.API.Endpoints
                 await mediator.SendAndMatchAsync(command,
                     onSuccess: Results.Ok,
                     onFailure: Results.BadRequest))
-                .Produces<CustomerId>(StatusCodes.Status200OK);
+                .Produces<CustomerId>(StatusCodes.Status200OK)
+                .Produces<ErrorDetail>(StatusCodes.Status400BadRequest);
 
             api.MapGet("/", async (IMediator mediator) =>
                 await mediator.SendAndMatchAsync(new ListCustomersQuery(),
@@ -41,7 +42,8 @@ namespace LIT.Smabu.API.Endpoints
                 await mediator.SendAndMatchAsync(command,
                     onSuccess: Results.NoContent,
                     onFailure: Results.BadRequest))
-                .Produces(StatusCodes.Status204NoContent);
+                .Produces(StatusCodes.Status204NoContent)
+                .Produces<ErrorDetail>(StatusCodes.Status400BadRequest);
 
             api.MapDelete("/{customerId}", async (IMediator mediator, Guid customerId) =>
                 await mediator.SendAndMatchAsync(new DeleteCustomerCommand(new(customerId)),

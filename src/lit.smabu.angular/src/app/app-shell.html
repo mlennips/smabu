@@ -1,0 +1,31 @@
+<mat-sidenav-container class="app-shell">
+  <mat-sidenav #navigation mode="over" aria-label="Anwendungsnavigation">
+    <mat-nav-list>
+      <a mat-list-item routerLink="/dashboard" routerLinkActive="active" (click)="navigation.close()">
+        Übersicht
+      </a>
+      <a mat-list-item routerLink="/project-info" routerLinkActive="active" (click)="navigation.close()">
+        Projektinfo
+      </a>
+    </mat-nav-list>
+  </mat-sidenav>
+
+  <mat-sidenav-content>
+    <mat-toolbar class="app-toolbar">
+      <button mat-icon-button aria-label="Navigation öffnen" (click)="navigation.toggle()">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M3 6h18M3 12h18M3 18h18" />
+        </svg>
+      </button>
+      <a class="brand" routerLink="/dashboard">Smabu</a>
+      <span class="toolbar-spacer"></span>
+      <span class="local-badge">Lokale Entwicklung</span>
+    </mat-toolbar>
+
+    <main id="main-content" class="main-content">
+      <router-outlet />
+    </main>
+
+    <footer class="app-footer">Smabu · Angular-Migration</footer>
+  </mat-sidenav-content>
+</mat-sidenav-container>

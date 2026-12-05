@@ -15,4 +15,10 @@ builder.AddJavaScriptApp("web", "../lit.smabu.react", runScriptName: "dev")
                  .WithEnvironment("VITE_API_URL", "http://localhost:5100")
                  .WaitFor(api);
 
+builder.AddJavaScriptApp("angular", "../lit.smabu.angular", runScriptName: "start")
+                 .WithHttpEndpoint(targetPort: 4200, name: "angular-http")
+                 .WithExternalHttpEndpoints()
+                 .WithReference(api)
+                 .WaitFor(api);
+
 builder.Build().Run();

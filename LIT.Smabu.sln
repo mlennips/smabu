@@ -1,7 +1,7 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 18
-VisualStudioVersion = 18.12.12412.261 stable
+VisualStudioVersion = 18.12.12412.261
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "LIT.Smabu.Domain", "src\LIT.Smabu.Domain\LIT.Smabu.Domain.csproj", "{36EF87E5-B71D-49FD-A33D-6637E00F2D3E}"
 EndProject
@@ -45,6 +45,8 @@ Project("{E24C65DC-7377-472B-9ABA-BC803B73C61A}") = "lit.smabu.react", "src\lit.
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LIT.Smabu.AppHost", "src\LIT.Smabu.AppHost\LIT.Smabu.AppHost.csproj", "{130E4FB4-C18E-ED45-4E91-E6A87BB794D2}"
 EndProject
+Project("{54A90642-561A-4BB1-A94E-469ADEE60C69}") = "lit.smabu.angular", "src\lit.smabu.angular\lit.smabu.angular.esproj", "{05D7E5E4-BDEE-3410-EF92-A06158326BF6}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -78,6 +80,8 @@ Global
 		{130E4FB4-C18E-ED45-4E91-E6A87BB794D2}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{130E4FB4-C18E-ED45-4E91-E6A87BB794D2}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{130E4FB4-C18E-ED45-4E91-E6A87BB794D2}.Release|Any CPU.Build.0 = Release|Any CPU
+		{05D7E5E4-BDEE-3410-EF92-A06158326BF6}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{05D7E5E4-BDEE-3410-EF92-A06158326BF6}.Release|Any CPU.ActiveCfg = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -90,6 +94,7 @@ Global
 		{07EAD7AF-E9C9-4C73-A9E9-BEB57747EEC2} = {5F0B7E6C-35E9-4B94-A607-63F48BB64AB1}
 		{0A57BB55-31F3-108A-A3B8-E4B4BF6AE002} = {9BC799CB-FA00-4C6C-87DC-DC3648FFC5F8}
 		{130E4FB4-C18E-ED45-4E91-E6A87BB794D2} = {9BC799CB-FA00-4C6C-87DC-DC3648FFC5F8}
+		{05D7E5E4-BDEE-3410-EF92-A06158326BF6} = {9BC799CB-FA00-4C6C-87DC-DC3648FFC5F8}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {C7F066E4-6DD5-4713-AAD8-6D72AEE7D53C}

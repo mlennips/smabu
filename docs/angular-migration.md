@@ -42,7 +42,7 @@ Status je Paket: **Offen**, **In Arbeit**, **Technisch geprüft**, **Abgenommen*
 
 ### AP 0 – Bestandsaufnahme und Festlegungen
 
-**Status:** Offen  
+**Status:** In Arbeit
 **Abhängigkeiten:** keine
 
 - Inventar der Seiten, Felder, Aktionen, Validierungen, Routen, Sonderfälle und Schnittstellen erstellen; vorhandene Funktionen von Platzhaltern unterscheiden.
@@ -50,24 +50,40 @@ Status je Paket: **Offen**, **In Arbeit**, **Technisch geprüft**, **Abgenommen*
 - Bewusste Vereinfachungen und bestehende Fehler gesondert erfassen; keine fachlichen Funktionen stillschweigend streichen.
 - Kompatible, unterstützte Versionen für Angular, Node.js, Angular Material und NSwag anhand der zum Umsetzungszeitpunkt geltenden Anforderungen auswählen.
 
+**Zwischenstand der Bestandsaufnahme (Codeprüfung, 2026-12-05):**
+
+- **Bereiche und Abläufe:** Willkommen/Dashboard und Umsatzübersicht; Kunden; Katalog, Gruppen und Artikel; Angebote mit Positionen und PDF; Aufträge mit Referenzen; Rechnungen mit Positionen, Reihenfolge, Freigabe/Rücknahme und PDF; Zahlungen; Jahresabschlüsse mit Einnahmen/Ausgaben, Transaktionsimport, Abschluss und Wiederöffnung; Profil über Microsoft Graph.
+- **Erfasste Felder, vorläufig und nicht vollständig:** Kundenname, Nummer, Branche, Währung, USt-ID, Anschrift, Kommunikation und Corporate Design; Angebot/Rechnung mit Kunde, Währung/Steuer, Datumsangaben und Positionen; Positionen mit Katalogauswahl, Beschreibung, Menge, Einheit und Preis; Aufträge mit Kunde, Datum, Name, Deadline, Bündel-ID, Beschreibung und Referenzen; Zahlungen mit Richtung, Beteiligten, Referenzen, Betrag, Fälligkeit und Status; Jahresabschluss mit Geschäftsjahr/Zeitraum sowie kategorisierten Transaktionen. Validierungen, Auswahlwerte und sämtliche bedingten Felder müssen noch seitenweise geprüft werden.
+- **Routen und Schnittstellen:** React-Navigation enthält Listen-/Übersichtsseiten sowie Create-, Detail- und Delete-Routen, einschließlich verschachtelter Positionsrouten. Die API hat entsprechende Gruppen für customers, catalogs, offers, orders, invoices, payments, financial und dashboards sowie common/enums. Vertrag und tatsächliches Verhalten sind noch nicht vollständig abgeglichen.
+- **Platzhalter:** Auf Willkommen- und Umsatzübersicht existieren „Coming soon“-Inhalte (u. a. Auftragszahlen, Fortsetzen, Jahreskarten und Statistik); sie sind laut Leitplanke nicht zu übernehmen. Umsatzkennzahlen und vorhandene Diagramme bleiben im Umfang.
+- **Lokaler Start:** Aspire startet API auf Port 5100 und React/Vite auf Port 5173 und setzt `VITE_API_URL`. Der direkte API-Start und die React-Axios-Konfiguration verweisen auf Port 5035. CORS erlaubt in Development localhost-Origins; API-Basisadresse und Redirect-URIs sind noch konsistent festzulegen. React und Angular sollen zunächst getrennte lokale Adressen behalten.
+- **Daten und Startnebenwirkungen:** Der Nutzer bestätigt, derzeit nur die bestehende Cosmos-Datenbank zu verwenden; sie kann vorerst auch für die Migration weiterverwendet werden. Die API registriert `CosmosAggregateRepository`, das Datenbank und Container bei Bedarf anhand der Cosmos-Konfiguration erstellt. Der genaue konfigurierte Account wurde nicht technisch verifiziert. Beim API-Start werden Default-Katalog-Seeding und ein Import aus dem persönlichen Benutzerordner (`Environment.SpecialFolder.Personal` → `Smabu\Import\Backup.json`) angestoßen; nach erfolgreichem Import wird die Datei in `Backup.json.done` umbenannt. `SeedDatabaseAsync().GetAwaiter()` wartet den Task nicht ausdrücklich ab. Vor schreibenden Tests oder Eingriffen in bestehende Daten zuerst ein Backup und einen Wiederherstellungsweg verifizieren.
+- **Backup-Anforderung:** Der Nutzer wünscht eine Backup-Funktion. Vor Implementierung sind Umfang und Betriebsanforderungen festzulegen: manuell oder automatisch, Sicherungsziel, Aufbewahrung/Verschlüsselung, Berechtigungen und Protokollierung sowie insbesondere Wiederherstellung und deren sichere Tests. Bis dahin keine Backup-Implementierung oder schreibenden Tests gegen die einzige Cosmos-Datenbank.
+- **Anmeldung:** Der vorhandene React-Code verwendet MSAL; Graph-Aufrufe nutzen einen Access-Token. Die API hat eine eigene JWT-Validierung mit benutzerdefiniertem Handler und konfiguriertem symmetrischem Signaturschlüssel. Tokenfluss, Entra-Registrierung und Berechtigungen müssen in AP 3 gemeinsam geprüft werden; die Architektur wurde hier nicht sicherheitsgeprüft. Keine Geheimnisse in Dokumentation oder Frontend übernehmen.
+- **Test- und Werkzeuglage:** .NET-Testprojekte für Domain, Infrastructure und Architektur sind vorhanden. Das React-`package.json` bietet Build und Lint, aber kein Testskript. Node.js 24.11.0, npm 11.6.1 sowie .NET-SDK 10.0.400 und 11.0.100 sind verfügbar; Angular-/NSwag-Kompatibilität ist noch nicht ausgewählt oder geprüft. Keine Tests oder Dienste wurden im Rahmen dieser Bestandsaufnahme ausgeführt.
+- **Schutz vor Datenverlust:** Die bestehende Cosmos-Datenbank darf laut Nutzer zunächst weiterverwendet werden. Vor schreibenden Tests oder Änderungen an bestehenden Daten ein funktionierendes Backup samt Wiederherstellungsweg sicherstellen; keine Beleg- oder Finanzdaten ohne Zustimmung ändern. OpenAPI-Generierung/CI in AP 1 ohne reale Datenbank, Legacy-Import oder unbeabsichtigtes Seeding ermöglichen; ein Snapshot allein beweist keine Vertragsübereinstimmung.
+- **Übergang und Abnahme:** Separate lokale Adressen sind vorgesehen; Navigation zwischen migrierten und noch nicht migrierten Bereichen sowie Authentifizierungsübergänge vor AP 2 festlegen. Aufträge verknüpfen Rechnungen, deren UI erst in AP 7 migriert wird; Übergang in AP 6 berücksichtigen und Gesamtprozess nach AP 7 testen.
+
+**Noch offen in AP 0:** vollständige Feld-/Validierungs-/Sonderfallaufnahme anhand aller Seiten, technische Verifikation der Cosmos-Konfiguration und Berechtigungen, Backup-/Restore-Anforderungen und sicherer Testweg, konkret reproduzierbare Startanweisung sowie Auswahl kompatibler Angular-/NSwag-Versionen. Die obigen Angaben sind eine vorläufige Codeinventur, keine Laufzeitabnahme.
+
 **Abschluss:** Nachvollziehbare Funktions- und Testübersicht als Grundlage der Migration; offene Konfigurations- und Zugriffsfragen sind festgehalten.
 
 ### AP 1 – OpenAPI und NSwag
 
-**Status:** Offen  
+**Status:** In Arbeit
 **Abhängigkeiten:** AP 0
 
 - OpenAPI-Metadaten für den Kundenpilot sowie repräsentative Antwortarten prüfen und korrigieren: JSON, Validierungs-/Fehlerantworten, leere Erfolgsantworten und PDF/Blob.
 - Nullbarkeit, optionale Felder, Datums-/Zahlenformate, Statuscodes, Operationen und Dateiantworten mit dem tatsächlichen API-Verhalten vergleichen.
 - Eine zum API-Dokument und zu Angular kompatible NSwag-Version und Generator-Konfiguration erproben; generierte Clients und DTOs klar vom handgeschriebenen Code trennen.
-- Einen wiederholbaren Generierungs- und Prüfprozess für lokale Entwicklung und CI festlegen. Prüfen, wie OpenAPI ohne unbeabsichtigtes Seeding bereitgestellt wird; ein versionierter Snapshot ist eine Option, keine Vorentscheidung.
+- Wiederholbare Generierung und Vertragsprüfungen für lokale Entwicklung und CI einrichten. OpenAPI wird im isolierten Modus ohne Auth-Konfiguration, Seeding oder Legacy-Import bereitgestellt.
 - Die übrigen Endpunkte jeweils vor ihrer Migration prüfen; AP 1 bescheinigt nicht pauschal die Korrektheit aller Verträge.
 
 **Abschluss:** Client und DTOs lassen sich reproduzierbar erzeugen; repräsentative Antworten funktionieren und relevante Vertragsprüfungen laufen automatisiert.
 
 ### AP 2 – Angular-Grundgerüst
 
-**Status:** Offen  
+**Status:** Technisch geprüft
 **Abhängigkeiten:** AP 0; Integration des generierten Clients auf Grundlage von AP 1
 
 - Angular-Projekt parallel zu React erstellen; Material, responsives Layout und Routing einrichten.
@@ -177,15 +193,33 @@ Vorhandene Kennzahlen, Diagramme und Profil-/Microsoft-Graph-Funktion übernehme
 - **Entschieden:** Angular Material als bevorzugte Basis; optische Abweichungen von React sind erlaubt.
 - **Entschieden:** vorhandene Felder und nutzbare Funktionen übernehmen; leere Platzhalter vorerst ausblenden.
 - **Entschieden:** lokaler Betrieb und schrittweises Testen; React bis zur späteren Umstellungsentscheidung erhalten.
+- **Entschieden:** laut Nutzer wird derzeit nur die bestehende Cosmos-Datenbank verwendet; sie kann vorerst für die Migration weitergenutzt werden.
+- **Anforderung:** Backup-Funktion für die Cosmos-Daten; Zeitpunkt, Sicherungsziel, Aufbewahrung und Restore-Ablauf sind noch festzulegen.
 - **Zu klären:** konkrete Entra-Registrierung, API-Berechtigung, Tokenvalidierung und gegebenenfalls erforderliche Änderungen.
-- **Zu klären:** sichere und reproduzierbare OpenAPI-Erstellung trotz API-Start/Seeding sowie kompatible Generatorversion.
 - **Zu klären:** tatsächliche Testdaten, Chart-/Tabellenanforderungen und endgültige lokale Ports.
 - **Aufwand:** Frühere Schätzung von 8–14 Wochen Vollzeit war lediglich eine grobe Orientierung, keine Zusage. Nach AP 3 anhand der tatsächlichen Ergebnisse neu einschätzen.
 
 ## Arbeitsnotizen
 
-### 2026-12-05 – Planung
+### 2026-12-05 – AP 0 begonnen
 
-- Dieses Dokument als temporären Fahrplan und Notizbuch vereinbart; nach Abschluss entfernen.
-- Keine Umsetzung und keine technische Validierung der Migration im Rahmen der Planung erfolgt.
-- Nächster Schritt: AP 0 beginnen und Bestandsaufnahme ergänzen.
+- Die separate Prüfergänzung wurde in diesen Fahrplan integriert; es gibt damit eine maßgebliche Migrationsnotiz. Sie ist nach Abschluss der Migration zusammen mit diesem temporären Fahrplan zu entfernen, nachdem dauerhaft relevante Informationen übernommen wurden.
+- React-Navigation, exemplarische Formulare/Dashboards, API-Endpunktgruppen, Aspire-Start und Repository-/Seeding-Code wurden statisch geprüft. Der AP-0-Zwischenstand oben hält den daraus gewonnenen Funktionsumfang und die Risiken fest.
+- Verfügbare Versionen geprüft: Node.js 24.11.0, npm 11.6.1, .NET-SDKs 10.0.400 und 11.0.100.
+- Keine Dienste gestartet, keine Tests ausgeführt, keine Cloud-Konfiguration oder Daten verändert. Cosmos-Nutzung und Weiterverwendung der bestehenden Datenbank sind vom Nutzer bestätigt; technische Verifikation der Konfiguration, Backup-/Restore-Konzept, Entra-Einstellungen und vollständige Feld-/Validierungsübersicht bleiben offen.
+- Nächster Schritt: Backup-Anforderungen und Restore-Sicherheit konkretisieren und das UI-Inventar vervollständigen. Vor einem normalen API-Start weiterhin klären, ob die bestehenden Startnebenwirkungen (Datenbankzugriff, Seeding und Legacy-Import) in der vorhandenen Umgebung erwünscht und sicher sind.
+
+### AP 1 – OpenAPI und NSwag (Zwischenstand)
+
+- NSwag 14.8.0 ist als lokales .NET-Tool fixiert. `nswag.json` erzeugt ressourcenbezogene Angular-Services und DTOs unter `src\lit.smabu.angular\src\app\api\generated`; Angular-`InjectionToken` wird für aktuelle Angular-Versionen genutzt; generierten Code nicht manuell bearbeiten.
+- `scripts\generate-api-client.ps1` startet die gebaute API auf `127.0.0.1:5187` im OpenAPI-Generierungsmodus, aktualisiert den versionierten Snapshot und generiert den Client. Der Modus verwendet eine leere Bearer-Konfiguration ohne konfigurierte Signaturschlüssel, lässt die produktive Auth-Konfiguration, Seeding und Legacy-Import aus und gibt API-Fachrouten ohne Authentifizierung mit `401` zurück. Das Skript prüft diese Sperre, beendet den gestarteten Prozess und stellt seine Umgebungsvariablen wieder her.
+- Repräsentative falsche Erfolgsantworten und fehlende Fehlerantworten wurden für Kunden, Kataloge, Angebote, Aufträge und Rechnungen korrigiert. PDF-Endpunkte dokumentieren PDF-Inhalt als Binärdatei, damit NSwag Angular `Blob`-Antworten erzeugt; automatisierte Skriptprüfungen kontrollieren IDs, PDF-MIME/Schema, Kunden-Update-Statuscodes sowie öffentliche und geschützte Operationen.
+- Generierung und API-Build waren erfolgreich. Der Angular-Client wurde in AP 2 erfolgreich kompiliert; eine vollständige Vertragsprüfung aller Routen bleibt offen.
+
+### AP 2 – Angular-Grundgerüst (Ergebnis)
+
+- Angular 21, Angular Material 21, ESLint und Vitest sind im neuen Workspace `src\lit.smabu.angular` eingerichtet. React bleibt unverändert erhalten.
+- Die responsive Standalone-App enthält Material-Navigation, Dashboard- und Projektinfo-Route sowie einen Fallback. Der API-Client wird per Angular-`InjectionToken` konfiguriert; lokale API-Basis ist `http://localhost:5100`. Das Frontend enthält keine Geheimnisse.
+- Aspire startet Angular separat auf Zielport 4200 neben React auf 5173 und der bestehenden API auf 5100. Lokale Befehle und die API-Startnebenwirkungen sind in den READMEs festgehalten.
+- Verifikation: `npm ci`, `npm run lint`, `npm test` (2 Tests bestanden), `npm run build`, API-/AppHost-Build und ein HTTP-Smoke-Test für `/project-info` waren erfolgreich. Die vollständige Aspire-App wurde nicht gestartet, da der API-Start Cosmos-Seeding und Legacy-Import ausführt. Keine Cosmos-Daten wurden gelesen oder verändert.
+- `npm audit --omit=dev` meldet keine Produktionsabhängigkeitsprobleme. Der vollständige Audit findet 19 moderate und 1 hohe Warnung in Entwicklungsabhängigkeiten (`tar` unter Angular CLI). Eine automatische Korrektur würde einen nicht kompatiblen Downgrade auf Angular CLI 18 erfordern; daher wurde keine erzwungene Aktualisierung vorgenommen.
