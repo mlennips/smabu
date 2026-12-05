@@ -1,7 +1,7 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
-# Visual Studio Version 17
-VisualStudioVersion = 17.9.34607.119
+# Visual Studio Version 18
+VisualStudioVersion = 18.12.12412.261 stable
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "LIT.Smabu.Domain", "src\LIT.Smabu.Domain\LIT.Smabu.Domain.csproj", "{36EF87E5-B71D-49FD-A33D-6637E00F2D3E}"
 EndProject
@@ -11,7 +11,7 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "LIT.Smabu.Infrastructure", 
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "2. Application", "2. Application", "{5F0B7E6C-35E9-4B94-A607-63F48BB64AB1}"
 EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "3. Tests", "3. Tests", "{87D0AE3A-2318-4D78-A807-4C4DD69B2D8E}"
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "4. Tests", "4. Tests", "{87D0AE3A-2318-4D78-A807-4C4DD69B2D8E}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "LIT.Smabu.DomainTests", "src\LIT.Smabu.DomainTests\LIT.Smabu.DomainTests.csproj", "{93D0D0CD-64A4-4B41-80B1-3BFBF8B700A1}"
 EndProject
@@ -52,6 +52,8 @@ Project("{E24C65DC-7377-472B-9ABA-BC803B73C61A}") = "lit.smabu.react", "src\lit.
 	EndProjectSection
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LIT.Smabu.AppHost", "src\LIT.Smabu.AppHost\LIT.Smabu.AppHost.csproj", "{130E4FB4-C18E-ED45-4E91-E6A87BB794D2}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "3. Hosting", "3. Hosting", "{25262D65-EB69-483D-870C-13C5DF51A021}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -112,7 +114,7 @@ Global
 		{7118A0A2-9BC1-4325-89B3-348333FBF745} = {87D0AE3A-2318-4D78-A807-4C4DD69B2D8E}
 		{4B919D4F-2D79-4DC5-A751-E22B8F333E5B} = {87D0AE3A-2318-4D78-A807-4C4DD69B2D8E}
 		{0A57BB55-31F3-108A-A3B8-E4B4BF6AE002} = {9BC799CB-FA00-4C6C-87DC-DC3648FFC5F8}
-		{130E4FB4-C18E-ED45-4E91-E6A87BB794D2} = {9BC799CB-FA00-4C6C-87DC-DC3648FFC5F8}
+		{130E4FB4-C18E-ED45-4E91-E6A87BB794D2} = {25262D65-EB69-483D-870C-13C5DF51A021}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {C7F066E4-6DD5-4713-AAD8-6D72AEE7D53C}
