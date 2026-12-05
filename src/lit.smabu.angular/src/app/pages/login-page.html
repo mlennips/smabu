@@ -1,0 +1,27 @@
+<section class="login-page">
+  <mat-card appearance="outlined">
+    <mat-card-header>
+      <mat-card-title>Anmeldung</mat-card-title>
+      <mat-card-subtitle>Für den Kundenbereich ist eine Microsoft-Anmeldung erforderlich.</mat-card-subtitle>
+    </mat-card-header>
+    <mat-card-content>
+      @if (auth.state() === 'unconfigured') {
+        <p role="status">Die Entra-Anmeldung ist nicht konfiguriert. Prüfen Sie die Client-ID in der lokalen Angular-Umgebung.</p>
+      } @else if (auth.state() === 'initializing') {
+        <mat-spinner diameter="32" aria-label="Anmeldung wird initialisiert"></mat-spinner>
+      } @else if (auth.error()) {
+        <p class="error-message" role="alert">{{ auth.error() }}</p>
+      }
+      @if (auth.isConfigured && auth.state() !== 'initializing') {
+        @if (auth.isApiConfigured) {
+          <p>Nach der Anmeldung stehen die geschützten Kundenfunktionen zur Verfügung.</p>
+        } @else {
+          <p role="status">Die Anmeldung ist verfügbar. Der Kundenbereich benötigt zusätzlich den freigegebenen API-Scope in der lokalen Angular-Umgebung.</p>
+        }
+        <button mat-flat-button type="button" [disabled]="busy()" (click)="signIn()">
+          {{ busy() ? 'Anmeldung läuft …' : 'Mit Microsoft anmelden' }}
+        </button>
+      }
+    </mat-card-content>
+  </mat-card>
+</section>

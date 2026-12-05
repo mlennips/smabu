@@ -1,0 +1,42 @@
+<section class="page-heading">
+  <p class="eyebrow">Verwaltung</p>
+  <h1>Kunden</h1>
+  <p>Kundenstammdaten anzeigen und verwalten.</p>
+</section>
+
+<div class="toolbar">
+  <button mat-flat-button routerLink="/customers/new">Kunden anlegen</button>
+  <button mat-button type="button" [disabled]="loading()" (click)="loadCustomers()">Aktualisieren</button>
+</div>
+
+@if (loading()) {
+  <div class="state" role="status"><mat-spinner diameter="36" aria-label="Kunden werden geladen"></mat-spinner></div>
+} @else if (error()) {
+  <mat-card appearance="outlined" class="state error-state" role="alert">
+    <mat-card-content>{{ error() }}</mat-card-content>
+  </mat-card>
+} @else if (customers().length === 0) {
+  <mat-card appearance="outlined" class="state">
+    <mat-card-content>Noch keine Kunden vorhanden.</mat-card-content>
+  </mat-card>
+} @else {
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr><th scope="col">Nummer</th><th scope="col">Name</th><th scope="col">Kurzname</th><th scope="col">Branche</th><th scope="col">Ort</th><th scope="col"><span class="visually-hidden">Aktion</span></th></tr>
+      </thead>
+      <tbody>
+        @for (customer of customers(); track customer.id.value) {
+          <tr>
+            <td>{{ customer.number.displayName }}</td>
+            <td>{{ customer.name }}</td>
+            <td>{{ customer.corporateDesign.shortName }}</td>
+            <td>{{ customer.industryBranch }}</td>
+            <td>{{ customer.mainAddress.city }}</td>
+            <td><a mat-button [routerLink]="['/customers', customer.id.value]">Anzeigen / Bearbeiten</a></td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}

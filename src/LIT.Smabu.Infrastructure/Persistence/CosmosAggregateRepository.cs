@@ -115,10 +115,38 @@ namespace LIT.Smabu.Infrastructure.Persistence
         {
             if (container == null)
             {
-                var endpointUri = config["AzureAD:Cosmos:Endpoint"];
-                var primaryKey = config["AzureAD:Cosmos:PrimaryKey"];
-                var databaseId = config["AzureAD:Cosmos:DatabaseId"];
-                var cosmosClient = new CosmosClient(endpointUri, primaryKey);
+                var useLocalEmulator = config.GetValue<bool>("Smabu:UseLocalEmulator");
+                CosmosClient cosmosClient;
+                string? databaseId;
+                if (useLocalEmulator)
+                {
+                    var connectionString = config.GetConnectionString("smabu-emulator")
+                        ?? throw new InvalidOperationException("The local Cosmos emulator connection string is missing.");
+                    var values = new System.Data.Common.DbConnectionStringBuilder { ConnectionString = connectionString };
+                    if (!values.TryGetValue("AccountEndpoint", out var endpoint) ||
+                        !Uri.TryCreate(endpoint.ToString(), UriKind.Absolute, out var emulatorUri) ||
+                        !emulatorUri.IsLoopback || emulatorUri.Scheme != Uri.UriSchemeHttps)
+                    {
+                        throw new InvalidOperationException("The local Cosmos emulator endpoint must be HTTPS on loopback.");
+                    }
+                    databaseId = "SmabuLocal";
+                    cosmosClient = new CosmosClient(connectionString, new CosmosClientOptions
+                    {
+                        ConnectionMode = ConnectionMode.Gateway,
+                        HttpClientFactory = () => new HttpClient(new HttpClientHandler
+                        {
+                            ServerCertificateCustomValidationCallback = (request, _, _, _) =>
+                                request.RequestUri?.IsLoopback == true
+                        })
+                    });
+                }
+                else
+                {
+                    var endpointUri = config["AzureAD:Cosmos:Endpoint"];
+                    var primaryKey = config["AzureAD:Cosmos:PrimaryKey"];
+                    databaseId = config["AzureAD:Cosmos:DatabaseId"];
+                    cosmosClient = new CosmosClient(endpointUri, primaryKey);
+                }
                 var databaseResponse = await cosmosClient.CreateDatabaseIfNotExistsAsync(databaseId);
                 var database = databaseResponse.Database;
                 var response = await database!.CreateContainerIfNotExistsAsync(AggregatesContainerId, "/partitionKey");

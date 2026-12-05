@@ -4,6 +4,9 @@
       <a mat-list-item routerLink="/dashboard" routerLinkActive="active" (click)="navigation.close()">
         Übersicht
       </a>
+      <a mat-list-item routerLink="/customers" routerLinkActive="active" (click)="navigation.close()">
+        Kunden
+      </a>
       <a mat-list-item routerLink="/project-info" routerLinkActive="active" (click)="navigation.close()">
         Projektinfo
       </a>
@@ -19,8 +22,20 @@
       </button>
       <a class="brand" routerLink="/dashboard">Smabu</a>
       <span class="toolbar-spacer"></span>
+      @if (auth.isAuthenticated()) {
+        <span class="account-name">{{ auth.account()?.name }}</span>
+        @if (auth.apiInteractionRequired()) {
+          <button mat-button type="button" (click)="authorizeApi()">API-Zugriff freigeben</button>
+        }
+        <button mat-button type="button" (click)="signOut()">Abmelden</button>
+      } @else if (auth.state() === 'signedOut') {
+        <a mat-button routerLink="/login">Anmelden</a>
+      }
       <span class="local-badge">Lokale Entwicklung</span>
     </mat-toolbar>
+    @if (auth.error()) {
+      <p class="auth-error" role="alert">{{ auth.error() }}</p>
+    }
 
     <main id="main-content" class="main-content">
       <router-outlet />

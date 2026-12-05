@@ -5,8 +5,6 @@ using Microsoft.OpenApi;
 using Scalar.AspNetCore;
 using LIT.Smabu.API.Endpoints;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.IdentityModel.Tokens;
-using System.Text;
 using LIT.Smabu.API.Middlewares;
 using QuestPDF.Infrastructure;
 using Microsoft.AspNetCore.Mvc.ModelBinding.Metadata;
@@ -15,6 +13,11 @@ QuestPDF.Settings.License = LicenseType.Community;
 
 WebApplicationBuilder builder = WebApplication.CreateSlimBuilder(args);
 var openApiGenerationMode = builder.Configuration.GetValue<bool>("OpenApi:GenerationMode");
+var useLocalEmulator = builder.Configuration.GetValue<bool>("Smabu:UseLocalEmulator");
+if (useLocalEmulator && !builder.Environment.IsDevelopment())
+{
+    throw new InvalidOperationException("Smabu:UseLocalEmulator requires the Development environment.");
+}
 
 const string DevCorsPolicy = "DevCors";
 const string ProdCorsPolicy = "ProdCors";
@@ -68,40 +71,16 @@ builder.Services.AddCors(options =>
 
 if (openApiGenerationMode)
 {
-    builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
-        .AddJwtBearer();
+    builder.Services.AddAuthentication(LIT.Smabu.API.EntraApiAuthentication.Scheme)
+        .AddJwtBearer(LIT.Smabu.API.EntraApiAuthentication.Scheme, _ => { });
+    builder.Services.AddAuthorization();
 }
 else
 {
-    var azureClientId = builder.Configuration["AzureAD:ClientId"]!;
-    var azureClientSecret = builder.Configuration["AzureAD:ClientSecret"]!;
-    var azureIssuer = builder.Configuration["AzureAD:Issuer"]!;
-
-    builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
-        .AddJwtBearer(options =>
-        {
-            options.SaveToken = true;
-            options.RequireHttpsMetadata = false;
-            options.IncludeErrorDetails = true;
-            options.Audience = azureClientId;
-            options.Authority = azureIssuer;
-            options.TokenValidationParameters.ValidateIssuer = true;
-            options.TokenValidationParameters.ValidateAudience = true;
-            options.TokenValidationParameters.ValidIssuer = azureIssuer;
-            options.TokenValidationParameters.ValidAudience = azureClientId;
-            options.TokenValidationParameters.ValidateLifetime = true;
-
-            options.TokenHandlers.Clear();
-            options.TokenHandlers.Add(new CustomJwtSecurityTokenHandler());
-            options.UseSecurityTokenValidators = false;
-            options.TokenValidationParameters.ValidateIssuerSigningKey = true;
-            options.TokenValidationParameters.IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(azureClientSecret));
-            options.Validate();
-        });
+    LIT.Smabu.API.EntraApiAuthentication.AddEntraApiAuthentication(builder.Services, builder.Configuration);
 }
 
 builder.Services.AddMemoryCache();
-builder.Services.AddAuthorization();
 AddOpenApiDocument(builder);
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddInfrastructureServices(builder.Configuration);
@@ -128,7 +107,15 @@ if (openApiGenerationMode)
 
 if (!openApiGenerationMode)
 {
-    await app.SeedDatabaseAsync();
+    if (!useLocalEmulator)
+    {
+        await app.SeedDatabaseAsync();
+    }
+    else
+    {
+        LoggerMessage.Define(LogLevel.Information, new EventId(0, "LocalEmulator"),
+            "Local emulator mode: database seeding and legacy import are disabled.")(app.Logger, null);
+    }
 
     // CORS muss vor Auth/Endpoints bleiben
     app.UseCors(builder.Environment.IsDevelopment() ? DevCorsPolicy : ProdCorsPolicy);

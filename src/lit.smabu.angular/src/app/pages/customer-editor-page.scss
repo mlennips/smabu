@@ -1,0 +1,67 @@
+form {
+  display: grid;
+  gap: 1rem;
+}
+
+mat-card-content.form-grid {
+  display: grid;
+  gap: 0.25rem 1rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding-top: 1rem;
+}
+
+mat-card-content.form-grid > :first-child {
+  grid-column: 1 / -1;
+}
+
+.color-field {
+  align-items: center;
+  display: flex;
+  gap: 0.75rem;
+  min-height: 3.5rem;
+}
+
+.color-field input {
+  border: 0;
+  height: 2.5rem;
+  padding: 0;
+  width: 4rem;
+}
+
+.actions {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-block: 0.5rem;
+}
+
+.delete-action,
+.error-message {
+  color: var(--mat-sys-error);
+}
+
+.success-message {
+  color: var(--mat-sys-primary);
+}
+
+.delete-confirmation {
+  border-color: var(--mat-sys-error);
+  padding: 1rem;
+}
+
+.state {
+  display: grid;
+  min-height: 8rem;
+  place-items: center;
+}
+
+@media (max-width: 42rem) {
+  mat-card-content.form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  mat-card-content.form-grid > :first-child {
+    grid-column: auto;
+  }
+}

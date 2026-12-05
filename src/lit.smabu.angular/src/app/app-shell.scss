@@ -37,6 +37,21 @@ mat-sidenav {
   flex: 1;
 }
 
+.account-name {
+  font-size: 0.875rem;
+  margin-inline-end: 0.5rem;
+  max-width: 14rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.auth-error {
+  color: var(--mat-sys-error);
+  margin: 0;
+  padding: 0.75rem clamp(1.25rem, 4vw, 3rem);
+}
+
 .local-badge {
   border: 1px solid currentColor;
   border-radius: 999px;

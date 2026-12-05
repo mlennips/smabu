@@ -95,13 +95,24 @@ Status je Paket: **Offen**, **In Arbeit**, **Technisch geprüft**, **Abgenommen*
 
 ### AP 3 – Anmeldung und Kundenpilot
 
-**Status:** Offen  
+**Status:** In Arbeit
 **Abhängigkeiten:** AP 1 und AP 2
 
-- Bestehenden Anmelde-, API- und Graph-Tokenfluss einschließlich API-Validierung untersuchen. Geeigneten Zielzustand festlegen; erforderliche Anpassungen in Entra, Angular und API koordiniert vornehmen und mit dem Nutzer abstimmen.
-- Login, Logout, Sitzungswiederherstellung, geschützte Aufrufe und sichtbare Fehler umsetzen.
-- Kundenliste, Erstellen, Anzeigen/Bearbeiten und Löschen einschließlich aller vorhandenen Felder, Auswahlwerte und Validierung übernehmen.
-- Lade-, Leer-, Erfolgs- und Fehlerzustände sowie Navigation und lokale Tests berücksichtigen.
+**Startbefund (statische Codeprüfung, 2026-12-05; Laufzeitverhalten nicht verifiziert):**
+
+- React initialisiert MSAL mit einer Client-ID im Frontend, dem `common`-Authority-Endpunkt und nur `User.Read` als Login-Scope. Graph-Aufrufe holen einen Access-Token; der API-Axios-Client hängt dagegen den in `localStorage` gespeicherten ID-Token an.
+- Die API schützt Kundenrouten mit `RequireAuthorization`. Im normalen Modus validiert sie Issuer und Audience aus `AzureAD` und verwendet den konfigurierten `AzureAD:ClientSecret` zugleich als symmetrischen Signaturschlüssel. Das ist nicht ohne Weiteres mit einem üblichen von Entra ausgestellten, asymmetrisch signierten API-Access-Token vereinbar. Die tatsächliche Entra-Registrierung, Konfigurationswerte und erfolgreiche Tokenvalidierung sind nicht geprüft.
+- Angular hatte zu Beginn AP 3 noch keine Authentifizierung. Der generierte NSwag-Client enthält die Kundenoperationen. Laut API-Vertrag liefert Create `200` mit `CustomerId`, Update und Delete `204`; alle Kundenrouten sind geschützt.
+- React zeigt beim Kunden mindestens Nummer/Währung (schreibgeschützt), Name, Branche, USt-ID, Zahlungsweise/-konditionen, Anschrift, Kommunikation und Corporate Design mit Farben/Logo. Die Angular-Umsetzung übernimmt diese Felder; Auswahlwerte werden über den bestehenden Common-Enums-Endpunkt geladen.
+
+**Arbeitsannahmen bis zur Abstimmung:** Ziel ist MSAL mit einem von Entra ausgestellten Access-Token für die API; Graph erhält separat angeforderte Berechtigungen. Keine schreibenden Tests, solange Testdaten und ein funktionierender Backup-/Restore-Weg nicht verifiziert sind. Diese Annahmen sind keine Freigabe, die bestehende Entra-Registrierung oder API-Authentifizierung umzustellen.
+
+**Geplanter Ablauf und Start:**
+
+1. **Tokenvertrag verifizieren (Voraussetzung für Login/API-Änderungen):** Entra-Clientregistrierung, Authority/Tenant, API-Audience und freigegebener API-Scope sowie die serverseitige Signatur-/Issuer-/Audience-Prüfung anhand der Arbeitsannahmen mit dem Nutzer abgleichen. Keine Geheimnisse im Frontend oder in dieser Dokumentation ablegen. Bis zur Verifikation weder Entra noch produktive Auth-Konfiguration ändern.
+2. **Authentifizierung implementieren:** vereinbarten MSAL-Flow in Angular konfigurieren; Login, Logout und Wiederherstellung abdecken; API-Aufrufe ausschließlich mit dem vereinbarten API-Access-Token versehen; geschützte Routen und sichtbare 401-/403-/Netzwerkfehler ergänzen. Graph-Berechtigungen getrennt vom API-Scope behandeln.
+3. **Kundenpilot implementieren:** Liste, Anlegen, Anzeigen/Bearbeiten und Löschen anhand des generierten Clients umsetzen; Felder, Auswahlwerte und Validierung aus React und tatsächlichem API-Vertrag abgleichen; Lade-, Leer-, Erfolgs- und Fehlerzustände ergänzen.
+4. **Sicher verifizieren:** Build/Lint und gezielte Tests ausführen. Für schreibende CRUD- und Login-Prüfungen vorher ein geeignetes Testkonto, Testdaten und einen verifizierten Backup-/Restore-Weg festlegen; nicht gegen die einzige Cosmos-Datenbank schreiben, bevor dieser Schutz bestätigt ist. Persönlichen Entra-Login separat abnehmen.
 
 **Abschluss:** Kundenablauf funktioniert gegen die lokale API; Authentifizierung und relevante Tests sind geprüft. Persönlicher Login-Test und Abnahme sind gesondert vermerkt. Danach Entscheidung über Vorgehen und Schätzung für AP 4–11.
 
@@ -175,6 +186,7 @@ Vorhandene Kennzahlen, Diagramme und Profil-/Microsoft-Graph-Funktion übernehme
 
 - Zentrale fachliche Abläufe, Direktlinks/Browser-Refresh, Fehlerfälle, responsive Darstellung und Tastaturbedienung lokal prüfen.
 - Build, Lint, automatisierte Tests, API-Generierung und Aspire-Konfiguration überprüfen; nicht ausgeführte Prüfungen offenlegen.
+- **Datenbank vor der Umstellung erneut behandeln:** Zielkonfiguration für die bestehende Azure-Cosmos-Datenbank, sicheren Wechsel vom lokalen Emulator sowie Seeding und Legacy-Import prüfen und mit dem Nutzer abstimmen. Backup-Konzept und einen verifizierten Wiederherstellungsweg einschließlich Datenbank-/Container-Einstellungen festlegen; der DMT-JSON-Import in den Emulator ist kein vollständiger Azure-Restore-Nachweis. Bis zur Klärung keine schreibenden Tests oder normalen API-Starts gegen Azure.
 - Dauerhaft relevante Start-, Konfigurations- und Generierungsanweisungen in der regulären Projektdokumentation hinterlegen.
 - Umstellung auf Angular und Umgang mit React ausdrücklich mit dem Nutzer abstimmen. React nicht vor dieser Entscheidung entfernen.
 - Nach Abschluss der Arbeiten und Übernahme dauerhafter Informationen dieses temporäre Dokument entfernen.
@@ -223,3 +235,16 @@ Vorhandene Kennzahlen, Diagramme und Profil-/Microsoft-Graph-Funktion übernehme
 - Aspire startet Angular separat auf Zielport 4200 neben React auf 5173 und der bestehenden API auf 5100. Lokale Befehle und die API-Startnebenwirkungen sind in den READMEs festgehalten.
 - Verifikation: `npm ci`, `npm run lint`, `npm test` (2 Tests bestanden), `npm run build`, API-/AppHost-Build und ein HTTP-Smoke-Test für `/project-info` waren erfolgreich. Die vollständige Aspire-App wurde nicht gestartet, da der API-Start Cosmos-Seeding und Legacy-Import ausführt. Keine Cosmos-Daten wurden gelesen oder verändert.
 - `npm audit --omit=dev` meldet keine Produktionsabhängigkeitsprobleme. Der vollständige Audit findet 19 moderate und 1 hohe Warnung in Entwicklungsabhängigkeiten (`tar` unter Angular CLI). Eine automatische Korrektur würde einen nicht kompatiblen Downgrade auf Angular CLI 18 erfordern; daher wurde keine erzwungene Aktualisierung vorgenommen.
+
+### 2026-12-05 – AP 3 begonnen und Umsetzung gestartet
+
+- AP 3 auf **In Arbeit** gesetzt. Der Startbefund oben basiert auf der statischen Prüfung der React-MSAL-Konfiguration, des API-Axios-Headers, der API-JWT-Konfiguration und der geschützten Kundenrouten sowie der vorhandenen generierten Angular-Kundenoperationen.
+- MSAL Browser wurde ergänzt. Angular bietet nun Login/Logout, Sitzungswiederherstellung über MSAL-Session-Cache, geschützte Kundenrouten und einen API-Interceptor, der einen still erneuerten Access-Token ausschließlich an die konfigurierte API-Basisadresse sendet. Die bestehende öffentliche SPA-Client-ID und der Login-Scope `User.Read` wurden aus der React-Konfiguration übernommen. Als Redirect-URI wird die Root-Adresse des Angular-Origins verwendet; Popup- und iframe-Antworten werden an die MSAL-Redirect-Bridge übergeben, ohne Angular im Callback-Fenster zu starten. Der zunächst leere API-Scope ist inzwischen anhand der Entra-Ansicht eingetragen. Graph-Berechtigungen werden nicht mit dem API-Scope vermischt.
+- Kundenliste und Create/Edit/Delete-Oberfläche nutzen den generierten NSwag-Client und die API-Enumauswahl. Stammdaten, Zahlungsweisen/-konditionen, Anschrift, Kommunikation und Corporate Design sind enthalten; Löschen verlangt eine Bestätigung.
+- Nach Nutzerentscheidung wird zunächst nur ein Konto zugelassen; React muss nicht mehr funktionieren. Die API validiert Entra-Access-Tokens und verlangt den delegierten Scope sowie die konfigurierte Kombination aus Token-Tenant-ID und Konto-Objekt-ID. Fehlende IDs blockieren den normalen API-Start vor dem Seeding. Angular bietet bei nötiger Zustimmung eine explizite Popup-Aktion an. Die Anmelde-IDs sind lokal in User-Secrets konfiguriert; der Nutzer erreichte die leere Kundenliste mit seinem Konto.
+- Verifikation: `npm run lint`, `npm test` (11 Tests bestanden) und `npm run build` sowie API-Build erfolgreich. Ein isolierter HTTP-Test mit künstlichen signierten Tokens prüfte erfolgreiche v1-/v2-Tokens sowie Ablehnung bei falscher Signatur, Issuer, Audience, Lebenszeit, Tenant, Konto und Scope. Keine produktive API gestartet und keine Azure-Cosmos-Daten gelesen oder geschrieben.
+- Fehleranalyse nach Login-Versuch: Das Popup lud den Angular-SPA-Einstieg als Callback und dessen zweite MSAL-Instanz meldete `no_token_request_cache_error`. Die anschließend versuchte statische Callback-URI `/msal-redirect.html` wurde von Microsoft als nicht registriert abgelehnt; zudem benötigt MSAL 5 eine Redirect-Bridge. Daher nutzt die App wieder die Root-URI, die beim vorherigen Versuch eine Authentifizierungsantwort erhielt, und leitet Popup-/iframe-Antworten vor dem Angular-Bootstrap an die MSAL-Bridge weiter.
+- Der Nutzer bestätigt, dass die persönliche Anmeldung nun funktioniert. Die Kundenliste meldete zunächst den fehlenden API-Scope. Die Entra-Ansicht zeigt den aktivierten Scope `api://f5524605-80eb-471a-ae81-8b0c7ea83ad4/access_as_user`; er wurde in Angular eingetragen. Die andere Registrierung `LIT.Smabu-Client` ist dort autorisiert, während Angular derzeit `LIT.Smabu` verwendet. Keine Tokens oder Geheimnisse anfordern oder dokumentieren.
+- Aspire startet für lokale Tests einen Docker-Cosmos-Emulator mit persistentem Volume. Die API wird ausschließlich auf den lokalen Emulator verdrahtet; Seeding und Legacy-Import sind in diesem Modus abgeschaltet. Eine nicht authentifizierte API-Anfrage wurde mit 401 abgelehnt; der Nutzer sah die zunächst leere Kundenliste.
+- Der DMT-JSON-Export wurde in den zuvor leeren lokalen Emulator importiert. Alle 448 Dokumente wurden einzeln zurückgelesen und mit dem Export verglichen; die Quelldatei blieb unverändert. Das tatsächliche Repository las anschließend 29 Kunden. Der Nutzer bestätigt, dass die Kundenansicht mit den importierten Daten funktioniert. Der Import beweist keine vollständige Wiederherstellung aller Azure-Einstellungen.
+- Offen: weiteren CRUD im Emulator testen. Das Datenbankthema wird auf Wunsch des Nutzers am Ende in AP 11 erneut behandelt; bis dahin bleiben schreibende Prüfungen und normale API-Starts gegen Azure ohne verifizierten Wiederherstellungsweg ausgeschlossen.

@@ -2,9 +2,15 @@ using Aspire.Hosting;
 
 var builder = DistributedApplication.CreateBuilder(args);
 
+var cosmos = builder.AddAzureCosmosDB("smabu-emulator")
+    .RunAsEmulator(emulator => emulator.WithGatewayPort(8081).WithDataVolume("smabu-cosmos-emulator"));
+
 // API mit festem, benanntem Endpoint
 var api = builder.AddDotnetProject("api", "../LIT.Smabu.API/LIT.Smabu.API.csproj")
-                 .WithHttpEndpoint(name: "api-http", port: 5100);
+                 .WithHttpEndpoint(name: "api-http", port: 5100)
+                 .WithReference(cosmos)
+                 .WithEnvironment("Smabu__UseLocalEmulator", "true")
+                 .WaitFor(cosmos);
 
 // React Dev Server (Vite)
 // Nutze (falls verfügbar) das Overload mit scriptName: "dev".
