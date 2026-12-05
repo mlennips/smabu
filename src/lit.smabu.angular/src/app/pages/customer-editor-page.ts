@@ -65,10 +65,10 @@ export class CustomerEditorPage implements OnInit {
   private readonly fb = inject(FormBuilder).nonNullable;
   readonly form = this.fb.group({
     name: this.fb.control('', Validators.required),
-    industryBranch: this.fb.control('', Validators.required),
+    industryBranch: this.fb.control({ value: '', disabled: true }, Validators.required),
     vatId: this.fb.control(''),
-    paymentMethod: this.fb.control('', Validators.required),
-    paymentCondition: this.fb.control('', Validators.required),
+    paymentMethod: this.fb.control({ value: '', disabled: true }, Validators.required),
+    paymentCondition: this.fb.control({ value: '', disabled: true }, Validators.required),
     address: this.fb.group({
       name1: this.fb.control(''), name2: this.fb.control(''), street: this.fb.control(''), houseNumber: this.fb.control(''), postalCode: this.fb.control(''), city: this.fb.control(''), country: this.fb.control(''),
     }),
@@ -95,6 +95,9 @@ export class CustomerEditorPage implements OnInit {
       return;
     }
 
+    this.form.controls.industryBranch.enable();
+    this.form.controls.paymentMethod.enable();
+    this.form.controls.paymentCondition.enable();
     this.loading.set(true);
     try {
       const [customer, enums] = await Promise.all([
