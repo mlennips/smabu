@@ -1,0 +1,176 @@
+<form [formGroup]="form" appUnsavedChanges (ngSubmit)="save()" novalidate>
+  <app-page-layout
+    eyebrow="Kunden"
+    eyebrowLink="/customers"
+    [title]="isCreate() ? 'Kunden anlegen' : existingCustomer?.displayName || 'Kunde bearbeiten'"
+    [isLoading]="loading()"
+    [retainBodyWhileLoading]="isCreate() || !!existingCustomer"
+    [hideBodyOnError]="!isCreate() && !existingCustomer"
+    [error]="error()"
+    [success]="success()"
+    [subtitle]="
+      !isCreate() && existingCustomer
+        ? 'Nummer ' +
+          existingCustomer.number.displayName +
+          ' · Währung ' +
+          (existingCustomer.currency.sign || existingCustomer.currency.isoCode)
+        : null
+    "
+  >
+    <ng-template appPageBody>
+      <div class="smabu-form-stack">
+        <mat-card appearance="outlined">
+          <mat-card-header><mat-card-title>Stammdaten</mat-card-title></mat-card-header>
+          <mat-card-content class="smabu-form-grid">
+            <mat-form-field appearance="outline" class="smabu-field-wide"
+              ><mat-label>Name</mat-label
+              ><input
+                matInput
+                formControlName="name"
+                required
+                autocomplete="organization"
+              /><mat-error>Name ist erforderlich.</mat-error></mat-form-field
+            >
+            @if (!isCreate()) {
+              <mat-form-field appearance="outline"
+                ><mat-label>Branche</mat-label
+                ><input matInput formControlName="industryBranch" required /><mat-error
+                  >Branche ist erforderlich.</mat-error
+                ></mat-form-field
+              >
+              <mat-form-field appearance="outline"
+                ><mat-label>USt-ID</mat-label><input matInput formControlName="vatId"
+              /></mat-form-field>
+              <mat-form-field appearance="outline"
+                ><mat-label>Bevorzugte Zahlungsweise</mat-label>
+                <mat-select formControlName="paymentMethod" required>
+                  @for (method of paymentMethods(); track method.value) {
+                    <mat-option [value]="method.value">{{
+                      method.name || method.shortName || method.value
+                    }}</mat-option>
+                  }</mat-select
+                ><mat-error>Bitte Zahlungsweise wählen.</mat-error>
+              </mat-form-field>
+              <mat-form-field appearance="outline"
+                ><mat-label>Zahlungskonditionen</mat-label>
+                <mat-select formControlName="paymentCondition" required>
+                  @for (condition of paymentConditions(); track condition.name) {
+                    <mat-option [value]="condition.name">{{ condition.name }}</mat-option>
+                  }</mat-select
+                ><mat-error>Bitte Zahlungskonditionen wählen.</mat-error>
+              </mat-form-field>
+            }
+          </mat-card-content>
+        </mat-card>
+
+        @if (!isCreate()) {
+          <mat-card appearance="outlined">
+            <mat-card-header><mat-card-title>Adresse</mat-card-title></mat-card-header>
+            <mat-card-content class="smabu-form-grid" formGroupName="address">
+              <mat-form-field appearance="outline" class="smabu-field-wide"
+                ><mat-label>Name 1</mat-label><input matInput formControlName="name1"
+              /></mat-form-field>
+              <mat-form-field appearance="outline"
+                ><mat-label>Name 2</mat-label><input matInput formControlName="name2"
+              /></mat-form-field>
+              <mat-form-field appearance="outline"
+                ><mat-label>Straße</mat-label><input matInput formControlName="street"
+              /></mat-form-field>
+              <mat-form-field appearance="outline"
+                ><mat-label>Hausnummer</mat-label><input matInput formControlName="houseNumber"
+              /></mat-form-field>
+              <mat-form-field appearance="outline"
+                ><mat-label>PLZ</mat-label><input matInput formControlName="postalCode"
+              /></mat-form-field>
+              <mat-form-field appearance="outline"
+                ><mat-label>Ort</mat-label><input matInput formControlName="city"
+              /></mat-form-field>
+              <mat-form-field appearance="outline"
+                ><mat-label>Land</mat-label><input matInput formControlName="country"
+              /></mat-form-field>
+            </mat-card-content>
+          </mat-card>
+
+          <mat-card appearance="outlined">
+            <mat-card-header><mat-card-title>Kommunikation</mat-card-title></mat-card-header>
+            <mat-card-content class="smabu-form-grid" formGroupName="communication">
+              <mat-form-field appearance="outline" class="smabu-field-wide"
+                ><mat-label>E-Mail</mat-label
+                ><input matInput type="email" formControlName="email" /><mat-error
+                  >Bitte eine gültige E-Mail-Adresse eingeben.</mat-error
+                ></mat-form-field
+              >
+              <mat-form-field appearance="outline"
+                ><mat-label>Mobil</mat-label><input matInput type="tel" formControlName="mobil"
+              /></mat-form-field>
+              <mat-form-field appearance="outline"
+                ><mat-label>Telefon</mat-label><input matInput type="tel" formControlName="phone"
+              /></mat-form-field>
+              <mat-form-field appearance="outline"
+                ><mat-label>Website</mat-label><input matInput type="url" formControlName="website"
+              /></mat-form-field>
+            </mat-card-content>
+          </mat-card>
+
+          <mat-card appearance="outlined">
+            <mat-card-header><mat-card-title>Corporate Design</mat-card-title></mat-card-header>
+            <mat-card-content class="smabu-form-grid" formGroupName="corporateDesign">
+              <mat-form-field appearance="outline" class="smabu-field-wide"
+                ><mat-label>Marke</mat-label><input matInput formControlName="brand"
+              /></mat-form-field>
+              <mat-form-field appearance="outline"
+                ><mat-label>Kurzname</mat-label><input matInput formControlName="shortName"
+              /></mat-form-field>
+              <mat-form-field appearance="outline"
+                ><mat-label>Slogan</mat-label><input matInput formControlName="slogan"
+              /></mat-form-field>
+              <mat-form-field appearance="outline"
+                ><mat-label>Primärfarbe</mat-label
+                ><input matInput type="color" formControlName="color1"
+              /></mat-form-field>
+              <mat-form-field appearance="outline"
+                ><mat-label>Sekundärfarbe</mat-label
+                ><input matInput type="color" formControlName="color2"
+              /></mat-form-field>
+              <mat-form-field appearance="outline"
+                ><mat-label>Logo-URL</mat-label
+                ><input matInput type="url" formControlName="logoUrl"
+              /></mat-form-field>
+            </mat-card-content>
+          </mat-card>
+        }
+      </div>
+    </ng-template>
+    <ng-container pageFooterActions>
+      <button mat-flat-button type="submit" [disabled]="loading()">
+        {{
+          loading() ? 'Wird gespeichert …' : isCreate() ? 'Kunden anlegen' : 'Änderungen speichern'
+        }}
+      </button>
+      <a mat-button routerLink="/customers">Abbrechen</a>
+      @if (!isCreate()) {
+        <button
+          mat-button
+          type="button"
+          class="delete-action"
+          [disabled]="loading()"
+          (click)="confirmingDelete.set(true)"
+        >
+          Kunde löschen
+        </button>
+      }
+    </ng-container>
+
+    <ng-container pageFooter>
+      @if (confirmingDelete()) {
+        <app-delete-confirmation
+          [busy]="loading()"
+          (confirmed)="deleteCustomer()"
+          (cancelled)="confirmingDelete.set(false)"
+        >
+          Soll der Kunde „{{ existingCustomer?.name }}“ wirklich gelöscht werden?
+        </app-delete-confirmation>
+      }
+    </ng-container>
+  </app-page-layout>
+</form>

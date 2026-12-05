@@ -1,0 +1,50 @@
+<app-page-layout
+  title="Kunden"
+  eyebrow="Verwaltung"
+  subtitle="Kundenstammdaten anzeigen und verwalten."
+  [isLoading]="loading()"
+  [error]="error()"
+  [isEmpty]="customers().length === 0"
+>
+  <ng-container pageHeaderActions>
+    <button mat-flat-button routerLink="/customers/new">Kunden anlegen</button>
+    <button mat-button type="button" [disabled]="loading()" (click)="loadCustomers()">
+      Aktualisieren
+    </button>
+  </ng-container>
+
+  <ng-template appPageBody>
+    <table mat-table [dataSource]="customers()" aria-label="Kunden">
+      <ng-container matColumnDef="number">
+        <th mat-header-cell *matHeaderCellDef scope="col">Nummer</th>
+        <td mat-cell *matCellDef="let customer">{{ customer.number.displayName }}</td>
+      </ng-container>
+      <ng-container matColumnDef="name">
+        <th mat-header-cell *matHeaderCellDef scope="col">Name</th>
+        <td mat-cell *matCellDef="let customer">{{ customer.name }}</td>
+      </ng-container>
+      <ng-container matColumnDef="shortName">
+        <th mat-header-cell *matHeaderCellDef scope="col">Kurzname</th>
+        <td mat-cell *matCellDef="let customer">{{ customer.corporateDesign.shortName }}</td>
+      </ng-container>
+      <ng-container matColumnDef="industryBranch">
+        <th mat-header-cell *matHeaderCellDef scope="col">Branche</th>
+        <td mat-cell *matCellDef="let customer">{{ customer.industryBranch }}</td>
+      </ng-container>
+      <ng-container matColumnDef="city">
+        <th mat-header-cell *matHeaderCellDef scope="col">Ort</th>
+        <td mat-cell *matCellDef="let customer">{{ customer.mainAddress.city }}</td>
+      </ng-container>
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef scope="col">
+          <span class="visually-hidden">Aktion</span>
+        </th>
+        <td mat-cell *matCellDef="let customer">
+          <a mat-button [routerLink]="['/customers', customer.id.value]">Anzeigen / Bearbeiten</a>
+        </td>
+      </ng-container>
+      <tr mat-header-row *matHeaderRowDef="columns"></tr>
+      <tr mat-row *matRowDef="let row; columns: columns"></tr>
+    </table>
+  </ng-template>
+</app-page-layout>

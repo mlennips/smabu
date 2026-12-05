@@ -1,0 +1,30 @@
+:host {
+  display: block;
+}
+
+.state {
+  align-items: center;
+  display: flex;
+  gap: 0.75rem;
+  justify-content: center;
+  min-height: 7rem;
+  padding: 1.5rem;
+}
+
+.state--compact {
+  justify-content: start;
+  min-height: 3rem;
+  padding: 0;
+}
+
+.error-message {
+  color: var(--mat-sys-error);
+}
+
+.success-message {
+  color: var(--mat-sys-primary);
+}
+
+.muted-message {
+  color: var(--mat-sys-on-surface-variant);
+}

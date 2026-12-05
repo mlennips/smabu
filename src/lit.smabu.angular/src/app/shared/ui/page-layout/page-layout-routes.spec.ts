@@ -1,0 +1,96 @@
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
+import { of } from 'rxjs';
+import { routes } from '../../../app.routes';
+import {
+  CatalogDTO,
+  CatalogGroupDTO,
+  CatalogItemDTO,
+  CustomerDTO,
+  SmabuCatalogsClient,
+  SmabuCommonClient,
+  SmabuCustomersClient,
+  SmabuOffersClient,
+} from '../../../api/generated/smabu-api-client';
+
+describe('PageLayout route integration', () => {
+  it.each([
+    ['/dashboard', 'Übersicht'],
+    ['/project-info', 'Projektinfo'],
+    ['/login', 'Anmeldung'],
+    ['/customers', 'Kunden'],
+    ['/customers/new', 'Kunden anlegen'],
+    ['/customers/customer-1', 'Testkunde'],
+    ['/catalogs', 'Katalog'],
+    ['/catalogs/catalog-1/groups/new', 'Gruppe anlegen'],
+    ['/catalogs/catalog-1/groups/group-1', 'Testgruppe'],
+    ['/catalogs/catalog-1/groups/group-1/items/new', 'Artikel anlegen'],
+    ['/catalogs/catalog-1/items/item-1', 'Testartikel'],
+    ['/offers', 'Angebote'],
+  ])('uses exactly one shared layout on %s', async (url, title) => {
+    const customer = CustomerDTO.fromJS({
+      id: { value: 'customer-1' },
+      name: 'Testkunde',
+      displayName: 'Testkunde',
+    });
+    const catalog = CatalogDTO.fromJS({ id: { value: 'catalog-1' }, name: 'Katalog', groups: [] });
+    const group = CatalogGroupDTO.fromJS({
+      id: { value: 'group-1' },
+      name: 'Testgruppe',
+      items: [],
+    });
+    const item = CatalogItemDTO.fromJS({
+      id: { value: 'item-1' },
+      catalogGroupId: { value: 'group-1' },
+      groupName: 'Testgruppe',
+      name: 'Testartikel',
+      displayName: 'Testartikel',
+      unit: { value: 'hour' },
+      prices: [],
+      customerPrices: [],
+    });
+    TestBed.configureTestingModule({
+      providers: [
+        // These tests verify rendering; authentication is tested separately.
+        provideRouter(
+          routes.map((route) => (route.canActivate ? { ...route, canActivate: [] } : route)),
+        ),
+        {
+          provide: SmabuCustomersClient,
+          useValue: { get: () => of([customer]), getByCustomerId: () => of(customer) },
+        },
+        {
+          provide: SmabuCommonClient,
+          useValue: {
+            getEnums: () => of({ paymentMethods: [], paymentConditions: [], units: [] }),
+          },
+        },
+        {
+          provide: SmabuCatalogsClient,
+          useValue: {
+            getDefault: () => of(catalog),
+            getByCatalogIdGroupsByCatalogGroupId: () => of(group),
+            getByCatalogIdItemsByCatalogItemId: () => of(item),
+          },
+        },
+        { provide: SmabuOffersClient, useValue: { get: () => of([]) } },
+      ],
+    });
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl(url);
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+    const element = harness.routeNativeElement;
+    expect(element?.querySelectorAll('app-page-layout').length).toBe(1);
+    expect(element?.querySelectorAll('h1').length).toBe(1);
+    expect(element?.querySelector('h1')?.textContent).toBe(title);
+    expect(element?.querySelector('app-page-layout header')).not.toBeNull();
+    expect(element?.querySelector('app-page-layout footer')).not.toBeNull();
+    expect(element?.querySelector('[role="alert"]')).toBeNull();
+    if (url.includes('/items/')) {
+      const links = Array.from(element?.querySelectorAll('nav[aria-label="Brotkrumennavigation"] a') ?? [], (link) => link.getAttribute('href'));
+      expect(links).toEqual(['/catalogs', '/catalogs/catalog-1/groups/group-1']);
+    }
+  });
+});

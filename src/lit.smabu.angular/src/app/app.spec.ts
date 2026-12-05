@@ -1,5 +1,9 @@
+import { BreakpointObserver, BreakpointState } from '@angular/cdk/layout';
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { MatSidenav } from '@angular/material/sidenav';
 import { provideRouter, Router } from '@angular/router';
+import { BehaviorSubject } from 'rxjs';
 import { App } from './app';
 import { routes } from './app.routes';
 
@@ -21,7 +25,8 @@ describe('App', () => {
 
     const root = fixture.nativeElement as HTMLElement;
     expect(root.querySelector('mat-sidenav')?.getAttribute('aria-label')).toBe('Anwendungsnavigation');
-    expect(root.querySelector('mat-toolbar')?.textContent).toContain('Smabu');
+    expect(root.querySelector('mat-toolbar')?.textContent).toContain('smabu');
+    expect(root.querySelector('mat-nav-list a[href="/dashboard"]')?.getAttribute('aria-current')).toBe('page');
     expect(root.querySelector('h1')?.textContent).toContain('Übersicht');
   });
 
@@ -34,5 +39,41 @@ describe('App', () => {
     fixture.detectChanges();
 
     expect((fixture.nativeElement as HTMLElement).querySelector('h1')?.textContent).toContain('Projektinfo');
+  });
+});
+
+describe('responsive navigation', () => {
+  it('switches between a permanent desktop sidebar and a dismissible mobile drawer', async () => {
+    const viewport = new BehaviorSubject<BreakpointState>({ matches: true, breakpoints: {} });
+    TestBed.configureTestingModule({
+      imports: [App],
+      providers: [provideRouter(routes), { provide: BreakpointObserver, useValue: { observe: () => viewport } }],
+    });
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    const element = fixture.nativeElement as HTMLElement;
+    const sidenav = fixture.debugElement.query(By.directive(MatSidenav)).componentInstance as MatSidenav;
+    expect(sidenav.mode).toBe('side');
+    expect(sidenav.opened).toBe(true);
+    expect(element.querySelector('[aria-controls="app-navigation"]')).toBeNull();
+
+    viewport.next({ matches: false, breakpoints: {} });
+    fixture.detectChanges();
+    expect(sidenav.mode).toBe('over');
+    expect(sidenav.opened).toBe(false);
+    const toggle = element.querySelector<HTMLButtonElement>('[aria-controls="app-navigation"]');
+    expect(toggle?.getAttribute('aria-expanded')).toBe('false');
+    toggle?.click();
+    fixture.detectChanges();
+    expect(sidenav.opened).toBe(true);
+    expect(toggle?.getAttribute('aria-expanded')).toBe('true');
+    element.querySelector<HTMLAnchorElement>('mat-nav-list a[href="/project-info"]')?.click();
+    fixture.detectChanges();
+    expect(sidenav.opened).toBe(false);
+    await fixture.whenStable();
+    viewport.next({ matches: true, breakpoints: {} });
+    fixture.detectChanges();
+    expect(sidenav.mode).toBe('side');
+    expect(sidenav.opened).toBe(true);
   });
 });

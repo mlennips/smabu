@@ -1,0 +1,53 @@
+<section class="page-layout" [attr.aria-label]="title" [attr.aria-busy]="isLoading">
+  <header>
+    <div class="heading-row">
+      <div class="heading">
+        @if (eyebrow && eyebrowLink) {
+          <nav class="breadcrumbs smabu-breadcrumbs" aria-label="Brotkrumennavigation">
+            <a [routerLink]="eyebrowLink">{{ eyebrow }}</a>
+            <ng-content select="[pageBreadcrumbs]" />
+            <span aria-current="page">{{ title }}</span>
+          </nav>
+        } @else if (eyebrow) {
+          <p class="eyebrow">{{ eyebrow }}</p>
+        }
+        <h1>{{ title }}</h1>
+        @if (subtitle) {
+          <p class="subtitle">{{ subtitle }}</p>
+        }
+        <ng-content select="[pageHeader]" />
+      </div>
+      <div class="header-actions"><ng-content select="[pageHeaderActions]" /></div>
+    </div>
+  </header>
+
+  <div class="messages">
+    @if (isLoading) {
+      <app-status-message
+        kind="loading"
+        [message]="loadingMessage"
+        [compact]="retainBodyWhileLoading"
+      />
+    }
+    @if (error) {
+      <app-status-message kind="error" [message]="error" [compact]="showBody" />
+    }
+    @if (!isLoading && !error && success) {
+      <app-status-message kind="success" [message]="success" />
+    }
+    @if (!isLoading && !error && info) {
+      <app-status-message kind="info" [message]="info" />
+    }
+    @if (!isLoading && !error && isEmpty) {
+      <app-status-message [message]="emptyMessage" />
+    }
+  </div>
+
+  @if (showBody) {
+    <div class="body" [attr.inert]="isLoading ? '' : null"><ng-container [ngTemplateOutlet]="body().template" /></div>
+  }
+  <footer [hidden]="!showBody" [attr.inert]="isLoading ? '' : null">
+    <div class="footer-actions smabu-footer-actions"><ng-content select="[pageFooterActions]" /></div>
+    <div class="footer-content"><ng-content select="[pageFooter]" /></div>
+  </footer>
+</section>

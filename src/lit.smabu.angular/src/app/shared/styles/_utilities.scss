@@ -1,0 +1,51 @@
+.toolbar,
+.actions,
+.section-heading {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.toolbar {
+  margin-block: 1.5rem;
+}
+
+.actions {
+  margin-block: 1rem;
+}
+
+.smabu-breadcrumbs a {
+  color: var(--mat-sys-primary);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.smabu-breadcrumbs a:hover {
+  text-decoration: underline;
+}
+
+.smabu-breadcrumbs a:focus-visible {
+  outline: 2px solid var(--mat-sys-primary);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+.delete-action {
+  --mat-button-text-label-text-color: var(--mat-sys-error);
+  color: var(--mat-sys-error);
+}
+
+.smabu-footer-actions > .delete-action {
+  margin-inline-start: auto;
+}
+
+.visually-hidden {
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  height: 1px;
+  overflow: hidden;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+}

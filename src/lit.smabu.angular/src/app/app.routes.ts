@@ -1,40 +1,84 @@
 import { Routes } from '@angular/router';
-import { authGuard } from './auth/auth.guard';
+import { authGuard } from './core/auth/auth.guard';
+import { unsavedChangesGuard } from './shared/ui/unsaved-changes';
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
   {
     path: 'dashboard',
-    loadComponent: () => import('./pages/dashboard-page').then((page) => page.DashboardPage),
+    loadComponent: () => import('./features/dashboard/pages/dashboard-page').then((page) => page.DashboardPage),
     title: 'Übersicht | Smabu',
   },
   {
     path: 'project-info',
-    loadComponent: () => import('./pages/project-info-page').then((page) => page.ProjectInfoPage),
+    loadComponent: () => import('./features/project-info/pages/project-info-page').then((page) => page.ProjectInfoPage),
     title: 'Projektinfo | Smabu',
   },
   {
     path: 'login',
-    loadComponent: () => import('./pages/login-page').then((page) => page.LoginPage),
+    loadComponent: () => import('./features/auth/pages/login-page').then((page) => page.LoginPage),
     title: 'Anmeldung | Smabu',
   },
   {
     path: 'customers',
     canActivate: [authGuard],
-    loadComponent: () => import('./pages/customers-page').then((page) => page.CustomersPage),
+    loadComponent: () => import('./features/customers/pages/customer-list-page').then((page) => page.CustomerListPage),
     title: 'Kunden | Smabu',
   },
   {
     path: 'customers/new',
     canActivate: [authGuard],
-    loadComponent: () => import('./pages/customer-editor-page').then((page) => page.CustomerEditorPage),
+    canDeactivate: [unsavedChangesGuard],
+    loadComponent: () => import('./features/customers/pages/customer-create-page').then((page) => page.CustomerCreatePage),
     title: 'Kunden anlegen | Smabu',
   },
   {
     path: 'customers/:customerId',
     canActivate: [authGuard],
-    loadComponent: () => import('./pages/customer-editor-page').then((page) => page.CustomerEditorPage),
+    canDeactivate: [unsavedChangesGuard],
+    loadComponent: () => import('./features/customers/pages/customer-edit-page').then((page) => page.CustomerEditPage),
     title: 'Kunde bearbeiten | Smabu',
+  },
+  {
+    path: 'catalogs',
+    canActivate: [authGuard],
+    canDeactivate: [unsavedChangesGuard],
+    loadComponent: () => import('./features/catalogs/pages/catalog-overview-page').then((page) => page.CatalogOverviewPage),
+    title: 'Katalog | Smabu',
+  },
+  {
+    path: 'catalogs/:catalogId/groups/new',
+    canActivate: [authGuard],
+    canDeactivate: [unsavedChangesGuard],
+    loadComponent: () => import('./features/catalogs/pages/catalog-group-create-page').then((page) => page.CatalogGroupCreatePage),
+    title: 'Gruppe anlegen | Smabu',
+  },
+  {
+    path: 'catalogs/:catalogId/groups/:catalogGroupId',
+    canActivate: [authGuard],
+    canDeactivate: [unsavedChangesGuard],
+    loadComponent: () => import('./features/catalogs/pages/catalog-group-edit-page').then((page) => page.CatalogGroupEditPage),
+    title: 'Gruppe bearbeiten | Smabu',
+  },
+  {
+    path: 'catalogs/:catalogId/groups/:catalogGroupId/items/new',
+    canActivate: [authGuard],
+    canDeactivate: [unsavedChangesGuard],
+    loadComponent: () => import('./features/catalogs/pages/catalog-item-create-page').then((page) => page.CatalogItemCreatePage),
+    title: 'Artikel anlegen | Smabu',
+  },
+  {
+    path: 'catalogs/:catalogId/items/:catalogItemId',
+    canActivate: [authGuard],
+    canDeactivate: [unsavedChangesGuard],
+    loadComponent: () => import('./features/catalogs/pages/catalog-item-edit-page').then((page) => page.CatalogItemEditPage),
+    title: 'Artikel bearbeiten | Smabu',
+  },
+  {
+    path: 'offers',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/offers/pages/offer-list-page').then((page) => page.OfferListPage),
+    title: 'Angebote | Smabu',
   },
   { path: '**', redirectTo: 'dashboard' },
 ];

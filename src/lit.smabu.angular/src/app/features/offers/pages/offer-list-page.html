@@ -1,0 +1,39 @@
+<app-page-layout
+  title="Angebote"
+  eyebrow="Verwaltung"
+  subtitle="Die Angebotsübersicht ist verfügbar; Bearbeitung und PDF folgen im nächsten Schritt."
+  [isLoading]="loading()"
+  [error]="error()"
+  [isEmpty]="offers().length === 0"
+>
+  <ng-container pageHeaderActions>
+    <button mat-button type="button" [disabled]="loading()" (click)="loadOffers()">
+      Aktualisieren
+    </button>
+  </ng-container>
+
+  <ng-template appPageBody>
+    <table mat-table [dataSource]="offers()" aria-label="Angebote">
+      <ng-container matColumnDef="number">
+        <th mat-header-cell *matHeaderCellDef scope="col">Nummer</th>
+        <td mat-cell *matCellDef="let offer">{{ offer.number.value }}</td>
+      </ng-container>
+      <ng-container matColumnDef="createdAt">
+        <th mat-header-cell *matHeaderCellDef scope="col">Erstellt</th>
+        <td mat-cell *matCellDef="let offer">{{ offer.createdAt | date: 'dd.MM.yyyy' }}</td>
+      </ng-container>
+      <ng-container matColumnDef="customer">
+        <th mat-header-cell *matHeaderCellDef scope="col">Kunde</th>
+        <td mat-cell *matCellDef="let offer">{{ offer.customer.name }}</td>
+      </ng-container>
+      <ng-container matColumnDef="amount">
+        <th mat-header-cell *matHeaderCellDef scope="col">Summe</th>
+        <td mat-cell *matCellDef="let offer">
+          {{ offer.amount | number: '1.2-2' }} {{ offer.currency.isoCode }}
+        </td>
+      </ng-container>
+      <tr mat-header-row *matHeaderRowDef="columns"></tr>
+      <tr mat-row *matRowDef="let row; columns: columns"></tr>
+    </table>
+  </ng-template>
+</app-page-layout>

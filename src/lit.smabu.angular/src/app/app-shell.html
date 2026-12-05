@@ -1,26 +1,49 @@
 <mat-sidenav-container class="app-shell">
-  <mat-sidenav #navigation mode="over" aria-label="Anwendungsnavigation">
+  <mat-sidenav
+    id="app-navigation"
+    [mode]="desktop() ? 'side' : 'over'"
+    [opened]="desktop() || mobileNavigationOpen()"
+    (closedStart)="mobileNavigationOpen.set(false)"
+    aria-label="Anwendungsnavigation"
+  >
+    <a class="navigation-brand" routerLink="/dashboard" (click)="mobileNavigationOpen.set(false)">
+      <span class="brand-mark" aria-hidden="true">S</span><span>smabu</span>
+    </a>
+    <p class="navigation-label">Arbeitsbereich</p>
     <mat-nav-list>
-      <a mat-list-item routerLink="/dashboard" routerLinkActive="active" (click)="navigation.close()">
-        Übersicht
+      <a mat-list-item routerLink="/dashboard" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="mobileNavigationOpen.set(false)">
+        <svg matListItemIcon viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8v9h-6v-6H9v6H3z" /></svg>
+        <span matListItemTitle>Übersicht</span>
       </a>
-      <a mat-list-item routerLink="/customers" routerLinkActive="active" (click)="navigation.close()">
-        Kunden
+      <a mat-list-item routerLink="/customers" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="mobileNavigationOpen.set(false)">
+        <svg matListItemIcon viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20v-1a6 6 0 0 1 12 0v1M16 5a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5v1"/></svg>
+        <span matListItemTitle>Kunden</span>
       </a>
-      <a mat-list-item routerLink="/project-info" routerLinkActive="active" (click)="navigation.close()">
-        Projektinfo
+      <a mat-list-item routerLink="/catalogs" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="mobileNavigationOpen.set(false)">
+        <svg matListItemIcon viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v15H4zM4 9h16M8 3v4m8-4v4M8 13h8m-8 3h5"/></svg>
+        <span matListItemTitle>Katalog</span>
+      </a>
+      <a mat-list-item routerLink="/offers" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="mobileNavigationOpen.set(false)">
+        <svg matListItemIcon viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6m-6 4h6"/></svg>
+        <span matListItemTitle>Angebote</span>
+      </a>
+      <a mat-list-item routerLink="/project-info" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="mobileNavigationOpen.set(false)">
+        <svg matListItemIcon viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+        <span matListItemTitle>Projektinfo</span>
       </a>
     </mat-nav-list>
   </mat-sidenav>
 
   <mat-sidenav-content>
     <mat-toolbar class="app-toolbar">
-      <button mat-icon-button aria-label="Navigation öffnen" (click)="navigation.toggle()">
+      @if (!desktop()) {
+      <button mat-icon-button type="button" aria-label="Navigation öffnen" aria-controls="app-navigation" [attr.aria-expanded]="mobileNavigationOpen()" (click)="mobileNavigationOpen.set(true)">
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
           <path d="M3 6h18M3 12h18M3 18h18" />
         </svg>
       </button>
-      <a class="brand" routerLink="/dashboard">Smabu</a>
+      }
+      <a class="brand" routerLink="/dashboard">smabu <span>Workspace</span></a>
       <span class="toolbar-spacer"></span>
       @if (auth.isAuthenticated()) {
         <span class="account-name">{{ auth.account()?.name }}</span>

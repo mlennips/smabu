@@ -1,0 +1,25 @@
+.groups-section {
+  margin-block-start: 2rem;
+}
+
+.section-heading {
+  justify-content: space-between;
+  margin-block-end: 1rem;
+}
+
+.section-heading h2 {
+  margin-block: 0;
+}
+
+.section-heading p {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.groups-list {
+  display: grid;
+  gap: 1rem;
+}
+
+.group-actions {
+  margin-block: 0.5rem 1rem;
+}

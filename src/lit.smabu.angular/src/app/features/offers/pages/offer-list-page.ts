@@ -1,0 +1,36 @@
+import { DatePipe, DecimalPipe } from '@angular/common';
+import { Component, inject, OnInit, signal } from '@angular/core';
+import { MatButtonModule } from '@angular/material/button';
+import { MatTableModule } from '@angular/material/table';
+import { firstValueFrom } from 'rxjs';
+import { OfferDTO, SmabuOffersClient } from '../../../api/generated/smabu-api-client';
+import { PageBody, PageLayout } from '../../../shared/ui/page-layout/page-layout';
+
+@Component({
+  selector: 'app-offer-list-page',
+  imports: [DatePipe, DecimalPipe, MatButtonModule, MatTableModule, PageBody, PageLayout],
+  templateUrl: './offer-list-page.html',
+})
+export class OfferListPage implements OnInit {
+  readonly columns = ['number', 'createdAt', 'customer', 'amount'];
+  readonly offers = signal<OfferDTO[]>([]);
+  readonly loading = signal(true);
+  readonly error = signal<string | null>(null);
+  private readonly client = inject(SmabuOffersClient);
+
+  async ngOnInit(): Promise<void> {
+    await this.loadOffers();
+  }
+
+  async loadOffers(): Promise<void> {
+    this.loading.set(true);
+    this.error.set(null);
+    try {
+      this.offers.set(await firstValueFrom(this.client.get()));
+    } catch (error: unknown) {
+      this.error.set(error instanceof Error ? error.message : 'Die Angebote konnten nicht geladen werden.');
+    } finally {
+      this.loading.set(false);
+    }
+  }
+}

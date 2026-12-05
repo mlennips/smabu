@@ -1,0 +1,21 @@
+<app-page-layout title="Übersicht" eyebrow="Smabu" subtitle="Wählen Sie einen Bereich für Ihre Arbeit.">
+  <ng-template appPageBody>
+    <div class="page-grid">
+      <mat-card appearance="outlined">
+        <mat-card-header><mat-card-title>Kunden</mat-card-title></mat-card-header>
+        <mat-card-content><p>Kundenstammdaten anzeigen und verwalten.</p></mat-card-content>
+        <mat-card-actions><a mat-button routerLink="/customers">Zu den Kunden</a></mat-card-actions>
+      </mat-card>
+      <mat-card appearance="outlined">
+        <mat-card-header><mat-card-title>Katalog</mat-card-title></mat-card-header>
+        <mat-card-content><p>Gruppen, Artikel und Preise verwalten.</p></mat-card-content>
+        <mat-card-actions><a mat-button routerLink="/catalogs">Zum Katalog</a></mat-card-actions>
+      </mat-card>
+      <mat-card appearance="outlined">
+        <mat-card-header><mat-card-title>Angebote</mat-card-title></mat-card-header>
+        <mat-card-content><p>Vorhandene Angebote anzeigen.</p></mat-card-content>
+        <mat-card-actions><a mat-button routerLink="/offers">Zu den Angeboten</a></mat-card-actions>
+      </mat-card>
+    </div>
+  </ng-template>
+</app-page-layout>

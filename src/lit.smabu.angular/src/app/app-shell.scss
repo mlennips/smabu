@@ -1,20 +1,89 @@
+@use './shared/styles/responsive';
+
 :host {
   display: block;
   min-height: 100dvh;
 }
 
 .app-shell {
-  min-height: 100dvh;
+  height: 100dvh;
+  background: var(--mat-sys-surface-container-low);
 }
 
 mat-sidenav {
-  width: min(18rem, 85vw);
+  background: var(--mat-sys-surface-container-lowest);
+  border-right: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 0;
+  width: min(16rem, 85vw);
+}
+
+.navigation-brand {
+  align-items: center;
+  color: #233740;
+  display: flex;
+  font-size: 1.3rem;
+  font-weight: 700;
+  gap: 0.75rem;
+  height: 4.5rem;
+  letter-spacing: -0.035em;
+  padding: 0 1.25rem;
+  text-decoration: none;
+}
+
+.brand-mark {
+  align-items: center;
+  background: #294d57;
+  border-radius: 0.6rem;
+  color: white;
+  display: inline-flex;
+  font-size: 1rem;
+  height: 2rem;
+  justify-content: center;
+  width: 2rem;
+}
+
+.navigation-label {
+  color: var(--mat-sys-on-surface-variant);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  margin: 1rem 1.5rem 0.5rem;
+  text-transform: uppercase;
+}
+
+mat-nav-list {
+  padding: 0 0.75rem;
+}
+
+mat-nav-list a {
+  border-radius: 0.6rem;
+  margin-block: 0.2rem;
+}
+
+mat-nav-list a.active {
+  background: var(--mat-sys-secondary-container);
+  --mat-list-list-item-label-text-color: var(--mat-sys-on-secondary-container);
+  --mat-list-list-item-leading-icon-color: var(--mat-sys-on-secondary-container);
+}
+
+mat-nav-list svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.7;
 }
 
 .app-toolbar {
+  --mat-button-text-label-text-color: white;
+  --mat-icon-button-icon-color: white;
+  background: #263d47;
+  box-shadow: 0 2px 8px rgb(25 41 48 / 12%);
+  color: white;
+  gap: 0.5rem;
   position: sticky;
   top: 0;
-  z-index: 1;
+  z-index: 2;
 }
 
 .app-toolbar svg {
@@ -28,9 +97,17 @@ mat-sidenav {
 
 .brand {
   color: inherit;
-  font-weight: 600;
-  margin-inline-start: 0.75rem;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
   text-decoration: none;
+  white-space: nowrap;
+}
+
+.brand span {
+  font-size: 0.8rem;
+  font-weight: 400;
+  opacity: 0.75;
 }
 
 .toolbar-spacer {
@@ -53,18 +130,19 @@ mat-sidenav {
 }
 
 .local-badge {
-  border: 1px solid currentColor;
+  background: rgb(255 255 255 / 12%);
   border-radius: 999px;
-  font-size: 0.75rem;
+  font-size: 0.7rem;
   line-height: 1;
-  padding: 0.4rem 0.65rem;
+  padding: 0.45rem 0.7rem;
+  white-space: nowrap;
 }
 
 .main-content {
   margin-inline: auto;
-  max-width: 76rem;
+  max-width: 82rem;
   min-height: calc(100dvh - 9rem);
-  padding: clamp(1.25rem, 4vw, 3rem);
+  padding: clamp(1.25rem, 3vw, 2.75rem);
   width: 100%;
 }
 
@@ -75,8 +153,16 @@ mat-sidenav {
   text-align: center;
 }
 
-@media (max-width: 40rem) {
-  .local-badge {
+@include responsive.compact {
+  .local-badge,
+  .account-name,
+  .brand span {
     display: none;
+  }
+}
+
+@include responsive.desktop {
+  mat-sidenav {
+    width: 15rem;
   }
 }

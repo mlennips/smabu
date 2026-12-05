@@ -1,0 +1,216 @@
+<form [formGroup]="form" appUnsavedChanges (ngSubmit)="save()" novalidate>
+  <app-page-layout
+    eyebrow="Katalog"
+    eyebrowLink="/catalogs"
+    [title]="isCreate() ? 'Artikel anlegen' : item()?.displayName || 'Artikel bearbeiten'"
+    [isLoading]="loading()"
+    [retainBodyWhileLoading]="isCreate() || !!item()"
+    [hideBodyOnError]="!isCreate() && !item()"
+    [error]="error()"
+    [success]="success()"
+    [subtitle]="
+      !isCreate() && item()
+        ? (item()?.groupName ?? '') + ' · Nummer ' + (item()?.number?.displayName ?? '')
+        : null
+    "
+  >
+    <ng-container pageBreadcrumbs>
+      @if (groupBreadcrumbLink; as groupLink) {
+        <span aria-hidden="true">/</span><a [routerLink]="groupLink">{{ item()?.groupName || 'Gruppe' }}</a>
+      }
+    </ng-container>
+    <ng-template appPageBody>
+      <div class="smabu-form-stack">
+        <mat-card appearance="outlined">
+          <mat-card-header><mat-card-title>Artikeldetails</mat-card-title></mat-card-header>
+          <mat-card-content class="smabu-form-grid">
+            <mat-form-field appearance="outline"
+              ><mat-label>Name</mat-label
+              ><input matInput formControlName="name" required /><mat-error
+                >Name ist erforderlich.</mat-error
+              ></mat-form-field
+            >
+            @if (!isCreate()) {
+              <mat-form-field appearance="outline"
+                ><mat-label>Einheit</mat-label>
+                <mat-select formControlName="unit" required>
+                  @for (unit of units(); track unit.value) {
+                    <mat-option [value]="unit.value"
+                      >{{ unit.name
+                      }}{{ unit.shortName ? ' (' + unit.shortName + ')' : '' }}</mat-option
+                    >
+                  }</mat-select
+                ><mat-error>Bitte eine Einheit wählen.</mat-error>
+              </mat-form-field>
+            }
+            <mat-form-field appearance="outline" class="smabu-field-wide"
+              ><mat-label>Beschreibung</mat-label
+              ><textarea matInput formControlName="description" rows="3"></textarea>
+              @if (isCreate()) {
+                <mat-error>Beschreibung ist erforderlich.</mat-error>
+              }
+            </mat-form-field>
+            @if (!isCreate()) {
+              <mat-checkbox class="smabu-field-wide" formControlName="isActive"
+                >Artikel ist aktiv</mat-checkbox
+              >
+            }
+          </mat-card-content>
+        </mat-card>
+
+        @if (!isCreate()) {
+          <div class="price-grid">
+            <mat-card appearance="outlined">
+              <mat-card-header><mat-card-title>Standardpreise</mat-card-title></mat-card-header>
+              <mat-card-content>
+                <div class="price-list">
+                  @for (price of prices(); track $index; let index = $index) {
+                    <div class="price-row">
+                      <mat-form-field appearance="outline"
+                        ><mat-label
+                          >Preis ({{
+                            price.currency?.isoCode || item()?.currency?.isoCode || 'EUR'
+                          }})</mat-label
+                        ><input
+                          matInput
+                          type="number"
+                          min="0"
+                          step="0.01"
+                          required
+                          data-price-input
+                          [value]="price.price"
+                          (input)="setPrice(index, $any($event.target).value)"
+                      /></mat-form-field>
+                      <mat-form-field appearance="outline"
+                        ><mat-label>Gültig ab</mat-label
+                        ><input
+                          matInput
+                          type="datetime-local"
+                          required
+                          data-price-input
+                          [value]="dateForInput(price.validFrom)"
+                          (input)="setPriceDate(index, $any($event.target).value)"
+                      /></mat-form-field>
+                      <button
+                        mat-button
+                        type="button"
+                        class="delete-action"
+                        (click)="removePrice(index)"
+                        [attr.aria-label]="'Preis ' + (index + 1) + ' entfernen'"
+                      >
+                        Entfernen
+                      </button>
+                    </div>
+                  } @empty {
+                    <app-status-message
+                      message="Noch keine Standardpreise hinterlegt."
+                      [compact]="true"
+                    />
+                  }
+                </div>
+                <button mat-button type="button" (click)="addPrice()">
+                  Standardpreis hinzufügen
+                </button>
+              </mat-card-content>
+            </mat-card>
+
+            <mat-card appearance="outlined">
+              <mat-card-header><mat-card-title>Kundenpreise</mat-card-title></mat-card-header>
+              <mat-card-content>
+                @if (availableCustomers().length > 0) {
+                  <div class="customer-add">
+                    <mat-form-field appearance="outline"
+                      ><mat-label>Kunde hinzufügen</mat-label>
+                      <mat-select
+                        [value]="selectedCustomerId()"
+                        (selectionChange)="selectedCustomerId.set($event.value)"
+                      >
+                        <mat-option value="">Bitte wählen</mat-option>
+                        @for (customer of availableCustomers(); track customer.id.value) {
+                          <mat-option [value]="customer.id.value">{{ customer.name }}</mat-option>
+                        }
+                      </mat-select>
+                    </mat-form-field>
+                    <button
+                      mat-button
+                      type="button"
+                      [disabled]="!selectedCustomerId()"
+                      (click)="addCustomerPrice()"
+                    >
+                      Hinzufügen
+                    </button>
+                  </div>
+                }
+                <div class="price-list">
+                  @for (price of customerPrices(); track price.customerId.value) {
+                    <div class="price-row">
+                      <mat-form-field appearance="outline"
+                        ><mat-label
+                          >{{ customerName(price.customerId.value) }} ({{
+                            price.currency?.isoCode || 'EUR'
+                          }})</mat-label
+                        ><input
+                          matInput
+                          type="number"
+                          min="0"
+                          step="0.01"
+                          required
+                          data-price-input
+                          [value]="price.price"
+                          (input)="
+                            setCustomerPrice(price.customerId.value, $any($event.target).value)
+                          "
+                      /></mat-form-field>
+                      <button
+                        mat-button
+                        type="button"
+                        class="delete-action"
+                        (click)="removeCustomerPrice(price.customerId.value)"
+                      >
+                        Entfernen
+                      </button>
+                    </div>
+                  } @empty {
+                    <app-status-message
+                      message="Noch keine Kundenpreise hinterlegt."
+                      [compact]="true"
+                    />
+                  }
+                </div>
+              </mat-card-content>
+            </mat-card>
+          </div>
+        }
+      </div>
+    </ng-template>
+    <ng-container pageFooterActions>
+      <button mat-flat-button type="submit" [disabled]="loading()">
+        {{ isCreate() ? 'Artikel anlegen' : 'Änderungen speichern' }}
+      </button>
+      <a mat-button routerLink="/catalogs">Abbrechen</a>
+      @if (!isCreate()) {
+        <button
+          mat-button
+          type="button"
+          class="delete-action"
+          [disabled]="loading()"
+          (click)="confirmingDelete.set(true)"
+        >
+          Artikel löschen
+        </button>
+      }
+    </ng-container>
+
+    <ng-container pageFooter>
+      @if (confirmingDelete()) {
+        <app-delete-confirmation
+          [busy]="loading()"
+          (confirmed)="deleteItem()"
+          (cancelled)="confirmingDelete.set(false)"
+        >
+          Soll der Artikel „{{ item()?.name }}“ wirklich gelöscht werden?
+        </app-delete-confirmation>
+      }
+    </ng-container>
+  </app-page-layout>
+</form>
