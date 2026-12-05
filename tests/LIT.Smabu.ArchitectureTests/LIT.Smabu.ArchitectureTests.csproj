@@ -21,10 +21,10 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\LIT.Smabu.API\LIT.Smabu.API.csproj" />
-    <ProjectReference Include="..\LIT.Smabu.Domain\LIT.Smabu.Domain.csproj" />
-    <ProjectReference Include="..\LIT.Smabu.Infrastructure\LIT.Smabu.Infrastructure.csproj" />
-    <ProjectReference Include="..\LIT.Smabu.UseCases\LIT.Smabu.UseCases.csproj" />
+    <ProjectReference Include="..\..\src\LIT.Smabu.API\LIT.Smabu.API.csproj" />
+    <ProjectReference Include="..\..\src\LIT.Smabu.Domain\LIT.Smabu.Domain.csproj" />
+    <ProjectReference Include="..\..\src\LIT.Smabu.Infrastructure\LIT.Smabu.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\LIT.Smabu.UseCases\LIT.Smabu.UseCases.csproj" />
   </ItemGroup>
 
   <ItemGroup>

@@ -21,7 +21,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\LIT.Smabu.Domain\LIT.Smabu.Domain.csproj" />
+    <ProjectReference Include="..\..\src\LIT.Smabu.Domain\LIT.Smabu.Domain.csproj" />
   </ItemGroup>
 
   <ItemGroup>

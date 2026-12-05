@@ -14,7 +14,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\LIT.Smabu.Infrastructure\LIT.Smabu.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\LIT.Smabu.Infrastructure\LIT.Smabu.Infrastructure.csproj" />
   </ItemGroup>
 
   <ItemGroup>
