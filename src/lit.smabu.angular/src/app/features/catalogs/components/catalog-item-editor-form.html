@@ -19,6 +19,11 @@
         <span aria-hidden="true">/</span><a [routerLink]="groupLink">{{ item()?.groupName || 'Gruppe' }}</a>
       }
     </ng-container>
+    <ng-container pageHeaderActions>
+      @if (!isCreate() && item()) {
+        <mat-slide-toggle labelPosition="before" [checked]="form.controls.isActive.value" [disabled]="loading()" (change)="setActive($event.checked)">Artikel aktiv</mat-slide-toggle>
+      }
+    </ng-container>
     <ng-template appPageBody>
       <div class="smabu-form-stack">
         <mat-card appearance="outlined">
@@ -50,12 +55,7 @@
                 <mat-error>Beschreibung ist erforderlich.</mat-error>
               }
             </mat-form-field>
-            @if (!isCreate()) {
-              <mat-checkbox class="smabu-field-wide" formControlName="isActive"
-                >Artikel ist aktiv</mat-checkbox
-              >
-            }
-          </mat-card-content>
+            </mat-card-content>
         </mat-card>
 
         @if (!isCreate()) {
@@ -98,7 +98,7 @@
                         (click)="removePrice(index)"
                         [attr.aria-label]="'Preis ' + (index + 1) + ' entfernen'"
                       >
-                        Entfernen
+                        <span class="material-icons-outlined" aria-hidden="true">delete</span> Entfernen
                       </button>
                     </div>
                   } @empty {
@@ -108,8 +108,8 @@
                     />
                   }
                 </div>
-                <button mat-button type="button" (click)="addPrice()">
-                  Standardpreis hinzufügen
+                <button mat-icon-button type="button" aria-label="Standardpreis hinzufügen" title="Standardpreis hinzufügen" (click)="addPrice()">
+                  <span class="material-icons-outlined" aria-hidden="true">add</span>
                 </button>
               </mat-card-content>
             </mat-card>
@@ -132,12 +132,14 @@
                       </mat-select>
                     </mat-form-field>
                     <button
-                      mat-button
+                      mat-icon-button
                       type="button"
+                      aria-label="Kundenpreis hinzufügen"
+                      title="Kundenpreis hinzufügen"
                       [disabled]="!selectedCustomerId()"
                       (click)="addCustomerPrice()"
                     >
-                      Hinzufügen
+                      <span class="material-icons-outlined" aria-hidden="true">add</span>
                     </button>
                   </div>
                 }
@@ -167,7 +169,7 @@
                         class="delete-action"
                         (click)="removeCustomerPrice(price.customerId.value)"
                       >
-                        Entfernen
+                        <span class="material-icons-outlined" aria-hidden="true">delete</span> Entfernen
                       </button>
                     </div>
                   } @empty {
@@ -183,11 +185,7 @@
         }
       </div>
     </ng-template>
-    <ng-container pageFooterActions>
-      <button mat-flat-button type="submit" [disabled]="loading()">
-        {{ isCreate() ? 'Artikel anlegen' : 'Änderungen speichern' }}
-      </button>
-      <a mat-button routerLink="/catalogs">Abbrechen</a>
+    <ng-container pageFooterStart>
       @if (!isCreate()) {
         <button
           mat-button
@@ -196,9 +194,15 @@
           [disabled]="loading()"
           (click)="confirmingDelete.set(true)"
         >
-          Artikel löschen
+          <span class="material-icons-outlined" aria-hidden="true">delete</span> Löschen
         </button>
       }
+    </ng-container>
+    <ng-container pageFooterActions>
+      <a mat-stroked-button routerLink="/catalogs"><span class="material-icons-outlined" aria-hidden="true">arrow_back</span> Zurück</a>
+      <button mat-flat-button type="submit" [disabled]="loading()">
+        <span class="material-icons-outlined" aria-hidden="true">{{ isCreate() ? 'add' : 'save' }}</span> {{ isCreate() ? 'Artikel anlegen' : 'Speichern' }}
+      </button>
     </ng-container>
 
     <ng-container pageFooter>

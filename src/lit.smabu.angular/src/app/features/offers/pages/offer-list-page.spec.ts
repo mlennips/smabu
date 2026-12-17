@@ -46,7 +46,7 @@ describe('OfferListPage', () => {
     fixture.detectChanges();
     expect(page.error()).toBeNull();
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('Keine Daten vorhanden.');
-    expect((fixture.nativeElement as HTMLElement).querySelector('a[href="/offers/new"]')?.textContent).toContain('Angebot anlegen');
+    expect((fixture.nativeElement as HTMLElement).querySelector('a[href="/offers/new"]')?.getAttribute('aria-label')).toBe('Angebot anlegen');
     expect(client.get).toHaveBeenCalledTimes(2);
   });
 });

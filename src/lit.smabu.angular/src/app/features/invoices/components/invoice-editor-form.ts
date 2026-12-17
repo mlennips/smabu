@@ -75,6 +75,11 @@ export class InvoiceEditorForm implements OnInit {
         performanceTo: invoice.performancePeriod?.to ? this.toDateInput(invoice.performancePeriod.to) : '',
         paymentCondition: invoice.paymentCondition?.name ?? '',
       });
+      if (invoice.isReleased) {
+        this.form.disable({ emitEvent: false });
+      } else {
+        this.form.enable({ emitEvent: false });
+      }
       this.loaded.set(true);
     } catch (error: unknown) {
       this.error.set(error instanceof Error ? error.message : 'Die Rechnung konnte nicht geladen werden.');

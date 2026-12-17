@@ -169,7 +169,7 @@ export class OfferItemEditorPage implements OnInit {
         this.created.set(true);
         this.form.markAsPristine();
         const navigated = await this.router.navigate(['/offers', this.offerId]);
-        if (!navigated) this.error.set('Die Position wurde angelegt. Öffnen Sie das Angebot über „Zum Angebot“.');
+        if (!navigated) this.error.set('Die Position wurde angelegt. Öffnen Sie das Angebot über „Zurück“.');
       }
     } catch (error: unknown) {
       this.error.set(error instanceof Error ? error.message : 'Die Angebotsposition konnte nicht gespeichert werden.');

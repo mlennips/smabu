@@ -7,17 +7,15 @@
   [isEmpty]="customers().length === 0"
 >
   <ng-container pageHeaderActions>
-    <button mat-flat-button routerLink="/customers/new">Kunden anlegen</button>
-    <button mat-button type="button" [disabled]="loading()" (click)="loadCustomers()">
-      Aktualisieren
-    </button>
+    <button mat-icon-button type="button" aria-label="Aktualisieren" title="Aktualisieren" [disabled]="loading()" (click)="loadCustomers()"><span class="material-icons-outlined" aria-hidden="true">refresh</span></button>
+    <a mat-mini-fab routerLink="/customers/new" aria-label="Kunden anlegen" title="Kunden anlegen"><span class="material-icons-outlined" aria-hidden="true">add</span></a>
   </ng-container>
 
   <ng-template appPageBody>
     <table mat-table [dataSource]="customers()" aria-label="Kunden">
       <ng-container matColumnDef="number">
         <th mat-header-cell *matHeaderCellDef scope="col">Nummer</th>
-        <td mat-cell *matCellDef="let customer">{{ customer.number.displayName }}</td>
+        <td mat-cell *matCellDef="let customer"><a class="table-link" [routerLink]="['/customers', customer.id.value]">{{ customer.number.displayName }}</a></td>
       </ng-container>
       <ng-container matColumnDef="name">
         <th mat-header-cell *matHeaderCellDef scope="col">Name</th>
@@ -34,14 +32,6 @@
       <ng-container matColumnDef="city">
         <th mat-header-cell *matHeaderCellDef scope="col">Ort</th>
         <td mat-cell *matCellDef="let customer">{{ customer.mainAddress.city }}</td>
-      </ng-container>
-      <ng-container matColumnDef="actions">
-        <th mat-header-cell *matHeaderCellDef scope="col">
-          <span class="visually-hidden">Aktion</span>
-        </th>
-        <td mat-cell *matCellDef="let customer">
-          <a mat-button [routerLink]="['/customers', customer.id.value]">Anzeigen / Bearbeiten</a>
-        </td>
       </ng-container>
       <tr mat-header-row *matHeaderRowDef="columns"></tr>
       <tr mat-row *matRowDef="let row; columns: columns"></tr>

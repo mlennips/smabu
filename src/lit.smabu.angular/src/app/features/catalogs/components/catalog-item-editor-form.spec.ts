@@ -1,6 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { MatSlideToggle } from '@angular/material/slide-toggle';
 import { ActivatedRoute, convertToParamMap, Router } from '@angular/router';
-import { of, throwError } from 'rxjs';
+import { of, Subject, throwError } from 'rxjs';
 import { CatalogItemDTO, SmabuCatalogsClient, SmabuCommonClient, SmabuCustomersClient } from '../../../api/generated/smabu-api-client';
 import { CatalogItemEditorForm } from './catalog-item-editor-form';
 
@@ -62,10 +64,25 @@ describe('CatalogItemEditorForm', () => {
     const element = fixture.nativeElement as HTMLElement;
     expect(element.querySelector('[role="alert"]')?.textContent).toBe('Artikel fehlt');
     expect(element.querySelector('.body')).toBeNull();
+    expect(element.querySelector('header mat-slide-toggle')).toBeNull();
     expect(element.querySelector<HTMLElement>('footer')?.hidden).toBe(true);
     page.confirmingDelete.set(true);
     await page.deleteItem();
     expect(router.navigate).not.toHaveBeenCalled();
+  });
+
+  it('does not show the active switch before the article has loaded', async () => {
+    const page = createPage();
+    const response = new Subject<CatalogItemDTO>();
+    catalogs.getByCatalogIdItemsByCatalogItemId.mockReturnValue(response);
+    fixture.detectChanges();
+    const initializing = page.ngOnInit();
+    expect((fixture.nativeElement as HTMLElement).querySelector('header mat-slide-toggle')).toBeNull();
+    response.next(CatalogItemDTO.fromJS({ id: { value: itemId }, name: 'Beratung', unit: { value: 'hour' }, isActive: false, prices: [], customerPrices: [] }));
+    response.complete();
+    await initializing;
+    fixture.detectChanges();
+    expect((fixture.nativeElement as HTMLElement).querySelector('header mat-slide-toggle button')?.getAttribute('aria-checked')).toBe('false');
   });
 
   it.each([true, false])('arranges the article fields for create=%s', async (create) => {
@@ -76,9 +93,56 @@ describe('CatalogItemEditorForm', () => {
     const element = fixture.nativeElement as HTMLElement;
     const fields = Array.from(element.querySelectorAll('.smabu-form-grid [formControlName]'));
     expect(fields.map((field) => field.getAttribute('formControlName'))).toEqual(
-      create ? ['name', 'description'] : ['name', 'unit', 'description', 'isActive'],
+      create ? ['name', 'description'] : ['name', 'unit', 'description'],
     );
     expect(element.querySelector('[formControlName="description"]')?.closest('mat-form-field')?.classList.contains('smabu-field-wide')).toBe(true);
+    expect(element.querySelector('header mat-slide-toggle') !== null).toBe(!create);
+  });
+
+  it('updates the active state as an unsaved change and locks the switch while saving', async () => {
+    const page = createPage();
+    fixture.detectChanges();
+    await page.ngOnInit();
+    fixture.detectChanges();
+    const element = fixture.nativeElement as HTMLElement;
+    const toggle = element.querySelector<HTMLButtonElement>('header mat-slide-toggle button');
+    if (!toggle) throw new Error('Statusschalter fehlt');
+    expect(fixture.debugElement.query(By.directive(MatSlideToggle)).componentInstance.labelPosition).toBe('before');
+    expect(toggle.getAttribute('aria-checked')).toBe('true');
+    toggle.click();
+    fixture.detectChanges();
+    expect(page.form.controls.isActive.value).toBe(false);
+    expect(page.form.dirty).toBe(true);
+    expect(catalogs.putByCatalogIdItemsByCatalogItemId).not.toHaveBeenCalled();
+    const result = new Subject<void>();
+    catalogs.putByCatalogIdItemsByCatalogItemId.mockReturnValue(result);
+    const saving = page.save();
+    fixture.detectChanges();
+    expect(toggle.disabled).toBe(true);
+    expect(catalogs.putByCatalogIdItemsByCatalogItemId.mock.calls[0][2].isActive).toBe(false);
+    result.next();
+    result.complete();
+    await saving;
+    fixture.detectChanges();
+    expect(toggle.disabled).toBe(false);
+    expect(page.form.pristine).toBe(true);
+  });
+
+  it('keeps an active-state change unsaved when the request fails', async () => {
+    const page = createPage();
+    fixture.detectChanges();
+    await page.ngOnInit();
+    fixture.detectChanges();
+    const toggle = (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('header mat-slide-toggle button');
+    if (!toggle) throw new Error('Statusschalter fehlt');
+    toggle.click();
+    catalogs.putByCatalogIdItemsByCatalogItemId.mockReturnValue(throwError(() => new Error('Speichern fehlgeschlagen')));
+    await page.save();
+    fixture.detectChanges();
+    expect(page.form.dirty).toBe(true);
+    expect(toggle.disabled).toBe(false);
+    expect(toggle.getAttribute('aria-checked')).toBe('false');
+    expect(page.error()).toBe('Speichern fehlgeschlagen');
   });
 
   it('creates an item with its visible fields and opens the new item', async () => {

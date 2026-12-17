@@ -13,7 +13,7 @@
   >
     <ng-container pageHeaderActions>
       <button mat-button type="button" [disabled]="loading() || !loaded()" (click)="downloadPdf()">PDF herunterladen</button>
-      <button mat-button type="button" [disabled]="loading()" (click)="refreshOffer()">Aktualisieren</button>
+      <button mat-icon-button type="button" aria-label="Aktualisieren" title="Aktualisieren" [disabled]="loading()" (click)="refreshOffer()"><span class="material-icons-outlined" aria-hidden="true">refresh</span></button>
     </ng-container>
     <ng-template appPageBody>
       <div class="smabu-form-grid">
@@ -47,8 +47,10 @@
       </div>
 
       <section aria-labelledby="offer-items-heading">
-        <h2 id="offer-items-heading">Positionen</h2>
-        <a mat-flat-button [routerLink]="['/offers', offer()!.id.value, 'items', 'new']">Position hinzufügen</a>
+        <div class="section-heading">
+          <h2 id="offer-items-heading">Positionen</h2>
+          <a mat-icon-button aria-label="Position hinzufügen" title="Position hinzufügen" [routerLink]="['/offers', offer()!.id.value, 'items', 'new']"><span class="material-icons-outlined" aria-hidden="true">add</span></a>
+        </div>
         @if (offer()?.items?.length) {
           <table mat-table [dataSource]="offer()!.items!" aria-label="Angebotspositionen">
             <ng-container matColumnDef="position">
@@ -74,7 +76,7 @@
               <th mat-header-cell *matHeaderCellDef scope="col">Aktionen</th>
               <td mat-cell *matCellDef="let item">
                 <a mat-button [routerLink]="['/offers', offer()!.id.value, 'items', item.id.value]">Bearbeiten</a>
-                <button mat-button type="button" [disabled]="loading() || form.dirty" (click)="confirmingItemDelete.set(item.id.value)">Löschen</button>
+                <button mat-button type="button" class="delete-action" [disabled]="loading() || form.dirty" (click)="confirmingItemDelete.set(item.id.value)"><span class="material-icons-outlined" aria-hidden="true">delete</span> Löschen</button>
               </td>
             </ng-container>
             <tr mat-header-row *matHeaderRowDef="columns"></tr>
@@ -86,10 +88,12 @@
         }
       </section>
     </ng-template>
+    <ng-container pageFooterStart>
+      <button mat-button type="button" class="delete-action" [disabled]="loading() || !loaded()" (click)="confirmingDelete.set(true)"><span class="material-icons-outlined" aria-hidden="true">delete</span> Löschen</button>
+    </ng-container>
     <ng-container pageFooterActions>
-      <button mat-flat-button type="submit" [disabled]="loading() || !loaded()">Änderungen speichern</button>
-      <button mat-button type="button" class="delete-action" [disabled]="loading() || !loaded()" (click)="confirmingDelete.set(true)">Angebot löschen</button>
-      <a mat-button routerLink="/offers">Zur Übersicht</a>
+      <a mat-stroked-button routerLink="/offers"><span class="material-icons-outlined" aria-hidden="true">arrow_back</span> Zurück</a>
+      <button mat-flat-button type="submit" [disabled]="loading() || !loaded()"><span class="material-icons-outlined" aria-hidden="true">save</span> Speichern</button>
     </ng-container>
     @if (confirmingDelete()) {
       <app-delete-confirmation

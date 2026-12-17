@@ -7,8 +7,8 @@
   [isEmpty]="statements().length === 0"
 >
   <ng-container pageHeaderActions>
-    <a mat-flat-button routerLink="/annual-statements/new">Jahresabschluss anlegen</a>
-    <button mat-button type="button" [disabled]="loading()" (click)="loadStatements()">Aktualisieren</button>
+    <button mat-icon-button type="button" aria-label="Aktualisieren" title="Aktualisieren" [disabled]="loading()" (click)="loadStatements()"><span class="material-icons-outlined" aria-hidden="true">refresh</span></button>
+    <a mat-mini-fab routerLink="/annual-statements/new" aria-label="Jahresabschluss anlegen" title="Jahresabschluss anlegen"><span class="material-icons-outlined" aria-hidden="true">add</span></a>
   </ng-container>
   <ng-template appPageBody>
     <table mat-table [dataSource]="statements()" aria-label="Jahresabschlüsse">

@@ -7,8 +7,8 @@
   [isEmpty]="invoices().length === 0"
 >
   <ng-container pageHeaderActions>
-    <a mat-flat-button routerLink="/invoices/new">Rechnung anlegen</a>
-    <button mat-button type="button" [disabled]="loading()" (click)="loadInvoices()">Aktualisieren</button>
+    <button mat-icon-button type="button" aria-label="Aktualisieren" title="Aktualisieren" [disabled]="loading()" (click)="loadInvoices()"><span class="material-icons-outlined" aria-hidden="true">refresh</span></button>
+    <a mat-mini-fab routerLink="/invoices/new" aria-label="Rechnung anlegen" title="Rechnung anlegen"><span class="material-icons-outlined" aria-hidden="true">add</span></a>
   </ng-container>
   <ng-template appPageBody>
     <table mat-table [dataSource]="invoices()" aria-label="Rechnungen">

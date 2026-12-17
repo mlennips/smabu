@@ -1,38 +1,33 @@
 @use '../../../shared/styles/responsive';
 
-.welcome-title { font-size: 1.25rem; font-weight: 400; margin: 0 0 1rem; }
-.hero-grid, .metric-grid, .link-grid { display: grid; gap: 1rem; }
-.hero-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.hero-image { border-radius: 0.25rem; display: block; height: 100%; max-height: 15rem; min-height: 11rem; object-fit: cover; width: 100%; }
-.year-card { background: white; border-radius: 0.25rem; box-shadow: 0 1px 3px rgb(0 0 0 / 20%); display: flex; flex-direction: column; justify-content: center; min-width: 0; padding: 1.5rem; }
-.year-card > span { color: #53636b; font-size: 0.875rem; }
-.year-card h3 { font-size: 1.5rem; font-weight: 500; margin: 0.5rem 0; }
-.year-card p { margin: 0; overflow-wrap: anywhere; }
-.metric-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 1.5rem; }
-.metric-card { align-items: center; background: #b94d4d; border-radius: 0.25rem; box-shadow: 0 1px 3px rgb(0 0 0 / 20%); color: white; display: flex; flex-direction: column; justify-content: center; min-width: 0; padding: 1.5rem 0.75rem; text-align: center; }
-.metric-card strong { font-size: clamp(1.3rem, 3vw, 2rem); line-height: 1.2; overflow-wrap: anywhere; }
-.metric-card > span:last-child { font-size: 0.875rem; font-weight: 600; }
-.metric-icon { font-size: 2.5rem; height: 2.5rem; opacity: 0.8; width: 2.5rem; }
-.section-title { font-size: 1.25rem; font-weight: 500; margin: 2rem 0 1rem; }
-.link-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
-.feature-card { align-items: center; background: white; border-radius: 0.25rem; box-shadow: 0 1px 3px rgb(0 0 0 / 20%); color: inherit; display: flex; gap: 1rem; min-height: 4.5rem; min-width: 0; padding: 0.75rem 1rem; text-decoration: none; transition: box-shadow 150ms ease; }
-.feature-card:hover, .feature-card:focus-visible { box-shadow: 0 3px 8px rgb(0 0 0 / 25%); }
-.feature-card:focus-visible { outline: 2px solid var(--mat-sys-primary); outline-offset: 2px; }
-.feature-icon { align-items: center; background: #bb5c00; border-radius: 50%; color: white; display: flex; flex: 0 0 2.5rem; height: 2.5rem; justify-content: center; }
-.feature-icon mat-icon { font-size: 1.25rem; height: 1.25rem; width: 1.25rem; }
-.feature-text { display: grid; flex: 1; gap: 0.1rem; min-width: 0; }
-.feature-text strong { font-weight: 500; }
-.feature-text small { color: #53636b; }
-.arrow { color: #53636b; }
-.status-panel { border: 1px solid var(--mat-sys-error); border-radius: 0.25rem; color: var(--mat-sys-error); margin-bottom: 1rem; padding: 1rem; }
-.status-panel p { margin: 0 0 0.5rem; }
-.landing { align-items: center; display: grid; gap: 2rem; grid-template-columns: 2fr 1fr; }
-.landing h2 { font-size: clamp(2rem, 4vw, 3rem); font-weight: 400; margin: 0 0 0.5rem; }
-.landing p { margin: 0 0 1.5rem; }
-@include responsive.compact {
-  .hero-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .hero-image { grid-column: 1 / -1; }
-  .year-card { padding: 1rem; }
-  .metric-grid { grid-template-columns: 1fr; }
-  .landing { grid-template-columns: 1fr; }
+.metric-grid { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
+.metric-card { min-width: 0; }
+.metric-card mat-card-content { display: grid; gap: var(--space-2); padding: var(--space-6); }
+.metric-card mat-icon { color: var(--mat-sys-primary); }
+.metric-card span { color: var(--mat-sys-on-surface-variant); font: var(--mat-sys-body-medium); }
+.metric-card strong { font: var(--mat-sys-headline-small); overflow-wrap: anywhere; }
+.areas { margin-top: var(--space-8); }
+.areas h2 { font: var(--mat-sys-title-large); margin: 0 0 var(--space-4); }
+.area-grid { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
+.area-link { align-items: center; background: var(--mat-sys-surface); border: 1px solid var(--mat-sys-outline-variant); border-radius: var(--mat-sys-corner-medium); color: var(--mat-sys-on-surface); display: flex; gap: var(--space-4); min-width: 0; padding: var(--space-4); text-decoration: none; }
+.area-link:hover { background: var(--mat-sys-surface-container-high); }
+.area-link:focus-visible { outline: 2px solid var(--mat-sys-primary); outline-offset: 2px; }
+.area-link > mat-icon { color: var(--mat-sys-primary); flex: none; }
+.area-link > span { display: grid; gap: var(--space-1); min-width: 0; }
+.area-link strong { font: var(--mat-sys-title-small); }
+.area-link span span { color: var(--mat-sys-on-surface-variant); font: var(--mat-sys-body-small); }
+.area-link .area-arrow { margin-inline-start: auto; }
+.status-panel { margin-bottom: var(--space-4); }
+.landing { align-items: center; background: var(--mat-sys-surface-container-low); border: 1px solid var(--mat-sys-outline-variant); border-radius: var(--mat-sys-corner-large); display: grid; gap: var(--space-6); grid-template-columns: minmax(0, 1fr); overflow: hidden; padding: var(--space-6); }
+.landing h2 { font: var(--mat-sys-headline-medium); margin: 0 0 var(--space-3); }
+.landing p { color: var(--mat-sys-on-surface-variant); font: var(--mat-sys-body-large); margin: 0 0 var(--space-6); }
+.landing .landing-intro { color: var(--mat-sys-primary); font: var(--mat-sys-label-large); margin-bottom: var(--space-2); }
+.hero-image { border-radius: var(--mat-sys-corner-medium); display: block; height: 100%; max-height: 19rem; min-height: 11rem; object-fit: cover; width: 100%; }
+.landing-features { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); margin-top: var(--space-6); }
+.landing-features mat-card-content { align-items: flex-start; display: flex; gap: var(--space-4); padding: var(--space-6); }
+.landing-features mat-icon { color: var(--mat-sys-primary); flex: none; }
+.landing-features h3 { font: var(--mat-sys-title-medium); margin: 0 0 var(--space-2); }
+.landing-features p { color: var(--mat-sys-on-surface-variant); font: var(--mat-sys-body-medium); margin: 0; }
+@include responsive.medium {
+  .landing { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding: var(--space-8); }
 }

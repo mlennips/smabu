@@ -62,24 +62,43 @@ h1 {
 }
 
 .header-actions,
+.footer-start,
 .footer-actions {
   align-items: center;
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem;
+  gap: var(--space-2);
+}
+
+.header-actions {
+  justify-content: flex-end;
+}
+
+.footer-bar {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  justify-content: space-between;
+}
+
+.footer-actions {
+  margin-inline-start: auto;
 }
 
 .messages:empty,
 .header-actions:empty,
+.footer-start:empty,
 .footer-actions:empty,
 .footer-content:empty,
-footer:has(.footer-actions:empty):has(.footer-content:empty) {
+.footer-bar:has(.footer-start:empty):has(.footer-actions:empty),
+footer:has(.footer-start:empty):has(.footer-actions:empty):has(.footer-content:empty) {
   display: none;
 }
 
 @include responsive.medium {
   .heading-row {
-    align-items: start;
+    align-items: center;
     flex-direction: row;
     justify-content: space-between;
   }

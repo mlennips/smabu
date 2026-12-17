@@ -1,20 +1,23 @@
-.summary-grid, .charts-grid, .overview-grid { display: grid; gap: 1rem; margin-bottom: 1rem; }
+@use '../../../shared/styles/responsive';
+
+.summary-grid, .charts-grid, .overview-grid { display: grid; gap: var(--space-4); margin-bottom: var(--space-4); }
 .summary-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); }
 .charts-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); }
-.overview-grid { grid-template-columns: minmax(0, 2fr) minmax(16rem, 1fr); align-items: start; }
-.summary-grid article, .chart-card { background: white; border-radius: 0.75rem; box-shadow: 0 2px 8px rgb(25 41 48 / 10%); min-width: 0; padding: 1.5rem; }
-.summary-grid article { display: grid; gap: 0.4rem; }
-.summary-grid span { color: #53636b; }
-.summary-grid strong { font-size: 1.5rem; }
-.chart-card h2 { font-size: 1.2rem; margin: 0 0 1rem; }
+.overview-grid { grid-template-columns: minmax(0, 1fr); align-items: start; }
+.summary-grid article, .chart-card { background: var(--mat-sys-surface); border: 1px solid var(--mat-sys-outline-variant); border-radius: var(--mat-sys-corner-medium); min-width: 0; padding: var(--space-4); }
+.summary-grid article { display: grid; gap: var(--space-2); }
+.summary-grid span { color: var(--mat-sys-on-surface-variant); }
+.summary-grid strong { font: var(--mat-sys-headline-small); }
+.chart-card h2 { font: var(--mat-sys-title-medium); margin: 0 0 var(--space-4); }
 .chart-area { height: 20rem; min-width: 0; }
 .customer-chart-scroll { max-height: 36rem; overflow-y: auto; }
-.chart-hint { color: #53636b; font-size: 0.85rem; }
+.chart-hint { color: var(--mat-sys-on-surface-variant); font: var(--mat-sys-body-small); }
 .table-scroll { max-width: 100%; overflow-x: auto; }
 table { border-collapse: collapse; width: 100%; }
-th, td { border-bottom: 1px solid #dfe5e6; padding: 0.65rem; text-align: left; white-space: nowrap; }
-details { margin-top: 1rem; }
+th, td { border-bottom: 1px solid var(--mat-sys-outline-variant); padding: var(--space-2); text-align: left; white-space: nowrap; }
+details { margin-top: var(--space-4); }
 summary { cursor: pointer; }
-.status-panel { border: 1px solid var(--mat-sys-error); border-radius: 0.75rem; color: var(--mat-sys-error); padding: 1rem; }
-.status-panel p { margin: 0 0 0.5rem; }
-@media (max-width: 760px) { .overview-grid { grid-template-columns: minmax(0, 1fr); } .chart-card { padding: 1rem; } }
+@include responsive.medium {
+  .overview-grid { grid-template-columns: minmax(0, 2fr) minmax(16rem, 1fr); }
+  .summary-grid article, .chart-card { padding: var(--space-6); }
+}

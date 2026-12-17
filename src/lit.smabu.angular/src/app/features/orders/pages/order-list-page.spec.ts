@@ -30,7 +30,9 @@ describe('OrderListPage', () => {
     expect(Array.from(element.querySelectorAll('tbody td'), (cell) => cell.textContent?.trim())).toEqual([
       '42', '05.12.2026', 'Wartung', 'Testkunde', 'projekt-7', '20.12.2026 15:30',
     ]);
-    expect(element.querySelector('a[href="/orders/new"]')?.textContent).toContain('Auftrag anlegen');
+    expect(element.querySelector('a[href="/orders/new"]')?.getAttribute('aria-label')).toBe('Auftrag anlegen');
+    expect(element.querySelector('a[href="/orders/new"] .material-icons-outlined')?.textContent).toBe('add');
+    expect(element.querySelector('button[aria-label="Aktualisieren"] .material-icons-outlined')?.textContent).toBe('refresh');
     expect(client.get).toHaveBeenCalledOnce();
   });
 

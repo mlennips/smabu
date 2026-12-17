@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
 import type { ChartConfiguration } from 'chart.js';
 import { GetSalesDashboardReadModel, SmabuDashboardsClient, SwaggerException } from '../../../api/generated/smabu-api-client';
+import { CHART_COLOR_READER } from './chart-theme';
 import { SalesDashboardPage } from './sales-dashboard-page';
 
 const chartMock = vi.hoisted(() => ({ create: vi.fn(), destroy: vi.fn() }));
@@ -25,7 +26,10 @@ describe('SalesDashboardPage', () => {
       top3InvoicesEver: [{ key: 'invoice-1', name: 'RE-1', total: 1200 }],
     });
     const client = { getSales: vi.fn().mockReturnValue(of(data)) };
-    TestBed.configureTestingModule({ imports: [SalesDashboardPage], providers: [{ provide: SmabuDashboardsClient, useValue: client }] });
+    TestBed.configureTestingModule({ imports: [SalesDashboardPage], providers: [
+      { provide: SmabuDashboardsClient, useValue: client },
+      { provide: CHART_COLOR_READER, useValue: () => ['rgb(1, 2, 3)', 'rgb(4, 5, 6)'] },
+    ] });
     const fixture = TestBed.createComponent(SalesDashboardPage);
     fixture.detectChanges();
     await fixture.componentInstance.load();
@@ -43,6 +47,20 @@ describe('SalesDashboardPage', () => {
     expect(fixture.componentInstance.charts()?.byYear.data.datasets[0].data).toEqual([800, 1200]);
     expect(fixture.componentInstance.charts()?.byCustomer.data.datasets[0].data).toEqual([2000]);
     expect(chartMock.create).toHaveBeenCalled();
+  });
+
+  it('shows a theme error instead of silently drawing with fallback colors', async () => {
+    const client = { getSales: vi.fn().mockReturnValue(of(GetSalesDashboardReadModel.fromJS({}))) };
+    TestBed.configureTestingModule({ imports: [SalesDashboardPage], providers: [
+      { provide: SmabuDashboardsClient, useValue: client },
+      { provide: CHART_COLOR_READER, useValue: () => { throw new Error('Die Theme-Farbe fehlt.'); } },
+    ] });
+    const fixture = TestBed.createComponent(SalesDashboardPage);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect((fixture.nativeElement as HTMLElement).querySelector('[role="alert"]')?.textContent).toContain('Die Theme-Farbe fehlt.');
+    expect((fixture.nativeElement as HTMLElement).querySelector('canvas')).toBeNull();
   });
 
   it('shows a server error with retry when sales cannot be loaded', async () => {

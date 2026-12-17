@@ -36,8 +36,8 @@
       }
     </ng-template>
     <ng-container pageFooterActions>
-      <button mat-flat-button type="submit" [disabled]="loading() || !loaded() || created() || customers().length === 0">Anlegen</button>
-      <a mat-button routerLink="/offers">{{ created() ? 'Zur Übersicht' : 'Abbrechen' }}</a>
+      <a mat-stroked-button routerLink="/offers"><span class="material-icons-outlined" aria-hidden="true">arrow_back</span> {{ created() ? 'Zur Übersicht' : 'Abbrechen' }}</a>
+      <button mat-flat-button type="submit" [disabled]="loading() || !loaded() || created() || customers().length === 0"><span class="material-icons-outlined" aria-hidden="true">add</span> Anlegen</button>
     </ng-container>
   </app-page-layout>
 </form>

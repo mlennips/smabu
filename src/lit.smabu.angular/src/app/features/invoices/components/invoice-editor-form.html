@@ -7,25 +7,25 @@
     [isLoading]="loading()"
     [error]="error()"
     [success]="success()"
-    [info]="form.dirty ? 'Speichern oder verwerfen Sie die Änderungen, bevor Sie eine Position löschen.' : null"
+    [info]="invoice()?.isReleased ? 'Freigegeben, Bearbeitung gesperrt.' : form.dirty ? 'Speichern oder verwerfen Sie die Änderungen, bevor Sie eine Position löschen.' : null"
     [retainBodyWhileLoading]="loaded()"
     [hideBodyOnError]="!loaded()"
   >
     <ng-container pageHeaderActions>
       <button mat-button type="button" [disabled]="loading() || !loaded()" (click)="downloadPdf()">PDF herunterladen</button>
       <button mat-button type="button" [disabled]="loading()" (click)="toggleRelease()">{{ invoice()?.isReleased ? 'Freigabe entziehen' : 'Freigeben' }}</button>
-      <button mat-button type="button" [disabled]="loading()" (click)="loadInvoice()">Aktualisieren</button>
+      <button mat-icon-button type="button" aria-label="Aktualisieren" title="Aktualisieren" [disabled]="loading()" (click)="loadInvoice()"><span class="material-icons-outlined" aria-hidden="true">refresh</span></button>
     </ng-container>
     <ng-template appPageBody>
       <div class="smabu-form-grid">
         <mat-form-field appearance="outline"><mat-label>Rechnungsnummer</mat-label><input matInput [value]="invoice()?.number?.value || ''" disabled></mat-form-field>
         <mat-form-field appearance="outline"><mat-label>Kunde</mat-label><input matInput [value]="invoice()?.customer?.name || ''" disabled></mat-form-field>
         <mat-form-field appearance="outline"><mat-label>Geschäftsjahr</mat-label><input matInput [value]="invoice()?.fiscalYear || ''" disabled></mat-form-field>
-        <mat-form-field appearance="outline"><mat-label>Leistung von</mat-label><input matInput type="date" formControlName="performanceFrom" [disabled]="invoice()?.isReleased === true" required></mat-form-field>
-        <mat-form-field appearance="outline"><mat-label>Leistung bis</mat-label><input matInput type="date" formControlName="performanceTo" [disabled]="invoice()?.isReleased === true"></mat-form-field>
+        <mat-form-field appearance="outline"><mat-label>Leistung von</mat-label><input matInput type="date" formControlName="performanceFrom" required></mat-form-field>
+        <mat-form-field appearance="outline"><mat-label>Leistung bis</mat-label><input matInput type="date" formControlName="performanceTo"></mat-form-field>
         <mat-form-field appearance="outline">
           <mat-label>Zahlungskondition</mat-label>
-          <mat-select formControlName="paymentCondition" [disabled]="invoice()?.isReleased === true">
+          <mat-select formControlName="paymentCondition">
             @for (condition of paymentConditions(); track condition.name) { <mat-option [value]="condition.name">{{ condition.name }}</mat-option> }
           </mat-select>
         </mat-form-field>
@@ -34,8 +34,10 @@
       </div>
 
       <section aria-labelledby="invoice-items-heading">
-        <h2 id="invoice-items-heading">Positionen</h2>
-        <a mat-flat-button [routerLink]="['/invoices', invoice()?.id?.value, 'items', 'new']" [class.disabled]="invoice()?.isReleased">Position hinzufügen</a>
+        <div class="section-heading">
+          <h2 id="invoice-items-heading">Positionen</h2>
+          <a mat-icon-button aria-label="Position hinzufügen" title="Position hinzufügen" [routerLink]="['/invoices', invoice()?.id?.value, 'items', 'new']" [disabled]="loading() || !loaded() || invoice()?.isReleased"><span class="material-icons-outlined" aria-hidden="true">add</span></a>
+        </div>
         @if (invoice()?.items?.length) {
           <table mat-table [dataSource]="invoice()!.items!" aria-label="Rechnungspositionen">
             <ng-container matColumnDef="position"><th mat-header-cell *matHeaderCellDef scope="col">Pos.</th><td mat-cell *matCellDef="let item">{{ item.position }}</td></ng-container>
@@ -45,8 +47,8 @@
             <ng-container matColumnDef="actions"><th mat-header-cell *matHeaderCellDef scope="col">Aktionen</th><td mat-cell *matCellDef="let item">
               <button mat-button type="button" [disabled]="loading() || invoice()?.isReleased || form.dirty" (click)="moveItem(item.id.value, 'up')">Nach oben</button>
               <button mat-button type="button" [disabled]="loading() || invoice()?.isReleased || form.dirty" (click)="moveItem(item.id.value, 'down')">Nach unten</button>
-              <a mat-button [routerLink]="['/invoices', invoice()?.id?.value, 'items', item.id.value]">Bearbeiten</a>
-              <button mat-button type="button" [disabled]="loading() || invoice()?.isReleased || form.dirty" (click)="confirmingItemDelete.set(item.id.value)">Löschen</button>
+              <a mat-button [routerLink]="['/invoices', invoice()?.id?.value, 'items', item.id.value]" [disabled]="loading() || invoice()?.isReleased">Bearbeiten</a>
+              <button mat-button type="button" class="delete-action" [disabled]="loading() || invoice()?.isReleased || form.dirty" (click)="confirmingItemDelete.set(item.id.value)"><span class="material-icons-outlined" aria-hidden="true">delete</span> Löschen</button>
             </td></ng-container>
             <tr mat-header-row *matHeaderRowDef="columns"></tr><tr mat-row *matRowDef="let row; columns: columns"></tr>
           </table>
@@ -54,10 +56,12 @@
         } @else { <p>Diese Rechnung enthält noch keine Positionen.</p> }
       </section>
     </ng-template>
+    <ng-container pageFooterStart>
+      <button mat-button type="button" class="delete-action" [disabled]="loading() || !loaded() || invoice()?.isReleased" (click)="confirmingDelete.set(true)"><span class="material-icons-outlined" aria-hidden="true">delete</span> Löschen</button>
+    </ng-container>
     <ng-container pageFooterActions>
-      <button mat-flat-button type="submit" [disabled]="loading() || !loaded() || invoice()?.isReleased">Änderungen speichern</button>
-      <button mat-button type="button" class="delete-action" [disabled]="loading() || !loaded() || invoice()?.isReleased" (click)="confirmingDelete.set(true)">Rechnung löschen</button>
-      <a mat-button routerLink="/invoices">Zur Übersicht</a>
+      <a mat-stroked-button routerLink="/invoices"><span class="material-icons-outlined" aria-hidden="true">arrow_back</span> Zurück</a>
+      <button mat-flat-button type="submit" [disabled]="loading() || !loaded() || invoice()?.isReleased"><span class="material-icons-outlined" aria-hidden="true">save</span> Speichern</button>
     </ng-container>
     @if (confirmingDelete()) { <app-delete-confirmation pageFooter label="Rechnung löschen bestätigen" [busy]="loading()" (confirmed)="deleteInvoice()" (cancelled)="confirmingDelete.set(false)">Soll die Rechnung „{{ invoice()?.number?.value }}“ wirklich gelöscht werden?</app-delete-confirmation> }
     @if (confirmingItemDelete()) { <app-delete-confirmation pageFooter label="Rechnungsposition löschen bestätigen" [busy]="loading()" (confirmed)="deleteItem()" (cancelled)="confirmingItemDelete.set(null)">Soll die Position {{ itemForDeletion()?.position }} „{{ itemForDeletion()?.details }}“ wirklich gelöscht werden?</app-delete-confirmation> }

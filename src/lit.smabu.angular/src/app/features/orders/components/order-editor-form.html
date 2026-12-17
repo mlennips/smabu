@@ -11,7 +11,7 @@
     [hideBodyOnError]="!loaded()"
   >
     <ng-container pageHeaderActions>
-      <button mat-button type="button" [disabled]="loading()" (click)="refreshOrder()">Aktualisieren</button>
+      <button mat-icon-button type="button" aria-label="Aktualisieren" title="Aktualisieren" [disabled]="loading()" (click)="refreshOrder()"><span class="material-icons-outlined" aria-hidden="true">refresh</span></button>
     </ng-container>
     <ng-template appPageBody>
       <div class="smabu-form-grid">
@@ -107,16 +107,18 @@
       </section>
     </ng-template>
 
+    <ng-container pageFooterStart>
+      <button mat-button type="button" class="delete-action" [disabled]="loading() || !loaded()" (click)="confirmingDelete.set(true)"><span class="material-icons-outlined" aria-hidden="true">delete</span> Löschen</button>
+    </ng-container>
     <ng-container pageFooterActions>
-      <button mat-flat-button type="submit" [disabled]="loading() || !loaded()">Änderungen speichern</button>
       @if (editingReferences()) {
-        <button mat-flat-button type="button" [disabled]="loading()" (click)="saveReferences()">Verknüpfungen speichern</button>
+        <button mat-stroked-button type="button" [disabled]="loading()" (click)="saveReferences()"><span class="material-icons-outlined" aria-hidden="true">save</span> Verknüpfungen speichern</button>
         <button mat-button type="button" [disabled]="loading()" (click)="cancelReferenceEditing()">Abbrechen</button>
       } @else {
         <button mat-button type="button" [disabled]="loading() || !loaded()" (click)="startReferenceEditing()">Verknüpfungen bearbeiten</button>
       }
-      <button mat-button type="button" class="delete-action" [disabled]="loading() || !loaded()" (click)="confirmingDelete.set(true)">Auftrag löschen</button>
-      <a mat-button routerLink="/orders">Zur Übersicht</a>
+      <a mat-stroked-button routerLink="/orders"><span class="material-icons-outlined" aria-hidden="true">arrow_back</span> Zurück</a>
+      <button mat-flat-button type="submit" [disabled]="loading() || !loaded()"><span class="material-icons-outlined" aria-hidden="true">save</span> Speichern</button>
     </ng-container>
 
     @if (confirmingDelete()) {

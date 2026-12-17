@@ -1,27 +1,36 @@
-// Include theming for Angular Material with `mat.theme()`.
-// This Sass mixin will define CSS variables that are used for styling Angular Material
-// components according to the Material 3 design spec.
-// Learn more about theming and how to use it for your application's
-// custom components at https://material.angular.dev/guide/theming
 @use '@angular/material' as mat;
+@use 'material-symbols/outlined';
+@use './app/shared/styles/theme-colors';
+@use './app/shared/styles/spacing';
 @use './app/shared/styles/utilities';
 @use './app/shared/styles/form-layout';
-@import 'material-icons/iconfont/outlined.css';
+@import '@fontsource/roboto/latin-400.css';
+@import '@fontsource/roboto/latin-500.css';
+@import '@fontsource/roboto/latin-700.css';
+
+.material-icons-outlined {
+  @extend .material-symbols-outlined;
+}
 
 html {
   height: 100%;
   @include mat.theme(
     (
       color: (
-        primary: mat.$cyan-palette,
-        tertiary: mat.$blue-palette,
+        primary: theme-colors.$primary-palette,
+        tertiary: theme-colors.$tertiary-palette,
       ),
-      typography: (
-        plain-family: ('Segoe UI', Arial, sans-serif),
-      ),
-      density: 0,
+      typography: Roboto,
+      density: -1,
     )
   );
+  @include mat.table-overrides((row-item-outline-color: var(--mat-sys-outline-variant)));
+  @include mat.fab-overrides((
+    small-container-elevation-shadow: none,
+    small-hover-container-elevation-shadow: none,
+    small-focus-container-elevation-shadow: none,
+    small-pressed-container-elevation-shadow: none,
+  ));
 }
 
 body {
@@ -29,7 +38,6 @@ body {
   background-color: var(--mat-sys-surface-container-low);
   color: var(--mat-sys-on-surface);
   font: var(--mat-sys-body-medium);
-  font-family: 'Segoe UI', Arial, sans-serif;
   margin: 0;
   min-height: 100%;
 }

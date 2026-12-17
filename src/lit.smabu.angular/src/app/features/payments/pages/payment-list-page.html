@@ -7,8 +7,8 @@
   [isEmpty]="payments().length === 0"
 >
   <ng-container pageHeaderActions>
-    <a mat-flat-button routerLink="/payments/new">Zahlung anlegen</a>
-    <button mat-button type="button" [disabled]="loading()" (click)="loadPayments()">Aktualisieren</button>
+    <button mat-icon-button type="button" aria-label="Aktualisieren" title="Aktualisieren" [disabled]="loading()" (click)="loadPayments()"><span class="material-icons-outlined" aria-hidden="true">refresh</span></button>
+    <a mat-mini-fab routerLink="/payments/new" aria-label="Zahlung anlegen" title="Zahlung anlegen"><span class="material-icons-outlined" aria-hidden="true">add</span></a>
   </ng-container>
   <ng-template appPageBody>
     <table mat-table [dataSource]="payments()" aria-label="Zahlungen">

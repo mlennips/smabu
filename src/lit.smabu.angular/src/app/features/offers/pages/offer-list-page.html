@@ -7,10 +7,8 @@
   [isEmpty]="offers().length === 0"
 >
   <ng-container pageHeaderActions>
-    <a mat-flat-button routerLink="/offers/new">Angebot anlegen</a>
-    <button mat-button type="button" [disabled]="loading()" (click)="loadOffers()">
-      Aktualisieren
-    </button>
+    <button mat-icon-button type="button" aria-label="Aktualisieren" title="Aktualisieren" [disabled]="loading()" (click)="loadOffers()"><span class="material-icons-outlined" aria-hidden="true">refresh</span></button>
+    <a mat-mini-fab routerLink="/offers/new" aria-label="Angebot anlegen" title="Angebot anlegen"><span class="material-icons-outlined" aria-hidden="true">add</span></a>
   </ng-container>
 
   <ng-template appPageBody>

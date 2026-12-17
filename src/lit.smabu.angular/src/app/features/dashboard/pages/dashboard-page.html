@@ -1,7 +1,21 @@
-<app-page-layout title="Übersicht" eyebrow="Smabu">
+<app-page-layout [title]="auth.isAuthenticated() ? 'Übersicht' : 'Willkommen bei smabu'" [subtitle]="auth.isAuthenticated() ? 'Willkommen zurück!' : null">
+  <ng-container pageHeaderActions>
+    @if (auth.isAuthenticated()) {
+      <button mat-flat-button type="button" [matMenuTriggerFor]="createMenu">
+        <mat-icon fontSet="material-icons-outlined" aria-hidden="true">add</mat-icon>Neu
+      </button>
+      <mat-menu #createMenu="matMenu">
+        @for (link of createLinks; track link.route) {
+          <a mat-menu-item [routerLink]="link.route">
+            <mat-icon fontSet="material-icons-outlined" aria-hidden="true">{{ link.icon }}</mat-icon>
+            <span>{{ link.name }}</span>
+          </a>
+        }
+      </mat-menu>
+    }
+  </ng-container>
   <ng-template appPageBody>
     @if (auth.isAuthenticated()) {
-      <h2 class="welcome-title">Willkommen bei <strong>smabu</strong>!</h2>
       @if (loading()) { <p role="status">Kennzahlen werden geladen …</p> }
       @if (error()) {
         <div class="status-panel" role="alert">
@@ -9,61 +23,44 @@
           <button mat-button type="button" (click)="loadDashboard()">Erneut laden</button>
         </div>
       }
-      <div class="hero-grid">
-        <img class="hero-image" src="landing-desk.png" alt="" />
-        <article class="year-card">
-          <span>Letztes Jahr</span>
-          <h3>{{ welcome()?.lastYear ?? '–' }}</h3>
-          <p>Umsatz: <strong>{{ formatCurrency(welcome()?.salesVolumeLastYear) }}</strong></p>
-        </article>
-        <article class="year-card">
-          <span>Dieses Jahr</span>
-          <h3>{{ welcome()?.thisYear ?? '–' }}</h3>
-          <p>Umsatz: <strong>{{ formatCurrency(welcome()?.salesVolumeThisYear) }}</strong></p>
-        </article>
-      </div>
       <div class="metric-grid">
-        <article class="metric-card"><mat-icon class="metric-icon" fontSet="material-icons-outlined" aria-hidden="true">groups</mat-icon><strong>{{ welcome()?.customerCount ?? '–' }}</strong><span>Kunden</span></article>
-        <article class="metric-card"><mat-icon class="metric-icon" fontSet="material-icons-outlined" aria-hidden="true">point_of_sale</mat-icon><strong>{{ welcome()?.invoiceCount ?? '–' }}</strong><span>Rechnungen</span></article>
-        <article class="metric-card"><mat-icon class="metric-icon" fontSet="material-icons-outlined" aria-hidden="true">attach_money</mat-icon><strong>{{ formatCurrency(welcome()?.totalSalesVolume) }}</strong><span>Umsatz</span></article>
+        <mat-card appearance="outlined" class="metric-card"><mat-card-content><mat-icon fontSet="material-icons-outlined" aria-hidden="true">groups</mat-icon><span>Kunden</span><strong>{{ welcome()?.customerCount ?? '–' }}</strong></mat-card-content></mat-card>
+        <mat-card appearance="outlined" class="metric-card"><mat-card-content><mat-icon fontSet="material-icons-outlined" aria-hidden="true">point_of_sale</mat-icon><span>Rechnungen</span><strong>{{ welcome()?.invoiceCount ?? '–' }}</strong></mat-card-content></mat-card>
+        <mat-card appearance="outlined" class="metric-card"><mat-card-content><mat-icon fontSet="material-icons-outlined" aria-hidden="true">attach_money</mat-icon><span>Gesamtumsatz</span><strong>{{ formatCurrency(welcome()?.totalSalesVolume) }}</strong></mat-card-content></mat-card>
+        <mat-card appearance="outlined" class="metric-card"><mat-card-content><mat-icon fontSet="material-icons-outlined" aria-hidden="true">calendar_today</mat-icon><span>Umsatz dieses Jahr ({{ welcome()?.thisYear ?? '–' }})</span><strong>{{ formatCurrency(welcome()?.salesVolumeThisYear) }}</strong></mat-card-content></mat-card>
+        <mat-card appearance="outlined" class="metric-card"><mat-card-content><mat-icon fontSet="material-icons-outlined" aria-hidden="true">calendar_today</mat-icon><span>Umsatz letztes Jahr ({{ welcome()?.lastYear ?? '–' }})</span><strong>{{ formatCurrency(welcome()?.salesVolumeLastYear) }}</strong></mat-card-content></mat-card>
       </div>
-      <section aria-labelledby="features-title">
-        <h2 id="features-title" class="section-title">Bereiche</h2>
-        <div class="link-grid">
-          @for (feature of features; track feature.route) {
-            <a class="feature-card" [routerLink]="feature.route">
-              <span class="feature-icon"><mat-icon fontSet="material-icons-outlined" aria-hidden="true">{{ feature.icon }}</mat-icon></span>
-              <span class="feature-text"><strong>{{ feature.name }}</strong><small>{{ feature.group }}</small></span>
-              <mat-icon class="arrow" fontSet="material-icons-outlined" aria-hidden="true">chevron_right</mat-icon>
-            </a>
-          }
-        </div>
-      </section>
-      <section aria-labelledby="create-title">
-        <h2 id="create-title" class="section-title">Neu erstellen</h2>
-        <div class="link-grid">
-          @for (link of createLinks; track link.route) {
-            <a class="feature-card" [routerLink]="link.route">
-              <span class="feature-icon"><mat-icon fontSet="material-icons-outlined" aria-hidden="true">{{ link.icon }}</mat-icon></span>
-              <span class="feature-text"><strong>{{ link.name }}</strong><small>{{ link.group }}</small></span>
-              <mat-icon class="arrow" fontSet="material-icons-outlined" aria-hidden="true">add</mat-icon>
+      <section class="areas" aria-labelledby="areas-heading">
+        <h2 id="areas-heading">Bereiche</h2>
+        <div class="area-grid">
+          @for (link of areaLinks; track link.route) {
+            <a class="area-link" [routerLink]="link.route">
+              <mat-icon fontSet="material-icons-outlined" aria-hidden="true">{{ link.icon }}</mat-icon>
+              <span><strong>{{ link.name }}</strong><span>{{ link.description }}</span></span>
+              <mat-icon class="area-arrow" fontSet="material-icons-outlined" aria-hidden="true">arrow_forward</mat-icon>
             </a>
           }
         </div>
       </section>
     } @else {
-      <section class="landing">
-        <div>
-          <h2>Willkommen bei <strong>smabu</strong>!</h2>
-          <p>Die Lösung für Kleinunternehmer.</p>
+      <section class="landing" aria-label="smabu kennenlernen">
+        <div class="landing-copy">
+          <p class="landing-intro">Ihr Büro. Klar im Blick.</p>
+          <h2>Von Kunden bis Rechnungen – alles an einem Ort.</h2>
+          <p>Verwalten Sie Ihre Geschäftsabläufe als Kleinunternehmer einfach und übersichtlich.</p>
           @if (auth.state() === 'initializing') {
             <p role="status">Anmeldung wird geprüft …</p>
           } @else {
-            <a mat-flat-button routerLink="/login" [queryParams]="{ returnUrl: '/dashboard' }">Jetzt anmelden</a>
+            <a mat-flat-button routerLink="/login" [queryParams]="{ returnUrl: '/dashboard' }"><mat-icon fontSet="material-icons-outlined" aria-hidden="true">login</mat-icon>Jetzt anmelden</a>
           }
         </div>
         <img class="hero-image" src="landing-desk.png" alt="" />
       </section>
+      <div class="landing-features" aria-label="Funktionen">
+        <mat-card appearance="outlined"><mat-card-content><mat-icon fontSet="material-icons-outlined" aria-hidden="true">groups</mat-icon><div><h3>Kunden verwalten</h3><p>Stammdaten und Kontakte im Überblick.</p></div></mat-card-content></mat-card>
+        <mat-card appearance="outlined"><mat-card-content><mat-icon fontSet="material-icons-outlined" aria-hidden="true">description</mat-icon><div><h3>Angebote &amp; Rechnungen</h3><p>Belege und Positionen einfach verwalten.</p></div></mat-card-content></mat-card>
+        <mat-card appearance="outlined"><mat-card-content><mat-icon fontSet="material-icons-outlined" aria-hidden="true">analytics</mat-icon><div><h3>Finanzen im Blick</h3><p>Zahlungen und Umsätze übersichtlich verfolgen.</p></div></mat-card-content></mat-card>
+      </div>
     }
   </ng-template>
 </app-page-layout>

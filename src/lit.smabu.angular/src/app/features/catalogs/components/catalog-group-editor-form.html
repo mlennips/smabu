@@ -18,15 +18,15 @@
     "
   >
     <ng-template appPageBody>
-      <mat-card appearance="outlined">
+      <mat-card appearance="outlined" class="smabu-card-form">
         <mat-card-header><mat-card-title>Gruppendetails</mat-card-title></mat-card-header>
         <mat-card-content class="smabu-form-grid">
-          <mat-form-field appearance="outline"
+          <mat-form-field appearance="outline" class="smabu-field-wide smabu-field-compact"
             ><mat-label>Name</mat-label><input matInput formControlName="name" required /><mat-error
               >Name ist erforderlich.</mat-error
             ></mat-form-field
           >
-          <mat-form-field appearance="outline"
+          <mat-form-field appearance="outline" class="smabu-field-wide"
             ><mat-label>Beschreibung</mat-label
             ><textarea matInput formControlName="description" rows="3"></textarea>
           </mat-form-field>
@@ -34,11 +34,7 @@
       </mat-card>
     </ng-template>
 
-    <ng-container pageFooterActions>
-      <button mat-flat-button type="submit" [disabled]="loading()">
-        {{ isCreate() ? 'Gruppe anlegen' : 'Änderungen speichern' }}
-      </button>
-      <a mat-button routerLink="/catalogs">Abbrechen</a>
+    <ng-container pageFooterStart>
       @if (!isCreate()) {
         <button
           mat-button
@@ -47,9 +43,15 @@
           [disabled]="loading() || hasItems()"
           (click)="confirmingDelete.set(true)"
         >
-          Gruppe löschen
+          <span class="material-icons-outlined" aria-hidden="true">delete</span> Löschen
         </button>
       }
+    </ng-container>
+    <ng-container pageFooterActions>
+      <a mat-stroked-button routerLink="/catalogs"><span class="material-icons-outlined" aria-hidden="true">arrow_back</span> Zurück</a>
+      <button mat-flat-button type="submit" [disabled]="loading()">
+        <span class="material-icons-outlined" aria-hidden="true">{{ isCreate() ? 'add' : 'save' }}</span> {{ isCreate() ? 'Gruppe anlegen' : 'Speichern' }}
+      </button>
     </ng-container>
 
     <ng-container pageFooter>

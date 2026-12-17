@@ -36,6 +36,7 @@ class BodyProbe {
         <ng-template appPageBody
           ><app-body-probe /><input aria-label="Name" formControlName="name"
         /></ng-template>
+        <ng-container pageFooterStart><button type="button">Löschen</button></ng-container>
         <ng-container pageFooterActions><button type="submit">Speichern</button></ng-container>
         <span pageFooter>Zusätzlicher Footer</span>
       </app-page-layout>
@@ -95,6 +96,7 @@ describe('PageLayout', () => {
     expect(element.querySelector('.header-actions button')?.textContent).toBe('Aktualisieren');
     expect(element.querySelector('.body')?.textContent).toContain('Body content');
     expect(element.querySelector('footer')?.textContent).toContain('Zusätzlicher Footer');
+    expect(element.querySelector('.footer-start button')?.textContent).toBe('Löschen');
     expect(element.querySelector('.footer-actions button')?.textContent).toBe('Speichern');
     expect(element.querySelector('section')?.getAttribute('aria-busy')).toBe('false');
   });

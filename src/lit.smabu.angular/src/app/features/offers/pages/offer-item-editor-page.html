@@ -3,19 +3,18 @@
     eyebrow="Angebote"
     eyebrowLink="/offers"
     [title]="isEdit() ? 'Position ' + item()?.position : 'Position anlegen'"
-    [subtitle]="offer()?.displayName || null"
     [isLoading]="loading()"
     [error]="error()"
     [success]="success()"
     [retainBodyWhileLoading]="loaded()"
     [hideBodyOnError]="!loaded()"
   >
+    <ng-container pageBreadcrumbs>
+      @if (offer()) { <span aria-hidden="true">/</span><a [routerLink]="['/offers', offer()!.id.value]">{{ offer()?.displayName || 'Angebot' }}</a> }
+    </ng-container>
     <ng-container pageHeaderActions>
       @if (!loaded() && !loading()) {
         <button mat-button type="button" (click)="loadData()">Erneut laden</button>
-      }
-      @if (offer()) {
-        <a mat-button [routerLink]="['/offers', offer()!.id.value]">Zum Angebot</a>
       }
     </ng-container>
     <ng-template appPageBody>
@@ -77,12 +76,12 @@
       </div>
     </ng-template>
     <ng-container pageFooterActions>
-      <button mat-flat-button type="submit" [disabled]="loading() || !loaded() || created()">
-        {{ isEdit() ? 'Änderungen speichern' : 'Position anlegen' }}
-      </button>
       @if (offer()) {
-        <a mat-button [routerLink]="['/offers', offer()!.id.value]">Abbrechen</a>
+        <a mat-stroked-button [routerLink]="['/offers', offer()!.id.value]"><span class="material-icons-outlined" aria-hidden="true">arrow_back</span> Zurück</a>
       }
+      <button mat-flat-button type="submit" [disabled]="loading() || !loaded() || created()">
+        <span class="material-icons-outlined" aria-hidden="true">{{ isEdit() ? 'save' : 'add' }}</span> {{ isEdit() ? 'Speichern' : 'Position anlegen' }}
+      </button>
     </ng-container>
   </app-page-layout>
 </form>

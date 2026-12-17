@@ -47,7 +47,10 @@
     <div class="body" [attr.inert]="isLoading ? '' : null"><ng-container [ngTemplateOutlet]="body().template" /></div>
   }
   <footer [hidden]="!showBody" [attr.inert]="isLoading ? '' : null">
-    <div class="footer-actions smabu-footer-actions"><ng-content select="[pageFooterActions]" /></div>
+    <div class="footer-bar">
+      <div class="footer-start"><ng-content select="[pageFooterStart]" /></div>
+      <div class="footer-actions"><ng-content select="[pageFooterActions]" /></div>
+    </div>
     <div class="footer-content"><ng-content select="[pageFooter]" /></div>
   </footer>
 </section>

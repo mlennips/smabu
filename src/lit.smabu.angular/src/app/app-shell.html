@@ -6,12 +6,10 @@
     (closedStart)="mobileNavigationOpen.set(false)"
     aria-label="Anwendungsnavigation"
   >
-    <a class="navigation-brand" routerLink="/dashboard" (click)="mobileNavigationOpen.set(false)">
-      <span class="brand-mark" aria-hidden="true">S</span><span>smabu</span>
-    </a>
+    <a class="navigation-brand" routerLink="/dashboard" (click)="mobileNavigationOpen.set(false)">smabu</a>
     <p class="navigation-label">Arbeitsbereich</p>
     <mat-nav-list>
-      <a mat-list-item routerLink="/dashboard" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="mobileNavigationOpen.set(false)">
+      <a mat-list-item routerLink="/dashboard" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page" (click)="mobileNavigationOpen.set(false)">
         <mat-icon matListItemIcon fontSet="material-icons-outlined" aria-hidden="true">dashboard</mat-icon>
         <span matListItemTitle>Übersicht</span>
       </a>
@@ -64,15 +62,17 @@
       <button mat-icon-button type="button" aria-label="Navigation öffnen" aria-controls="app-navigation" [attr.aria-expanded]="mobileNavigationOpen()" (click)="mobileNavigationOpen.set(true)">
         <mat-icon fontSet="material-icons-outlined" aria-hidden="true">menu</mat-icon>
       </button>
+      <a class="brand" routerLink="/dashboard">smabu</a>
       }
-      <a class="brand" routerLink="/dashboard">smabu <span>Workspace</span></a>
       <span class="toolbar-spacer"></span>
       @if (auth.isAuthenticated()) {
         <a class="account-link" mat-button routerLink="/profile">{{ auth.account()?.name }}</a>
         @if (auth.apiInteractionRequired()) {
           <button mat-button type="button" (click)="authorizeApi()">API-Zugriff freigeben</button>
         }
-        <button mat-button type="button" (click)="signOut()">Abmelden</button>
+        <button mat-icon-button type="button" aria-label="Abmelden" matTooltip="Abmelden" (click)="signOut()">
+          <mat-icon fontSet="material-icons-outlined" aria-hidden="true">logout</mat-icon>
+        </button>
       } @else if (auth.state() === 'signedOut') {
         <a mat-button routerLink="/login">Anmelden</a>
       }
@@ -85,7 +85,5 @@
     <main id="main-content" class="main-content">
       <router-outlet />
     </main>
-
-    <footer class="app-footer">Smabu · Angular-Migration</footer>
   </mat-sidenav-content>
 </mat-sidenav-container>

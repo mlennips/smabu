@@ -21,7 +21,7 @@ import { CatalogDTO, CatalogId, SmabuCatalogsClient, UpdateCatalogCommand } from
   styleUrl: './catalog-overview-page.scss',
 })
 export class CatalogOverviewPage implements OnInit {
-  readonly itemColumns = ['number', 'name', 'unit', 'price', 'isActive', 'actions'];
+  readonly itemColumns = ['number', 'name', 'unit', 'price', 'isActive'];
   readonly catalog = signal<CatalogDTO | null>(null);
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);

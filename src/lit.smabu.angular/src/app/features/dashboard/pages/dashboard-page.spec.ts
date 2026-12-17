@@ -1,7 +1,7 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { of, throwError } from 'rxjs';
+import { of, Subject, throwError } from 'rxjs';
 import { GetWelcomeDashboardReadModel, SmabuDashboardsClient, SwaggerException } from '../../../api/generated/smabu-api-client';
 import { AuthService } from '../../../core/auth/auth.service';
 import { DashboardPage } from './dashboard-page';
@@ -28,24 +28,52 @@ describe('DashboardPage', () => {
     await fixture.whenStable();
     expect(client.getWelcome).not.toHaveBeenCalled();
     expect(client.getSales).not.toHaveBeenCalled();
-    expect((fixture.nativeElement as HTMLElement).querySelector('a[href^="/login"]')?.textContent).toContain('Jetzt anmelden');
+    const element = fixture.nativeElement as HTMLElement;
+    expect(element.querySelector('h1')?.textContent).toBe('Willkommen bei smabu');
+    expect(element.querySelectorAll('.area-link')).toHaveLength(0);
+    expect(element.querySelector('a[href^="/login"]')?.textContent).toContain('Jetzt anmelden');
+    expect(Array.from(element.querySelectorAll('.landing-features h3'), heading => heading.textContent)).toEqual([
+      'Kunden verwalten', 'Angebote & Rechnungen', 'Finanzen im Blick',
+    ]);
   });
 
-  it('renders welcome figures, feature links, and create links without loading sales', async () => {
+  it('renders all five figures and the create menu without loading sales', async () => {
     const fixture = TestBed.createComponent(DashboardPage);
     await fixture.componentInstance.loadDashboard();
     fixture.detectChanges();
     const element = fixture.nativeElement as HTMLElement;
-    expect(element.querySelector('.metric-grid')?.textContent).toContain('12');
-    expect(element.querySelector('.metric-grid')?.textContent).toContain('7');
-    expect(element.querySelector('.metric-grid')?.textContent).toContain('4.300');
-    expect(element.querySelector('.hero-grid')?.textContent).toContain('2026');
-    expect(element.querySelector('a[href="/sales-dashboard"]')).not.toBeNull();
-    expect(element.querySelector('a[href="/invoices/new"]')).not.toBeNull();
-    expect(element.querySelector('a[href="/invoices/new"] .feature-icon mat-icon')?.textContent?.trim()).toBe('point_of_sale');
-    expect(element.querySelector('a[href="/invoices/new"] small')?.textContent).toBe('Rechnungen');
-    expect(element.querySelectorAll('svg')).toHaveLength(0);
+    const cards = element.querySelectorAll('.metric-card');
+    expect(cards).toHaveLength(5);
+    expect(cards[0].textContent).toContain('12');
+    expect(cards[1].textContent).toContain('7');
+    expect(cards[2].textContent).toContain('4.300');
+    expect(cards[3].textContent).toContain('2026');
+    expect(cards[3].textContent).toContain('2.500');
+    expect(cards[4].textContent).toContain('2025');
+    expect(cards[4].textContent).toContain('1.800');
+    const areaLinks = Array.from(element.querySelectorAll('.area-link'), link => link.getAttribute('href'));
+    expect(areaLinks).toEqual(['/customers', '/catalogs', '/offers', '/orders', '/invoices', '/payments', '/annual-statements', '/sales-dashboard']);
+    element.querySelector<HTMLButtonElement>('[aria-haspopup="menu"]')?.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(document.querySelector('a[href="/invoices/new"]')?.textContent).toContain('Rechnung erstellen');
+    expect(document.querySelectorAll('[role="menuitem"]')).toHaveLength(6);
     expect(client.getSales).not.toHaveBeenCalled();
+  });
+
+  it('keeps area links usable while dashboard figures are loading', async () => {
+    const response = new Subject<GetWelcomeDashboardReadModel>();
+    client.getWelcome.mockReturnValue(response);
+    const fixture = TestBed.createComponent(DashboardPage);
+    fixture.detectChanges();
+    const element = fixture.nativeElement as HTMLElement;
+    expect(element.querySelector('[role="status"]')?.textContent).toContain('Kennzahlen werden geladen');
+    expect(element.querySelectorAll('.area-link')).toHaveLength(8);
+    expect(client.getWelcome).toHaveBeenCalledOnce();
+    expect(client.getSales).not.toHaveBeenCalled();
+    response.next(data);
+    response.complete();
+    await fixture.whenStable();
   });
 
   it('distinguishes an authorization error and recovers after retry', async () => {
@@ -56,7 +84,8 @@ describe('DashboardPage', () => {
     fixture.detectChanges();
     const element = fixture.nativeElement as HTMLElement;
     expect(element.querySelector('[role="alert"]')?.textContent).toContain('Bitte melden Sie sich erneut an');
-    expect(element.querySelector('a[href="/customers"]')).not.toBeNull();
+    expect(element.querySelector('[aria-haspopup="menu"]')).not.toBeNull();
+    expect(element.querySelectorAll('.area-link')).toHaveLength(8);
     client.getWelcome.mockReturnValue(of(data));
     await fixture.componentInstance.loadDashboard();
     fixture.detectChanges();

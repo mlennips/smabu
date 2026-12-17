@@ -53,6 +53,20 @@ describe('CatalogGroupEditorForm', () => {
     expect(router.navigate).toHaveBeenCalledWith(['/catalogs']);
   });
 
+  it('uses separate full-width rows for name and multiline description', async () => {
+    createPage(null);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const element = fixture.nativeElement as HTMLElement;
+    const fields = element.querySelectorAll('mat-card-content mat-form-field');
+    expect(fields).toHaveLength(2);
+    expect(fields[0].classList.contains('smabu-field-compact')).toBe(true);
+    expect(fields[0].classList.contains('smabu-field-wide')).toBe(true);
+    expect(fields[1].classList.contains('smabu-field-wide')).toBe(true);
+    expect(fields[1].querySelector('textarea[formControlName="description"]')?.getAttribute('rows')).toBe('3');
+  });
+
   it('does not send an invalid group name', async () => {
     const page = createPage(null);
     await page.ngOnInit();

@@ -4,7 +4,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
-import { MatCheckboxModule } from '@angular/material/checkbox';
+import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
@@ -34,7 +34,7 @@ import {
   imports: [
     MatButtonModule,
     MatCardModule,
-    MatCheckboxModule,
+    MatSlideToggleModule,
     MatFormFieldModule,
     MatInputModule,
     MatSelectModule,
@@ -195,6 +195,11 @@ export class CatalogItemEditorForm implements OnInit {
     } finally {
       this.loading.set(false);
     }
+  }
+
+  setActive(active: boolean): void {
+    this.form.controls.isActive.setValue(active);
+    this.form.controls.isActive.markAsDirty();
   }
 
   addPrice(): void {

@@ -1,4 +1,4 @@
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import {
@@ -15,6 +15,7 @@ describe('OfferItemEditorPage', () => {
   const offerId = 'offer-1';
   const itemId = 'item-1';
   let page: OfferItemEditorPage;
+  let fixture: ComponentFixture<OfferItemEditorPage>;
   let offers: {
     getByOfferId: ReturnType<typeof vi.fn>;
     postByOfferIdItems: ReturnType<typeof vi.fn>;
@@ -50,8 +51,22 @@ describe('OfferItemEditorPage', () => {
     });
     router = TestBed.inject(Router);
     vi.spyOn(router, 'navigate').mockResolvedValue(true);
-    page = TestBed.createComponent(OfferItemEditorPage).componentInstance;
+    fixture = TestBed.createComponent(OfferItemEditorPage);
+    page = fixture.componentInstance;
   }
+
+  it('retains retry and list navigation when the initial load fails', async () => {
+    setup();
+    offers.getByOfferId.mockReturnValue(throwError(() => new Error('Angebot fehlt')));
+    fixture.detectChanges();
+    await page.ngOnInit();
+    fixture.detectChanges();
+    const element = fixture.nativeElement as HTMLElement;
+    expect(element.querySelector('[role="alert"]')?.textContent).toContain('Angebot fehlt');
+    expect(element.querySelector('.header-actions button')?.textContent).toContain('Erneut laden');
+    expect(element.querySelector('nav[aria-label="Brotkrumennavigation"] a')?.getAttribute('href')).toBe('/offers');
+    expect(element.querySelector<HTMLElement>('footer')?.hidden).toBe(true);
+  });
 
   it('creates an offer item and retains catalog-derived details, price and unit', async () => {
     setup();

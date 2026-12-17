@@ -12,7 +12,7 @@ import { PageBody, PageLayout } from '../../../shared/ui/page-layout/page-layout
   templateUrl: './customer-list-page.html',
 })
 export class CustomerListPage implements OnInit {
-  readonly columns = ['number', 'name', 'shortName', 'industryBranch', 'city', 'actions'];
+  readonly columns = ['number', 'name', 'shortName', 'industryBranch', 'city'];
   readonly customers = signal<CustomerDTO[]>([]);
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);

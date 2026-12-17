@@ -139,7 +139,7 @@ export class InvoiceItemEditorPage implements OnInit {
         this.created.set(true);
         this.form.markAsPristine();
         const navigated = await this.router.navigate(['/invoices', this.invoiceId]);
-        if (!navigated) this.error.set('Die Position wurde angelegt. Öffnen Sie die Rechnung über „Zur Rechnung“.');
+        if (!navigated) this.error.set('Die Position wurde angelegt. Öffnen Sie die Rechnung über „Zurück“.');
       }
     } catch (error: unknown) {
       this.error.set(error instanceof Error ? error.message : 'Die Rechnungsposition konnte nicht gespeichert werden.');

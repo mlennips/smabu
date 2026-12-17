@@ -10,7 +10,7 @@
     [retainBodyWhileLoading]="loaded()"
   >
     <ng-container pageHeaderActions>
-      <button mat-button type="button" [disabled]="loading()" (click)="loadData()">Aktualisieren</button>
+      <button mat-icon-button type="button" aria-label="Aktualisieren" title="Aktualisieren" [disabled]="loading()" (click)="loadData()"><span class="material-icons-outlined" aria-hidden="true">refresh</span></button>
     </ng-container>
     <ng-template appPageBody>
       <div class="smabu-form-grid">
@@ -44,8 +44,8 @@
       }
     </ng-template>
     <ng-container pageFooterActions>
-      <button mat-flat-button type="submit" [disabled]="loading() || !loaded() || created() || customers().length === 0">Rechnung anlegen</button>
-      <a mat-button routerLink="/invoices">Zur Übersicht</a>
+      <a mat-stroked-button routerLink="/invoices"><span class="material-icons-outlined" aria-hidden="true">arrow_back</span> Zur Übersicht</a>
+      <button mat-flat-button type="submit" [disabled]="loading() || !loaded() || created() || customers().length === 0"><span class="material-icons-outlined" aria-hidden="true">add</span> Rechnung anlegen</button>
     </ng-container>
   </app-page-layout>
 </form>

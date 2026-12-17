@@ -3,12 +3,7 @@
 }
 
 .section-heading {
-  justify-content: space-between;
-  margin-block-end: 1rem;
-}
-
-.section-heading h2 {
-  margin-block: 0;
+  margin-block-end: var(--space-4);
 }
 
 .section-heading p {
@@ -20,6 +15,16 @@
   gap: 1rem;
 }
 
-.group-actions {
-  margin-block: 0.5rem 1rem;
+.group-heading {
+  align-items: center;
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  justify-content: space-between;
+  min-width: 0;
 }
+
+.group-heading > div:first-child { min-width: 0; overflow-wrap: anywhere; }
+.group-actions { align-items: center; display: flex; flex-wrap: wrap; gap: var(--space-2); }
+mat-card-header + mat-card-content { padding-block-start: var(--space-4); }

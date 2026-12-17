@@ -1,4 +1,5 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
+import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatListModule } from '@angular/material/list';
 import { AuthService } from '../../../core/auth/auth.service';
@@ -14,7 +15,7 @@ export interface MicrosoftGraphProfile {
 
 @Component({
   selector: 'app-profile-page',
-  imports: [MatCardModule, MatListModule, PageBody, PageLayout],
+  imports: [MatButtonModule, MatCardModule, MatListModule, PageBody, PageLayout],
   templateUrl: './profile-page.html',
   styleUrl: './profile-page.scss',
 })

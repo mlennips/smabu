@@ -3,6 +3,6 @@
   <mat-dialog-content><ng-content /></mat-dialog-content>
   <mat-dialog-actions align="end">
     <button mat-button type="button" [disabled]="busy" (click)="cancel()">{{ cancelLabel }}</button>
-    <button mat-flat-button type="button" [disabled]="busy" (click)="confirm()">{{ busy ? 'Wird gelöscht …' : 'Endgültig löschen' }}</button>
+    <button mat-flat-button type="button" [disabled]="busy" (click)="confirm()"><span class="material-icons-outlined" aria-hidden="true">delete</span> {{ busy ? 'Wird gelöscht …' : 'Endgültig löschen' }}</button>
   </mat-dialog-actions>
 </ng-template>

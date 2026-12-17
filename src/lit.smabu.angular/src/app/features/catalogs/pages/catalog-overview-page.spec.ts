@@ -55,16 +55,20 @@ describe('CatalogOverviewPage', () => {
     fixture.detectChanges();
     const element = fixture.nativeElement as HTMLElement;
     const tables = element.querySelectorAll('table');
+    const heading = element.querySelector('.group-heading');
+    expect(heading?.querySelector('mat-card-title')?.textContent).toBe('Leistungen');
+    expect(heading?.querySelector('a[href="/catalogs/catalog-1/groups/group-1"]')).not.toBeNull();
+    expect(heading?.querySelector('a[aria-label="Artikel in Leistungen anlegen"]')).not.toBeNull();
     expect(tables.length).toBe(2);
     expect(tables[0].getAttribute('aria-label')).toBe('Artikel in Leistungen');
     expect(tables[1].getAttribute('aria-label')).toBe('Artikel in Material');
     for (const table of tables) {
       expect(table.classList.contains('mat-mdc-table')).toBe(true);
-      expect(Array.from(table.querySelectorAll('th'), (cell) => cell.textContent?.trim())).toEqual(['Nummer', 'Artikel', 'Einheit', 'Preis', 'Status', 'Aktion']);
-      expect(table.querySelectorAll('th[scope="col"]').length).toBe(6);
+      expect(Array.from(table.querySelectorAll('th'), (cell) => cell.textContent?.trim())).toEqual(['Nummer', 'Artikel', 'Einheit', 'Preis', 'Status']);
+      expect(table.querySelectorAll('th[scope="col"]').length).toBe(5);
     }
-    expect(Array.from(tables[0].querySelectorAll('tbody td'), (cell) => cell.textContent?.trim())).toEqual(['A-001', 'Beratung', 'Std.', '125.50 EUR', 'Aktiv', 'Bearbeiten']);
-    expect(Array.from(tables[1].querySelectorAll('tbody td'), (cell) => cell.textContent?.trim())).toEqual(['A-002', 'Papier', 'Stück', '5.00 USD', 'Inaktiv', 'Bearbeiten']);
+    expect(Array.from(tables[0].querySelectorAll('tbody td'), (cell) => cell.textContent?.trim())).toEqual(['A-001', 'Beratung', 'Std.', '125.50 EUR', 'Aktiv']);
+    expect(Array.from(tables[1].querySelectorAll('tbody td'), (cell) => cell.textContent?.trim())).toEqual(['A-002', 'Papier', 'Stück', '5.00 USD', 'Inaktiv']);
     expect(tables[0].querySelector('tbody a')?.getAttribute('href')).toBe('/catalogs/catalog-1/items/item-1');
     expect(tables[1].querySelector('tbody a')?.getAttribute('href')).toBe('/catalogs/catalog-1/items/item-2');
     expect(element.textContent).toContain('Noch keine Artikel in dieser Gruppe.');

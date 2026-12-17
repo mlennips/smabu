@@ -1,9 +1,7 @@
 import type { ChartConfiguration } from 'chart.js';
 import type { GetSalesDashboardReadModel } from '../../../api/generated/smabu-api-client';
 
-const colors = ['#e87925', '#287b91', '#d2a52c', '#a86091', '#73a553', '#6d7fbd', '#b26b4c', '#42a392'];
-
-export function createSalesCharts(sales: GetSalesDashboardReadModel): {
+export function createSalesCharts(sales: GetSalesDashboardReadModel, colors: readonly string[]): {
   trend: ChartConfiguration;
   share: ChartConfiguration;
   byYear: ChartConfiguration;
@@ -11,6 +9,7 @@ export function createSalesCharts(sales: GetSalesDashboardReadModel): {
   hasPositiveYears: boolean;
   hasNegativeYears: boolean;
 } {
+  if (colors.length < 2) throw new Error('Das Diagramm benötigt mindestens zwei Theme-Farben.');
   const labels = sales.salesByYear?.valueLabels ?? [];
   const series = sales.salesByYear?.series ?? [];
   const yearly = series.find((item) => item.key === 'year')?.values ?? [];
@@ -24,8 +23,8 @@ export function createSalesCharts(sales: GetSalesDashboardReadModel): {
     trend: {
       type: 'line',
       data: { labels, datasets: [
-        { label: 'Gesamtumsatz', data: labels.map((_, index) => cumulative[index] ?? null), borderColor: '#e87925', backgroundColor: '#e87925', tension: 0.2 },
-        { label: 'Jahresumsatz', data: labels.map((_, index) => yearly[index] ?? null), borderColor: '#e8b183', backgroundColor: '#e8b183', tension: 0.2 },
+        { label: 'Gesamtumsatz', data: labels.map((_, index) => cumulative[index] ?? null), borderColor: colors[0], backgroundColor: colors[0], tension: 0.2 },
+        { label: 'Jahresumsatz', data: labels.map((_, index) => yearly[index] ?? null), borderColor: colors[1], backgroundColor: colors[1], tension: 0.2 },
       ] },
       options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true } } },
     },

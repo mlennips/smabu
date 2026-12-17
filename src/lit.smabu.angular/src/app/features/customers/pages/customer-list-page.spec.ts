@@ -23,12 +23,16 @@ describe('CustomerListPage', () => {
     const table = element.querySelector('table');
     expect(table?.classList.contains('mat-mdc-table')).toBe(true);
     expect(table?.getAttribute('aria-label')).toBe('Kunden');
-    expect(Array.from(element.querySelectorAll('th'), (cell) => cell.textContent?.trim())).toEqual(['Nummer', 'Name', 'Kurzname', 'Branche', 'Ort', 'Aktion']);
-    expect(Array.from(element.querySelectorAll('tbody td'), (cell) => cell.textContent?.trim())).toEqual(['K-001', 'Testkunde', 'TK', 'Beratung', 'Berlin', 'Anzeigen / Bearbeiten']);
-    expect(element.querySelector('tbody a')?.getAttribute('href')).toBe('/customers/customer-1');
-    expect(element.querySelectorAll('th[scope="col"]').length).toBe(6);
+    expect(Array.from(element.querySelectorAll('th'), (cell) => cell.textContent?.trim())).toEqual(['Nummer', 'Name', 'Kurzname', 'Branche', 'Ort']);
+    expect(Array.from(element.querySelectorAll('tbody td'), (cell) => cell.textContent?.trim())).toEqual(['K-001', 'Testkunde', 'TK', 'Beratung', 'Berlin']);
+    expect(element.querySelector('tbody td:first-child a')?.getAttribute('href')).toBe('/customers/customer-1');
+    expect(element.querySelectorAll('th[scope="col"]').length).toBe(5);
 
-    await fixture.componentInstance.loadCustomers();
+    const refresh = element.querySelector<HTMLButtonElement>('button[aria-label="Aktualisieren"]');
+    expect(refresh?.querySelector('.material-icons-outlined')?.textContent).toBe('refresh');
+    expect(element.querySelector('a[href="/customers/new"]')?.getAttribute('aria-label')).toBe('Kunden anlegen');
+    refresh?.click();
+    await fixture.whenStable();
     fixture.detectChanges();
     expect(element.querySelector('table')).toBeNull();
     expect(element.querySelector('[role="status"]')?.textContent).toBe('Keine Daten vorhanden.');

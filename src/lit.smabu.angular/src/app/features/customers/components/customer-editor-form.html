@@ -141,13 +141,7 @@
         }
       </div>
     </ng-template>
-    <ng-container pageFooterActions>
-      <button mat-flat-button type="submit" [disabled]="loading()">
-        {{
-          loading() ? 'Wird gespeichert …' : isCreate() ? 'Kunden anlegen' : 'Änderungen speichern'
-        }}
-      </button>
-      <a mat-button routerLink="/customers">Abbrechen</a>
+    <ng-container pageFooterStart>
       @if (!isCreate()) {
         <button
           mat-button
@@ -156,9 +150,18 @@
           [disabled]="loading()"
           (click)="confirmingDelete.set(true)"
         >
-          Kunde löschen
+          <span class="material-icons-outlined" aria-hidden="true">delete</span> Löschen
         </button>
       }
+    </ng-container>
+    <ng-container pageFooterActions>
+      <a mat-stroked-button routerLink="/customers"><span class="material-icons-outlined" aria-hidden="true">arrow_back</span> Zurück</a>
+      <button mat-flat-button type="submit" [disabled]="loading()">
+        <span class="material-icons-outlined" aria-hidden="true">{{ isCreate() ? 'add' : 'save' }}</span>
+        {{
+          loading() ? 'Wird gespeichert …' : isCreate() ? 'Kunden anlegen' : 'Speichern'
+        }}
+      </button>
     </ng-container>
 
     <ng-container pageFooter>

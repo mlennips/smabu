@@ -16,8 +16,8 @@
       </div>
     </ng-template>
     <ng-container pageFooterActions>
-      <button mat-flat-button type="submit" [disabled]="loading() || !form.dirty || form.invalid">Jahresabschluss anlegen</button>
-      <a mat-button routerLink="/annual-statements">Zur Übersicht</a>
+      <a mat-stroked-button routerLink="/annual-statements"><span class="material-icons-outlined" aria-hidden="true">arrow_back</span> Zur Übersicht</a>
+      <button mat-flat-button type="submit" [disabled]="loading() || !form.dirty || form.invalid"><span class="material-icons-outlined" aria-hidden="true">add</span> Jahresabschluss anlegen</button>
     </ng-container>
   </app-page-layout>
 </form>

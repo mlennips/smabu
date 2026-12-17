@@ -3,16 +3,17 @@
     eyebrow="Rechnungen"
     eyebrowLink="/invoices"
     [title]="isEdit() ? 'Position ' + item()?.position : 'Position anlegen'"
-    [subtitle]="invoice()?.displayName || null"
     [isLoading]="loading()"
     [error]="error()"
     [success]="success()"
     [retainBodyWhileLoading]="loaded()"
     [hideBodyOnError]="!loaded()"
   >
+    <ng-container pageBreadcrumbs>
+      @if (invoice()) { <span aria-hidden="true">/</span><a [routerLink]="['/invoices', invoice()?.id?.value]">{{ invoice()?.displayName || 'Rechnung' }}</a> }
+    </ng-container>
     <ng-container pageHeaderActions>
       @if (!loaded() && !loading()) { <button mat-button type="button" (click)="loadData()">Erneut laden</button> }
-      @if (invoice()) { <a mat-button [routerLink]="['/invoices', invoice()?.id?.value]">Zur Rechnung</a> }
     </ng-container>
     <ng-template appPageBody>
       <div class="smabu-form-stack">
@@ -34,8 +35,8 @@
       </div>
     </ng-template>
     <ng-container pageFooterActions>
-      <button mat-flat-button type="submit" [disabled]="loading() || !loaded() || created() || invoice()?.isReleased">{{ isEdit() ? 'Änderungen speichern' : 'Position anlegen' }}</button>
-      @if (invoice()) { <a mat-button [routerLink]="['/invoices', invoice()?.id?.value]">Abbrechen</a> }
+      @if (invoice()) { <a mat-stroked-button [routerLink]="['/invoices', invoice()?.id?.value]"><span class="material-icons-outlined" aria-hidden="true">arrow_back</span> Zurück</a> }
+      <button mat-flat-button type="submit" [disabled]="loading() || !loaded() || created() || invoice()?.isReleased"><span class="material-icons-outlined" aria-hidden="true">{{ isEdit() ? 'save' : 'add' }}</span> {{ isEdit() ? 'Speichern' : 'Position anlegen' }}</button>
     </ng-container>
   </app-page-layout>
 </form>

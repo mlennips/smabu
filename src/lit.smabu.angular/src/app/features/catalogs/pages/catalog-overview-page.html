@@ -12,14 +12,12 @@
     emptyMessage="Der Katalog wurde gelöscht oder ist nicht verfügbar."
   >
     <ng-container pageHeaderActions>
-      <button mat-button type="button" [disabled]="loading()" (click)="loadCatalog()">
-        Aktualisieren
-      </button>
+      <button mat-icon-button type="button" aria-label="Aktualisieren" title="Aktualisieren" [disabled]="loading()" (click)="loadCatalog()"><span class="material-icons-outlined" aria-hidden="true">refresh</span></button>
     </ng-container>
 
     <ng-template appPageBody>
       @if (catalog(); as currentCatalog) {
-        <mat-card appearance="outlined">
+        <mat-card appearance="outlined" class="smabu-card-form">
           <mat-card-header><mat-card-title>Katalogdetails</mat-card-title></mat-card-header>
           <mat-card-content>
             <div class="smabu-form-grid">
@@ -40,10 +38,9 @@
               <h2>Gruppen und Artikel</h2>
               <p>Artikel werden einer Gruppe zugeordnet.</p>
             </div>
-            <a
-              mat-flat-button
+            <a mat-icon-button aria-label="Gruppe anlegen" title="Gruppe anlegen"
               [routerLink]="['/catalogs', currentCatalog.id.value, 'groups', 'new']"
-              >Gruppe anlegen</a
+              ><span class="material-icons-outlined" aria-hidden="true">add</span></a
             >
           </div>
           @if (currentCatalog.groups.length === 0) {
@@ -53,27 +50,20 @@
               @for (group of currentCatalog.groups; track group.id.value) {
                 <mat-card appearance="outlined">
                   <mat-card-header>
-                    <mat-card-title>{{ group.name }}</mat-card-title>
-                    <mat-card-subtitle>{{ group.description }}</mat-card-subtitle>
+                    <div class="group-heading">
+                      <div>
+                        <mat-card-title>{{ group.name }}</mat-card-title>
+                        <mat-card-subtitle>{{ group.description }}</mat-card-subtitle>
+                      </div>
+                      <div class="group-actions">
+                        <a mat-button [routerLink]="groupLink(currentCatalog.id, group.id.value)">Gruppe bearbeiten</a>
+                        <a mat-icon-button [attr.aria-label]="'Artikel in ' + group.name + ' anlegen'" title="Artikel anlegen"
+                          [routerLink]="['/catalogs', currentCatalog.id.value, 'groups', group.id.value, 'items', 'new']"
+                          ><span class="material-icons-outlined" aria-hidden="true">add</span></a>
+                      </div>
+                    </div>
                   </mat-card-header>
                   <mat-card-content>
-                    <div class="actions group-actions">
-                      <a mat-button [routerLink]="groupLink(currentCatalog.id, group.id.value)"
-                        >Gruppe bearbeiten</a
-                      >
-                      <a
-                        mat-button
-                        [routerLink]="[
-                          '/catalogs',
-                          currentCatalog.id.value,
-                          'groups',
-                          group.id.value,
-                          'items',
-                          'new',
-                        ]"
-                        >Artikel anlegen</a
-                      >
-                    </div>
                     @if (group.items.length === 0) {
                       <app-status-message
                         message="Noch keine Artikel in dieser Gruppe."
@@ -87,7 +77,7 @@
                       >
                         <ng-container matColumnDef="number">
                           <th mat-header-cell *matHeaderCellDef scope="col">Nummer</th>
-                          <td mat-cell *matCellDef="let item">{{ item.number.displayName }}</td>
+                          <td mat-cell *matCellDef="let item"><a class="table-link" [routerLink]="itemLink(currentCatalog.id, item.id.value)">{{ item.number.displayName }}</a></td>
                         </ng-container>
                         <ng-container matColumnDef="name">
                           <th mat-header-cell *matHeaderCellDef scope="col">Artikel</th>
@@ -112,16 +102,6 @@
                             {{ item.isActive ? 'Aktiv' : 'Inaktiv' }}
                           </td>
                         </ng-container>
-                        <ng-container matColumnDef="actions">
-                          <th mat-header-cell *matHeaderCellDef scope="col">
-                            <span class="visually-hidden">Aktion</span>
-                          </th>
-                          <td mat-cell *matCellDef="let item">
-                            <a mat-button [routerLink]="itemLink(currentCatalog.id, item.id.value)"
-                              >Bearbeiten</a
-                            >
-                          </td>
-                        </ng-container>
                         <tr mat-header-row *matHeaderRowDef="itemColumns"></tr>
                         <tr mat-row *matRowDef="let row; columns: itemColumns"></tr>
                       </table>
@@ -134,10 +114,7 @@
         </section>
       }
     </ng-template>
-    <ng-container pageFooterActions>
-      <button mat-flat-button type="submit" [disabled]="loading() || !catalog()">
-        Änderungen speichern
-      </button>
+    <ng-container pageFooterStart>
       <button
         mat-button
         type="button"
@@ -145,7 +122,12 @@
         [disabled]="loading() || !catalog()"
         (click)="confirmingDelete.set(true)"
       >
-        Katalog löschen
+        <span class="material-icons-outlined" aria-hidden="true">delete</span> Löschen
+      </button>
+    </ng-container>
+    <ng-container pageFooterActions>
+      <button mat-flat-button type="submit" [disabled]="loading() || !catalog()">
+        <span class="material-icons-outlined" aria-hidden="true">save</span> Speichern
       </button>
     </ng-container>
     <ng-container pageFooter>
