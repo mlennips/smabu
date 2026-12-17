@@ -95,7 +95,7 @@
               }
             } @else {
               @for (invoice of selectedInvoices(); track invoice.id.value) {
-                <p>{{ invoice.name }} · {{ invoice.date | date: 'dd.MM.yyyy' : 'UTC' }} · {{ invoice.amount | number: '1.2-2' }}</p>
+                <p><a [routerLink]="['/invoices', invoice.id.value]">{{ invoice.name }}</a> · {{ invoice.date | date: 'dd.MM.yyyy' : 'UTC' }} · {{ invoice.amount | number: '1.2-2' }}</p>
               }
               @if (selectedInvoices().length === 0) {
                 <p>Keine Rechnungsverknüpfungen.</p>

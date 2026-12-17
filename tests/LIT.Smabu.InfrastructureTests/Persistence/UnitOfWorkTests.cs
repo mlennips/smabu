@@ -127,5 +127,32 @@ namespace LIT.Smabu.InfrastructureTests.Persistence
             Assert.AreEqual(0, invoice.GetUncommittedEvents(false).Count());
             Assert.AreEqual(1, eventsCountBeforeCommit);
         }
+
+        [TestMethod]
+        public async Task Commit_WhenEventHandlerCommitsChanges_NotifiesEachChangeOnce()
+        {
+            var invoice = Invoice.Create(new InvoiceId(Guid.NewGuid()), new CustomerId(Guid.NewGuid()), 2025,
+                new Address("name1", "name2", "street", "houseNumber", "postalCode", "city", "country"),
+                new DatePeriod(new DateOnly(2025, 1, 1), null), Currency.EUR, TaxRate.Default, PaymentCondition.Default);
+            invoice.AddItem(new InvoiceItemId(Guid.NewGuid()), "Item", new Quantity(1, Unit.Hour), 5);
+            Assert.IsTrue(invoice.Release(new InvoiceNumber(1234), new DateTime(2025, 1, 2)).IsSuccess);
+            var created = new Catalog(new CatalogId(Guid.NewGuid()), "Nested", []);
+            mockAggregateRepository.Setup(x => x.UpdateAsync(invoice)).Returns(Task.CompletedTask);
+            mockAggregateRepository.Setup(x => x.CreateAsync(created)).Returns(Task.CompletedTask);
+            mockDomainEventDispatcher.Setup(x => x.HandleDomainEventsAsync(It.IsAny<DomainEventBase[]>()))
+                .Returns<DomainEventBase[]>(async events =>
+                {
+                    if (events.Length == 0) return;
+                    await testee.Repository.CreateAsync(created);
+                    await testee.CommitAsync();
+                });
+
+            await testee.Repository.UpdateAsync(invoice);
+            await testee.CommitAsync();
+
+            mockDomainEventDispatcher.Verify(x => x.PublishInformativeUpdatedNotificationEventAsync(It.Is<IAggregateRoot>(a => a == invoice)), Times.Once);
+            mockDomainEventDispatcher.Verify(x => x.PublishInformativeCreatedNotificationAsync(It.Is<IAggregateRoot>(a => a == created)), Times.Once);
+            Assert.IsFalse(testee.HasChanges);
+        }
     }
 }

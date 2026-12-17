@@ -1,0 +1,41 @@
+<form [formGroup]="form" appUnsavedChanges (ngSubmit)="save()" novalidate>
+  <app-page-layout
+    eyebrow="Rechnungen"
+    eyebrowLink="/invoices"
+    [title]="isEdit() ? 'Position ' + item()?.position : 'Position anlegen'"
+    [subtitle]="invoice()?.displayName || null"
+    [isLoading]="loading()"
+    [error]="error()"
+    [success]="success()"
+    [retainBodyWhileLoading]="loaded()"
+    [hideBodyOnError]="!loaded()"
+  >
+    <ng-container pageHeaderActions>
+      @if (!loaded() && !loading()) { <button mat-button type="button" (click)="loadData()">Erneut laden</button> }
+      @if (invoice()) { <a mat-button [routerLink]="['/invoices', invoice()?.id?.value]">Zur Rechnung</a> }
+    </ng-container>
+    <ng-template appPageBody>
+      <div class="smabu-form-stack">
+        <section aria-labelledby="invoice-item-catalog-heading">
+          <h2 id="invoice-item-catalog-heading">Katalogartikel</h2>
+          @if (invoice()?.customer) { <app-catalog-item-selector [customerId]="invoice()!.customer!.id.value" [initialItemId]="selectedCatalogItemId()" (itemSelected)="selectCatalogItem($event)" (detailsApplied)="applyDetails($event)" (priceApplied)="applyPrice($event)" (unitApplied)="applyUnit($event)" /> }
+        </section>
+        @if (units().length === 0) { <app-status-message kind="info" message="Es sind keine Einheiten verfügbar. Prüfen Sie die Stammdaten, bevor Sie eine Position speichern." [compact]="true" /> }
+        <section aria-labelledby="invoice-item-details-heading">
+          <h2 id="invoice-item-details-heading">Details</h2>
+          <div class="smabu-form-grid">
+            <mat-form-field appearance="outline" class="smabu-field-wide"><mat-label>Beschreibung</mat-label><textarea matInput formControlName="details" rows="4"></textarea></mat-form-field>
+            <mat-form-field appearance="outline"><mat-label>Menge</mat-label><input matInput type="number" formControlName="quantity" required></mat-form-field>
+            <mat-form-field appearance="outline"><mat-label>Einheit</mat-label><mat-select formControlName="unit" required>@for (unit of units(); track unit.value) { <mat-option [value]="unit.value">{{ unit.name || unit.shortName || unit.value }}</mat-option> }</mat-select></mat-form-field>
+            <mat-form-field appearance="outline"><mat-label>Einzelpreis</mat-label><input matInput type="number" formControlName="unitPrice" required></mat-form-field>
+            <mat-form-field appearance="outline"><mat-label>Gesamt</mat-label><input matInput [value]="(totalPrice() | number: '1.2-2') + ' ' + (invoice()?.currency?.isoCode || '')" disabled></mat-form-field>
+          </div>
+        </section>
+      </div>
+    </ng-template>
+    <ng-container pageFooterActions>
+      <button mat-flat-button type="submit" [disabled]="loading() || !loaded() || created() || invoice()?.isReleased">{{ isEdit() ? 'Änderungen speichern' : 'Position anlegen' }}</button>
+      @if (invoice()) { <a mat-button [routerLink]="['/invoices', invoice()?.id?.value]">Abbrechen</a> }
+    </ng-container>
+  </app-page-layout>
+</form>

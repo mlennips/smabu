@@ -213,16 +213,23 @@ Liste, Erstellen, Bearbeiten und Löschen von Angeboten sowie Positionen, Katalo
 
 **Persönliche Abnahme:** Der Nutzer bestätigt am 2026-12-17, dass alles funktioniert, und schließt AP 6 ab. Die konkrete Testumgebung und einzelne geprüfte Abläufe wurden nicht gesondert benannt.
 
-**Abschluss:** Auftragsablauf einschließlich der bearbeitbaren Angebots- und Rechnungsverknüpfungen ist abgenommen. Rechnungsnavigation und der vollständige übergreifende Ablauf werden nach AP 7 erneut geprüft.
+**Abschluss:** Auftragsablauf einschließlich der bearbeitbaren Angebots- und Rechnungsverknüpfungen ist abgenommen. Rechnungsdetails sind seit AP 7 navigierbar; der vollständige übergreifende Ablauf bis zur Zahlung bleibt Bestandteil von AP 8.
 
 ### AP 7 – Rechnungen
 
-**Status:** Offen  
+**Status:** Abgenommen (2026-12-17)
+
 **Abhängigkeiten:** AP 3, AP 4 und AP 6
 
 Rechnungen und Positionen einschließlich Kopieren, Reihenfolge, Freigabe und Rücknahme, PDF und bestehenden Einschränkungen übertragen.
 
-**Abschluss:** Rechnungsablauf und relevante Verknüpfungen sind geprüft und zur persönlichen Abnahme bereit.
+**Verifikation:** Vor der Korrektur des Freigabefehlers bestanden 103 Angular-Tests, Lint und Produktionsbuild. Nach der Korrektur bestanden neun Infrastrukturtests, ein gezielter Angular-Test, Lint sowie die Builds. Der Angular-Produktionsbuild meldet weiterhin eine Bundlewarnung (664,97 kB bei 500 kB).
+
+**Freigabe-Fehler:** Verschachtelte Speichervorgänge konnten Änderungen doppelt an den Cache melden; außerdem konnte ein nach dem Speichern initialisierter Cache den bereits vorhandenen Eintrag erneut hinzufügen. Beides wird durch isolierte Infrastrukturtests abgedeckt. Rechnung und automatisch angelegte Zahlung werden weiterhin nicht transaktional zusammen gespeichert; bei einem Fehler sind deshalb beide Zustände zu prüfen.
+
+**Persönliche Abnahme:** Der Nutzer bestätigt am 2026-12-17 nach der Korrektur, dass alles funktioniert, und schließt AP 7 ab. Die konkrete Testumgebung und die einzelnen geprüften Abläufe wurden nicht gesondert benannt.
+
+**Abschluss:** AP 7 ist persönlich abgenommen. Der zusammenhängende Ablauf Angebot bis Zahlung bleibt Bestandteil von AP 8.
 
 ### AP 8 – Zahlungen
 

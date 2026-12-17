@@ -1,4 +1,5 @@
 ﻿using LIT.Smabu.Core;
+using LIT.Smabu.Domain.CatalogAggregate;
 using LIT.Smabu.Domain.Common;
 using LIT.Smabu.Domain.CustomerAggregate;
 using LIT.Smabu.Domain.PaymentAggregate;
@@ -52,6 +53,17 @@ namespace LIT.Smabu.InfrastructureTests.Caching
             var cachedCustomer = await testee.GetByAsync(customer.Id);
             Assert.IsNotNull(cachedCustomer);
             Assert.AreEqual(customer.Id, cachedCustomer.Id);
+        }
+
+        [TestMethod]
+        public async Task Handle_AggregateCreated_WhenInitialCacheContainsItem_ShouldSucceed()
+        {
+            var catalog = new Catalog(new CatalogId(Guid.NewGuid()), "New", []);
+            mockAggregateRepository.Setup(x => x.GetAllAsync<Catalog>()).ReturnsAsync([catalog]);
+
+            await testee.Handle(new InformativeNotification.AggregateCreatedEvent(catalog), CancellationToken.None);
+
+            Assert.AreSame(catalog, await testee.GetByAsync(catalog.Id));
         }
 
         [TestMethod()]

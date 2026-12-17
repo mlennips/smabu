@@ -71,7 +71,7 @@ namespace LIT.Smabu.Infrastructure.Caching
                 throw new InvalidOperationException("Aggregate must implement IAggregateRoot<IEntityId>");
             }
             var cache = await EnsureCacheAsync(request.Aggregate.GetType());
-            cache.Add(aggregate.Id.Value, request.Aggregate);
+            cache[aggregate.Id.Value] = request.Aggregate;
             return Result.Void();
         }
 

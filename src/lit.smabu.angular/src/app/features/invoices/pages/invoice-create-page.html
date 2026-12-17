@@ -1,0 +1,51 @@
+<form [formGroup]="form" appUnsavedChanges (ngSubmit)="save()" novalidate>
+  <app-page-layout
+    eyebrow="Rechnungen"
+    eyebrowLink="/invoices"
+    title="Rechnung anlegen"
+    subtitle="Legen Sie eine Rechnung für einen Kunden an."
+    [isLoading]="loading()"
+    [error]="error()"
+    [hideBodyOnError]="!loaded()"
+    [retainBodyWhileLoading]="loaded()"
+  >
+    <ng-container pageHeaderActions>
+      <button mat-button type="button" [disabled]="loading()" (click)="loadData()">Aktualisieren</button>
+    </ng-container>
+    <ng-template appPageBody>
+      <div class="smabu-form-grid">
+        <mat-form-field appearance="outline">
+          <mat-label>Vorlage</mat-label>
+          <mat-select formControlName="templateId" (selectionChange)="selectTemplate($event.value)">
+            <mat-option [value]="''">Keine Vorlage</mat-option>
+            @for (invoice of invoices(); track invoice.id?.value) {
+              <mat-option [value]="invoice.id?.value">{{ invoice.displayName }} · {{ invoice.amount | number: '1.2-2' }} {{ invoice.currency?.isoCode }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Kunde</mat-label>
+          <mat-select formControlName="customerId" required>
+            @for (customer of customers(); track customer.id.value) {
+              <mat-option [value]="customer.id.value">{{ customer.name }}</mat-option>
+            }
+          </mat-select>
+          @if (form.controls.customerId.touched && form.controls.customerId.invalid) {
+            <mat-error>Bitte wählen Sie einen Kunden aus.</mat-error>
+          }
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Geschäftsjahr</mat-label>
+          <input matInput type="number" formControlName="fiscalYear" required>
+        </mat-form-field>
+      </div>
+      @if (loaded() && customers().length === 0) {
+        <p>Es sind keine Kunden vorhanden. <a mat-button routerLink="/customers/new">Kunden anlegen</a></p>
+      }
+    </ng-template>
+    <ng-container pageFooterActions>
+      <button mat-flat-button type="submit" [disabled]="loading() || !loaded() || created() || customers().length === 0">Rechnung anlegen</button>
+      <a mat-button routerLink="/invoices">Zur Übersicht</a>
+    </ng-container>
+  </app-page-layout>
+</form>
