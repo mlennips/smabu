@@ -12,15 +12,6 @@ var api = builder.AddDotnetProject("api", "../LIT.Smabu.API/LIT.Smabu.API.csproj
                  .WithEnvironment("Smabu__UseLocalEmulator", "true")
                  .WaitFor(cosmos);
 
-// React Dev Server (Vite)
-// Nutze (falls verfügbar) das Overload mit scriptName: "dev".
-builder.AddJavaScriptApp("web", "../lit.smabu.react", runScriptName: "dev")
-                 .WithHttpEndpoint(targetPort: 5173) // Vite lauscht strikt auf 5173 (siehe package.json)
-                 .WithExternalHttpEndpoints()
-                 .WithReference(api)
-                 .WithEnvironment("VITE_API_URL", "http://localhost:5100")
-                 .WaitFor(api);
-
 builder.AddJavaScriptApp("angular", "../lit.smabu.angular", runScriptName: "start")
                  .WithHttpEndpoint(targetPort: 4200, name: "angular-http")
                  .WithExternalHttpEndpoints()

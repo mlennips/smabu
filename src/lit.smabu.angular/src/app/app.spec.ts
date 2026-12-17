@@ -45,7 +45,10 @@ describe('App', () => {
     await fixture.whenStable();
     fixture.detectChanges();
 
-    expect((fixture.nativeElement as HTMLElement).querySelector('h1')?.textContent).toContain('Projektinfo');
+    const element = fixture.nativeElement as HTMLElement;
+    expect(element.querySelector('h1')?.textContent).toContain('Projektinfo');
+    expect(element.textContent).toContain('Authentifizierung mit Microsoft Entra');
+    expect(element.textContent).not.toContain('React');
   });
 });
 

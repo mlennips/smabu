@@ -8,13 +8,13 @@ Ein Arbeitspaket wird erst als abgeschlossen markiert, wenn seine Abschlusskrite
 
 ## Ziel und vereinbarte Leitplanken
 
-- Angular ersetzt langfristig das React-Frontend. Die Anwendung wird lokal betrieben.
+- Angular ist das gewählte Frontend; React wird auf Nutzerentscheidung entfernt. Die Anwendung wird lokal betrieben.
 - Alle vorhandenen, tatsächlich nutzbaren Felder, Aktionen und fachlichen Abläufe werden abgedeckt. Die visuelle Gestaltung darf sich ändern und Angular-typisch sein.
 - Leere „Coming soon“-Platzhalter werden zunächst nicht übernommen. Existierende Kennzahlen und Diagramme bleiben im Umfang.
 - Implementierung vereinfachen: Angular- und Material-Bausteine bevorzugen; eigene Komponenten nur bei erkennbarem Nutzen. Kein zusätzliches State-Management-Framework ohne konkreten Bedarf.
 - Angular Material ist die bevorzugte UI-Bibliothek. Eine zusätzliche Chart-Bibliothek und gegebenenfalls erweiterte Tabellenfunktionen werden nach Bedarf ausgewählt.
 - OpenAPI und NSwag sollen API-Clients und DTOs generieren. Generierten Code nicht von Hand bearbeiten.
-- Das React-Frontend bleibt während der Migration erhalten. Bereiche werden Schritt für Schritt lokal getestet; eine produktive Übergangsphase ist nicht erforderlich.
+- Bereiche werden Schritt für Schritt lokal getestet; eine produktive Übergangsphase ist nicht erforderlich.
 - Das Backend und die gespeicherten Daten bleiben grundsätzlich bestehen. Notwendige Änderungen an API-Vertrag und Authentifizierung werden explizit geprüft und getestet.
 
 ## Ausgangslage und Risiken
@@ -288,6 +288,8 @@ Vorhandene Kennzahlen, Diagramme und Profil-/Microsoft-Graph-Funktion übernehme
 
 **Abhängigkeiten:** AP 0–10 technisch geprüft und persönlich abgenommen
 
+**Frontend-Entscheidung:** Am 2026-12-17 wurde Angular als alleiniges Frontend gewählt. Das versionierte React-Projekt wurde entfernt und aus Solution und Aspire ausgetragen; lokale ignorierte Abhängigkeiten wurden nicht gelöscht. 23 gezielte Angular-Tests, Lint, Angular-Produktionsbuild und AppHost-Build bestanden. Der AppHost wurde nicht gestartet. Die Wahl der Datenbank-Hostingumgebung und ein überprüfter Backup-/Restore-Weg bleiben offen; es wurden keine Datenbankänderungen vorgenommen.
+
 **Beginn:** Auf Nutzerhinweis wird die UI anhand der React-Vorlage überarbeitet. Als erster Schritt verwenden Navigation und Willkommens-Dashboard lokal gebündelte Material-Icons statt eigener SVG-Zeichnungen; Karten und Abstände des Dashboards sind kompakter. Die visuelle und responsive Browser-Abnahme sowie die systemweite Prüfung weiterer Ansichten stehen noch aus.
 
 **Verifikation des ersten Schritts:** 125 Angular-Tests, Lint und Produktionsbuild erfolgreich; die Icon-Schrift ist im Build enthalten. Das initiale Bundle überschreitet weiterhin die Warnschwelle (688,89 kB bei 500 kB). Keine authentifizierte Browser-, API-, Graph- oder Cosmos-Prüfung und keine Datenänderungen in dieser Runde.
@@ -306,7 +308,7 @@ Vorhandene Kennzahlen, Diagramme und Profil-/Microsoft-Graph-Funktion übernehme
 
 **Navigation und Dashboard:** Die Kopfaktionen aller Feature-Seiten wurden auf doppelte Rücknavigation geprüft. In Angebots- und Rechnungspositionen führt jetzt der Breadcrumb zum jeweiligen Beleg und der Footer zurück; Wiederholaktionen bei Ladefehlern bleiben erhalten. Das angemeldete Dashboard bietet wieder Links zu den acht Fachbereichen, auch während Kennzahlen laden oder fehlschlagen, ohne zusätzliche API-Aufrufe. Im Artikeleditor steht der Aktiv-Status als Material-Schalter im Kopf; die Änderung wird erst beim Speichern übernommen und der Schalter während des Speicherns gesperrt. 137 Angular-Tests, Lint und Produktionsbuild bestanden; die Initialbundle-Warnung besteht bei 775,73 kB. Eine authentifizierte visuelle und responsive Abnahme steht weiterhin aus.
 
-**Listen und vorläufiger Abschlussstand:** Auf Nutzerentscheidung erhalten die sechs eigenständigen Listen für Kunden, Angebote, Aufträge, Rechnungen, Zahlungen und Jahresabschlüsse eine clientseitige Suche über sichtbare Spaltenwerte. Es gibt keine Paginierung; eine gemeinsame CSS-Variable begrenzt die Höhe des vertikal und horizontal scrollbar gestalteten Tabellenbereichs. Eingebettete Tabellen bleiben unverändert. Eine interaktive Sortierung ist noch nicht umgesetzt; bestehende Reihenfolgen bleiben erhalten. Die dauerhafte Bedienungs- und Konfigurationsinformation steht im README. Die persönliche und responsive Gesamtabnahme sowie Backup und Restore wurden auf später verschoben; der endgültige Umstieg und der Umgang mit React sind noch nicht entschieden. AP 11 bleibt deshalb insgesamt offen.
+**Listen und vorläufiger Abschlussstand:** Auf Nutzerentscheidung erhalten die sechs eigenständigen Listen für Kunden, Angebote, Aufträge, Rechnungen, Zahlungen und Jahresabschlüsse eine clientseitige Suche über sichtbare Spaltenwerte. Es gibt keine Paginierung; eine gemeinsame CSS-Variable begrenzt die Höhe des vertikal und horizontal scrollbar gestalteten Tabellenbereichs. Eingebettete Tabellen bleiben unverändert. Eine interaktive Sortierung ist noch nicht umgesetzt; bestehende Reihenfolgen bleiben erhalten. Die dauerhafte Bedienungs- und Konfigurationsinformation steht im README. Die persönliche und responsive Gesamtabnahme sowie Backup und Restore wurden auf später verschoben. Angular ist als Frontend entschieden; die Wahl zwischen Cloud- und lokaler Datenbank bleibt offen. AP 11 bleibt deshalb insgesamt offen.
 
 **Verifikation der Listen:** 145 Angular-Tests, Lint, Produktionsbuild und Visual-Studio-Projektbuild erfolgreich. Die Tests prüfen alle sechs Suchfelder, keine Treffer, Aktualisierung und 25 Einträge ohne Paginierung. Ein isolierter lokaler Edge-Test mit der erzeugten CSS-Datei und 25 künstlichen Zeilen bestätigte die maximale Höhe von 36rem sowie vertikales und bei schmalem Fenster horizontales Scrollen; dies ersetzt keine authentifizierte Seitenabnahme. Die Initialbundle-Warnung besteht bei 777,43 kB. Keine API- oder Cosmos-Starts.
 
@@ -315,7 +317,7 @@ Vorhandene Kennzahlen, Diagramme und Profil-/Microsoft-Graph-Funktion übernehme
 - Build, Lint, automatisierte Tests, API-Generierung und Aspire-Konfiguration überprüfen; nicht ausgeführte Prüfungen offenlegen.
 - **Datenbank vor der Umstellung erneut behandeln:** Zielkonfiguration für die bestehende Azure-Cosmos-Datenbank, sicheren Wechsel vom lokalen Emulator sowie Seeding und Legacy-Import prüfen und mit dem Nutzer abstimmen. Backup-Konzept und einen verifizierten Wiederherstellungsweg einschließlich Datenbank-/Container-Einstellungen festlegen; der DMT-JSON-Import in den Emulator ist kein vollständiger Azure-Restore-Nachweis. Bis zur Klärung keine schreibenden Tests oder normalen API-Starts gegen Azure.
 - Dauerhaft relevante Start-, Konfigurations- und Generierungsanweisungen in der regulären Projektdokumentation hinterlegen.
-- Umstellung auf Angular und Umgang mit React ausdrücklich mit dem Nutzer abstimmen. React nicht vor dieser Entscheidung entfernen.
+- Die auf später verschobenen Abnahmen und die Entscheidung über den Datenbankbetrieb samt Backup und getestetem Restore nachholen.
 - Nach Abschluss der Arbeiten und Übernahme dauerhafter Informationen dieses temporäre Dokument entfernen.
 
 **Abschluss:** Angular ist persönlich abgenommen, die vereinbarte lokale Umstellung funktioniert und temporäre Migrationsunterlagen sind entfernt.
@@ -331,8 +333,8 @@ Vorhandene Kennzahlen, Diagramme und Profil-/Microsoft-Graph-Funktion übernehme
 
 - **Entschieden:** Angular Material als bevorzugte Basis; optische Abweichungen von React sind erlaubt.
 - **Entschieden:** vorhandene Felder und nutzbare Funktionen übernehmen; leere Platzhalter vorerst ausblenden.
-- **Entschieden:** lokaler Betrieb und schrittweises Testen; React bis zur späteren Umstellungsentscheidung erhalten.
-- **Entschieden:** laut Nutzer wird derzeit nur die bestehende Cosmos-Datenbank verwendet; sie kann vorerst für die Migration weitergenutzt werden.
+- **Entschieden:** Angular als Frontend; React wird entfernt. Der Datenbankbetrieb lokal oder in Azure ist noch offen.
+- **Entschieden:** laut Nutzer wird derzeit nur die bestehende Cosmos-Datenbank verwendet; ihre Daten bleiben unverändert. Eine Backup- und Restore-Strategie ist vor einem Datenbankwechsel erforderlich.
 - **Anforderung:** Backup-Funktion für die Cosmos-Daten; Zeitpunkt, Sicherungsziel, Aufbewahrung und Restore-Ablauf sind noch festzulegen.
 - **Zu klären:** konkrete Entra-Registrierung, API-Berechtigung, Tokenvalidierung und gegebenenfalls erforderliche Änderungen.
 - **Zu klären:** tatsächliche Testdaten, Chart-/Tabellenanforderungen und endgültige lokale Ports.
