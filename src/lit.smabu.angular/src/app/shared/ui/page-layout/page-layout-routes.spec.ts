@@ -12,7 +12,9 @@ import {
   SmabuCatalogsClient,
   SmabuCommonClient,
   SmabuCustomersClient,
+  SmabuInvoicesClient,
   SmabuOffersClient,
+  SmabuPaymentsClient,
 } from '../../../api/generated/smabu-api-client';
 
 describe('PageLayout route integration', () => {
@@ -33,6 +35,8 @@ describe('PageLayout route integration', () => {
     ['/offers/offer-1/items/new', 'Position anlegen'],
     ['/offers/offer-1/items/item-1', 'Position 1'],
     ['/offers/offer-1', 'Angebot bearbeiten'],
+    ['/payments', 'Zahlungen'],
+    ['/payments/new', 'Zahlung anlegen'],
   ])('uses exactly one shared layout on %s', async (url, title) => {
     const customer = CustomerDTO.fromJS({
       id: { value: 'customer-1' },
@@ -78,6 +82,14 @@ describe('PageLayout route integration', () => {
             getByCatalogIdGroupsByCatalogGroupId: () => of(group),
             getByCatalogIdItemsByCatalogItemId: () => of(item),
           },
+        },
+        {
+          provide: SmabuInvoicesClient,
+          useValue: { get: () => of([]) },
+        },
+        {
+          provide: SmabuPaymentsClient,
+          useValue: { get: () => of([]), post: () => of({ value: 'payment-1' }) },
         },
         {
           provide: SmabuOffersClient,

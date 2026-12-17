@@ -233,12 +233,18 @@ Rechnungen und Positionen einschließlich Kopieren, Reihenfolge, Freigabe und R�
 
 ### AP 8 – Zahlungen
 
-**Status:** Offen  
+**Status:** Abgeschlossen  
 **Abhängigkeiten:** AP 3 und AP 7
 
 Bestehende Zahlungsarten, Erstellen, Bearbeiten, Löschen, Abschließen und Statuswechsel anhand des tatsächlichen Verhaltens übertragen.
 
-**Abschluss:** Zahlungsabläufe sind geprüft und zur persönlichen Abnahme bereit; der zusammenhängende Ablauf Angebot bis Zahlung ist getestet.
+**Fortschritt:** Die Angular-Zahlungsübersicht sowie die Seiten zum Anlegen und Bearbeiten sind implementiert. Verfügbar sind eingehende und ausgehende Zahlungen, Rechnungsbezug, Auswahlwerte, Speichern, Abschließen, Wiedereröffnen und Löschen. Navigation und Direktlinks sind verdrahtet.
+
+**Verifikation:** 110 Angular-Tests bestehen. Gezielte Tests decken Zahlungsliste, Anlage einer ausgehenden Zahlung und Abschluss einer Zahlung ab; Lint ist erfolgreich.
+
+**Persönliche Abnahme:** Der Nutzer bestätigt am 2026-12-17, dass alles funktioniert.
+
+**Abschluss:** Zahlungsabläufe einschließlich Liste, Anlage, Bearbeitung, Abschluss, Wiedereröffnung, Löschung und der zusammenhängende Ablauf Angebot bis Zahlung sind abgenommen.
 
 ### AP 9 – Jahresabschluss
 

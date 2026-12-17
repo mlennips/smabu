@@ -35,6 +35,10 @@
         <svg matListItemIcon viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6m-6 4h6"/></svg>
         <span matListItemTitle>Rechnungen</span>
       </a>
+      <a mat-list-item routerLink="/payments" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="mobileNavigationOpen.set(false)">
+        <svg matListItemIcon viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/></svg>
+        <span matListItemTitle>Zahlungen</span>
+      </a>
       <a mat-list-item routerLink="/project-info" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="mobileNavigationOpen.set(false)">
         <svg matListItemIcon viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
         <span matListItemTitle>Projektinfo</span>

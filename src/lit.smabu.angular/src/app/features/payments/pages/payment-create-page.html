@@ -1,0 +1,71 @@
+<form [formGroup]="form" appUnsavedChanges (ngSubmit)="save()" novalidate>
+  <app-page-layout
+    eyebrow="Zahlungen"
+    eyebrowLink="/payments"
+    title="Zahlung anlegen"
+    subtitle="Legen Sie eine eingehende oder ausgehende Zahlung an."
+    [isLoading]="loading()"
+    [error]="error()"
+    [hideBodyOnError]="!loaded()"
+    [retainBodyWhileLoading]="loaded()"
+  >
+    <ng-container pageHeaderActions>
+      <button mat-button type="button" [disabled]="loading()" (click)="loadData()">Aktualisieren</button>
+    </ng-container>
+    <ng-template appPageBody>
+      <div class="smabu-form-grid">
+        <mat-form-field appearance="outline">
+          <mat-label>Richtung</mat-label>
+          <mat-select formControlName="direction" required>
+            <mat-option value="Incoming">Eingehend</mat-option>
+            <mat-option value="Outgoing">Ausgehend</mat-option>
+          </mat-select>
+        </mat-form-field>
+        @if (isIncoming()) {
+          <mat-form-field appearance="outline">
+            <mat-label>Kunde</mat-label>
+            <mat-select formControlName="customerId" required>
+              @for (customer of customers(); track customer.id.value) { <mat-option [value]="customer.id.value">{{ customer.name }}</mat-option> }
+            </mat-select>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Rechnung</mat-label>
+            <mat-select formControlName="invoiceId" required (selectionChange)="selectInvoice($event.value)">
+              @for (invoice of invoices(); track invoice.id?.value) {
+                @if (!form.controls.customerId.value || invoice.customer?.id?.value === form.controls.customerId.value) {
+                  <mat-option [value]="invoice.id?.value">{{ invoice.displayName }} · {{ invoice.amount }} EUR</mat-option>
+                }
+              }
+            </mat-select>
+          </mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>Zahlender</mat-label><input matInput formControlName="payer" required></mat-form-field>
+        } @else {
+          <mat-form-field appearance="outline"><mat-label>Zahlungsempfänger</mat-label><input matInput formControlName="payee" required></mat-form-field>
+          <mat-checkbox formControlName="markAsPaid">Direkt als beglichen abschließen</mat-checkbox>
+        }
+        <mat-form-field appearance="outline"><mat-label>Referenznummer</mat-label><input matInput formControlName="referenceNr" required></mat-form-field>
+        <mat-form-field appearance="outline"><mat-label>Referenzdatum</mat-label><input matInput type="date" formControlName="referenceDate" required></mat-form-field>
+        <mat-form-field appearance="outline"><mat-label>Betrag</mat-label><input matInput type="number" min="0" step="0.01" formControlName="amountDue" required></mat-form-field>
+        <mat-form-field appearance="outline"><mat-label>Fällig am</mat-label><input matInput type="date" formControlName="dueDate"></mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Zahlungsweise</mat-label>
+          <mat-select formControlName="paymentMethod" required>
+            @for (method of paymentMethods(); track method.value) { <mat-option [value]="method.value">{{ method.name || method.value }}</mat-option> }
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Zahlungskondition</mat-label>
+          <mat-select formControlName="paymentCondition">
+            <mat-option [value]="''">Kunde automatisch erkennen</mat-option>
+            @for (condition of paymentConditions(); track condition.name) { <mat-option [value]="condition.name">{{ condition.name }}</mat-option> }
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline" class="smabu-form-wide"><mat-label>Details</mat-label><textarea matInput rows="3" formControlName="details"></textarea></mat-form-field>
+      </div>
+    </ng-template>
+    <ng-container pageFooterActions>
+      <button mat-flat-button type="submit" [disabled]="loading() || !loaded() || created()">Zahlung anlegen</button>
+      <a mat-button routerLink="/payments">Zur Übersicht</a>
+    </ng-container>
+  </app-page-layout>
+</form>

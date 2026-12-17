@@ -162,5 +162,25 @@ export const routes: Routes = [
     loadComponent: () => import('./features/invoices/pages/invoice-detail-page').then((page) => page.InvoiceDetailPage),
     title: 'Rechnung bearbeiten | Smabu',
   },
+  {
+    path: 'payments',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/payments/pages/payment-list-page').then((page) => page.PaymentListPage),
+    title: 'Zahlungen | Smabu',
+  },
+  {
+    path: 'payments/new',
+    canActivate: [authGuard],
+    canDeactivate: [unsavedChangesGuard],
+    loadComponent: () => import('./features/payments/pages/payment-create-page').then((page) => page.PaymentCreatePage),
+    title: 'Zahlung anlegen | Smabu',
+  },
+  {
+    path: 'payments/:paymentId',
+    canActivate: [authGuard],
+    canDeactivate: [unsavedChangesGuard],
+    loadComponent: () => import('./features/payments/pages/payment-detail-page').then((page) => page.PaymentDetailPage),
+    title: 'Zahlung bearbeiten | Smabu',
+  },
   { path: '**', redirectTo: 'dashboard' },
 ];
