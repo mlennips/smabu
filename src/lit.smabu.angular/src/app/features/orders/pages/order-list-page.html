@@ -12,7 +12,11 @@
   </ng-container>
 
   <ng-template appPageBody>
-    <table mat-table [dataSource]="orders()" aria-label="Aufträge">
+    <app-list-search [(query)]="search" />
+    @let results = orders() | listFilter: search() : searchFields;
+    @if (results.length === 0) { <p role="status">Keine passenden Einträge gefunden.</p> }
+    <div class="smabu-list-scroll" role="region" aria-label="Auftragsliste" tabindex="0">
+    <table mat-table [dataSource]="results" aria-label="Aufträge">
       <ng-container matColumnDef="number">
         <th mat-header-cell *matHeaderCellDef scope="col">Nummer</th>
         <td mat-cell *matCellDef="let order">
@@ -39,8 +43,9 @@
         <th mat-header-cell *matHeaderCellDef scope="col">Deadline</th>
         <td mat-cell *matCellDef="let order">{{ order.deadline ? (order.deadline | date: 'dd.MM.yyyy HH:mm') : '—' }}</td>
       </ng-container>
-      <tr mat-header-row *matHeaderRowDef="columns"></tr>
+      <tr mat-header-row *matHeaderRowDef="columns; sticky: true"></tr>
       <tr mat-row *matRowDef="let row; columns: columns"></tr>
     </table>
+    </div>
   </ng-template>
 </app-page-layout>

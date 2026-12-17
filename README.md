@@ -45,6 +45,12 @@ Open `http://localhost:4200`; the configured API base URL is `http://localhost:5
 
 Run the Angular checks from its workspace: `npm run lint`, `npm test`, and `npm run build`. Regenerate the API client from the repository root with `dotnet tool restore` and `scripts\generate-api-client.ps1` after building the API.
 
+### Angular list pages
+
+The customer, offer, order, invoice, payment and annual-statement lists filter their already loaded records in the browser. Search is case-insensitive, matches the displayed column values and makes no additional API request. There is no pagination; the shared `.smabu-list-scroll` style provides vertical and horizontal scrolling and defaults to a maximum height of `36rem`, configurable through `--smabu-list-max-height`. Embedded tables are unaffected. Because all records are loaded and rendered client-side, very large datasets may require a future server-side solution.
+
+The authenticated responsive/accessibility acceptance, Cosmos backup and verified restore, and the final Angular/React cutover decision remain outstanding. Keep both front ends and the migration notes until those items are resolved.
+
 # Custom License Agreement for smabu
 
 ## License Terms

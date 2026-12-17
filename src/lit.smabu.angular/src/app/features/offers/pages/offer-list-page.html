@@ -12,7 +12,11 @@
   </ng-container>
 
   <ng-template appPageBody>
-    <table mat-table [dataSource]="offers()" aria-label="Angebote">
+    <app-list-search [(query)]="search" />
+    @let results = offers() | listFilter: search() : searchFields;
+    @if (results.length === 0) { <p role="status">Keine passenden Einträge gefunden.</p> }
+    <div class="smabu-list-scroll" role="region" aria-label="Angebotsliste" tabindex="0">
+    <table mat-table [dataSource]="results" aria-label="Angebote">
       <ng-container matColumnDef="number">
         <th mat-header-cell *matHeaderCellDef scope="col">Nummer</th>
         <td mat-cell *matCellDef="let offer">
@@ -33,8 +37,9 @@
           {{ offer.amount | number: '1.2-2' }} {{ offer.currency.isoCode }}
         </td>
       </ng-container>
-      <tr mat-header-row *matHeaderRowDef="columns"></tr>
+      <tr mat-header-row *matHeaderRowDef="columns; sticky: true"></tr>
       <tr mat-row *matRowDef="let row; columns: columns"></tr>
     </table>
+    </div>
   </ng-template>
 </app-page-layout>
