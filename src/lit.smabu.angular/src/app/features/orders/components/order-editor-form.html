@@ -1,0 +1,134 @@
+<form [formGroup]="form" appUnsavedChanges (ngSubmit)="saveOrder()" novalidate>
+  <app-page-layout
+    eyebrow="Aufträge"
+    eyebrowLink="/orders"
+    [title]="order()?.name || 'Auftrag bearbeiten'"
+    [subtitle]="order() ? 'Kunde: ' + order()!.customer.name : null"
+    [isLoading]="loading()"
+    [error]="error()"
+    [success]="success()"
+    [retainBodyWhileLoading]="loaded()"
+    [hideBodyOnError]="!loaded()"
+  >
+    <ng-container pageHeaderActions>
+      <button mat-button type="button" [disabled]="loading()" (click)="refreshOrder()">Aktualisieren</button>
+    </ng-container>
+    <ng-template appPageBody>
+      <div class="smabu-form-grid">
+        <mat-form-field appearance="outline">
+          <mat-label>Auftragsnummer</mat-label>
+          <input matInput [value]="order()?.number?.value || ''" disabled>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Kunde</mat-label>
+          <input matInput [value]="order()?.customer?.name || ''" disabled>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Datum</mat-label>
+          <input matInput type="date" formControlName="orderDate" required>
+          @if (form.controls.orderDate.touched && form.controls.orderDate.invalid) {
+            <mat-error>Bitte geben Sie ein Datum an.</mat-error>
+          }
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Bündel-ID</mat-label>
+          <input matInput formControlName="bunchKey">
+        </mat-form-field>
+        <mat-form-field appearance="outline" class="smabu-field-wide">
+          <mat-label>Bezeichnung</mat-label>
+          <input matInput formControlName="name" required maxlength="200">
+          @if (form.controls.name.touched && form.controls.name.invalid) {
+            <mat-error>Bitte geben Sie eine Bezeichnung an.</mat-error>
+          }
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Deadline</mat-label>
+          <input matInput type="datetime-local" formControlName="deadline">
+        </mat-form-field>
+        <mat-form-field appearance="outline" class="smabu-field-wide">
+          <mat-label>Beschreibung</mat-label>
+          <textarea matInput formControlName="description" rows="4"></textarea>
+        </mat-form-field>
+      </div>
+
+      <section aria-labelledby="order-references-heading">
+        <h2 id="order-references-heading">Verknüpfungen</h2>
+        @if (references(); as data) {
+          <section aria-labelledby="order-offers-heading">
+            <h3 id="order-offers-heading">Angebote</h3>
+            @if (editingReferences()) {
+              @if (data.offers.length) {
+                <div class="smabu-form-stack">
+                  @for (offer of data.offers; track offer.id.value) {
+                    <mat-checkbox [checked]="offer.isSelected === true" [disabled]="loading()" (change)="setOfferSelected(offer.id.value, $event.checked)">
+                      {{ offer.name }} · {{ offer.date | date: 'dd.MM.yyyy' : 'UTC' }} · {{ offer.amount | number: '1.2-2' }}
+                    </mat-checkbox>
+                  }
+                </div>
+              } @else {
+                <p>Für diesen Kunden sind keine Angebote vorhanden.</p>
+              }
+            } @else {
+              @for (offer of selectedOffers(); track offer.id.value) {
+                <p><a [routerLink]="['/offers', offer.id.value]">{{ offer.name }}</a> · {{ offer.date | date: 'dd.MM.yyyy' : 'UTC' }} · {{ offer.amount | number: '1.2-2' }}</p>
+              }
+              @if (selectedOffers().length === 0) {
+                <p>Keine Angebotsverknüpfungen.</p>
+              }
+            }
+            <p><strong>Angebotssumme: {{ selectedAmount(data.offers) | number: '1.2-2' }}</strong></p>
+          </section>
+
+          <section aria-labelledby="order-invoices-heading">
+            <h3 id="order-invoices-heading">Rechnungen</h3>
+            @if (editingReferences()) {
+              @if (data.invoices.length) {
+                <div class="smabu-form-stack">
+                  @for (invoice of data.invoices; track invoice.id.value) {
+                    <mat-checkbox [checked]="invoice.isSelected === true" [disabled]="loading()" (change)="setInvoiceSelected(invoice.id.value, $event.checked)">
+                      {{ invoice.name }} · {{ invoice.date | date: 'dd.MM.yyyy' : 'UTC' }} · {{ invoice.amount | number: '1.2-2' }}
+                    </mat-checkbox>
+                  }
+                </div>
+              } @else {
+                <p>Für diesen Kunden sind keine Rechnungen vorhanden.</p>
+              }
+            } @else {
+              @for (invoice of selectedInvoices(); track invoice.id.value) {
+                <p>{{ invoice.name }} · {{ invoice.date | date: 'dd.MM.yyyy' : 'UTC' }} · {{ invoice.amount | number: '1.2-2' }}</p>
+              }
+              @if (selectedInvoices().length === 0) {
+                <p>Keine Rechnungsverknüpfungen.</p>
+              }
+            }
+            <p><strong>Rechnungssumme: {{ selectedAmount(data.invoices) | number: '1.2-2' }}</strong></p>
+          </section>
+        }
+      </section>
+    </ng-template>
+
+    <ng-container pageFooterActions>
+      <button mat-flat-button type="submit" [disabled]="loading() || !loaded()">Änderungen speichern</button>
+      @if (editingReferences()) {
+        <button mat-flat-button type="button" [disabled]="loading()" (click)="saveReferences()">Verknüpfungen speichern</button>
+        <button mat-button type="button" [disabled]="loading()" (click)="cancelReferenceEditing()">Abbrechen</button>
+      } @else {
+        <button mat-button type="button" [disabled]="loading() || !loaded()" (click)="startReferenceEditing()">Verknüpfungen bearbeiten</button>
+      }
+      <button mat-button type="button" class="delete-action" [disabled]="loading() || !loaded()" (click)="confirmingDelete.set(true)">Auftrag löschen</button>
+      <a mat-button routerLink="/orders">Zur Übersicht</a>
+    </ng-container>
+
+    @if (confirmingDelete()) {
+      <app-delete-confirmation
+        pageFooter
+        label="Auftrag löschen bestätigen"
+        [busy]="loading()"
+        (confirmed)="deleteOrder()"
+        (cancelled)="confirmingDelete.set(false)"
+      >
+        Soll der Auftrag „{{ order()?.number?.value }}“ wirklich gelöscht werden? Verknüpfte Angebote oder Rechnungen können das Löschen verhindern.
+      </app-delete-confirmation>
+    }
+  </app-page-layout>
+</form>

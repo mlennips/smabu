@@ -108,5 +108,25 @@ export const routes: Routes = [
     loadComponent: () => import('./features/offers/pages/offer-detail-page').then((page) => page.OfferDetailPage),
     title: 'Angebot bearbeiten | Smabu',
   },
+  {
+    path: 'orders',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/orders/pages/order-list-page').then((page) => page.OrderListPage),
+    title: 'Aufträge | Smabu',
+  },
+  {
+    path: 'orders/new',
+    canActivate: [authGuard],
+    canDeactivate: [unsavedChangesGuard],
+    loadComponent: () => import('./features/orders/pages/order-create-page').then((page) => page.OrderCreatePage),
+    title: 'Auftrag anlegen | Smabu',
+  },
+  {
+    path: 'orders/:orderId',
+    canActivate: [authGuard],
+    canDeactivate: [unsavedChangesGuard],
+    loadComponent: () => import('./features/orders/pages/order-detail-page').then((page) => page.OrderDetailPage),
+    title: 'Auftrag bearbeiten | Smabu',
+  },
   { path: '**', redirectTo: 'dashboard' },
 ];

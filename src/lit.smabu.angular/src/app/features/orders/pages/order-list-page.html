@@ -1,0 +1,46 @@
+<app-page-layout
+  title="Aufträge"
+  eyebrow="Verwaltung"
+  subtitle="Aufträge anzeigen, bearbeiten und mit Angeboten oder Rechnungen verknüpfen."
+  [isLoading]="loading()"
+  [error]="error()"
+  [isEmpty]="orders().length === 0"
+>
+  <ng-container pageHeaderActions>
+    <a mat-flat-button routerLink="/orders/new">Auftrag anlegen</a>
+    <button mat-button type="button" [disabled]="loading()" (click)="loadOrders()">Aktualisieren</button>
+  </ng-container>
+
+  <ng-template appPageBody>
+    <table mat-table [dataSource]="orders()" aria-label="Aufträge">
+      <ng-container matColumnDef="number">
+        <th mat-header-cell *matHeaderCellDef scope="col">Nummer</th>
+        <td mat-cell *matCellDef="let order">
+          <a mat-button [routerLink]="['/orders', order.id.value]">{{ order.number.value }}</a>
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="orderDate">
+        <th mat-header-cell *matHeaderCellDef scope="col">Datum</th>
+        <td mat-cell *matCellDef="let order">{{ order.orderDate | date: 'dd.MM.yyyy' : 'UTC' }}</td>
+      </ng-container>
+      <ng-container matColumnDef="name">
+        <th mat-header-cell *matHeaderCellDef scope="col">Bezeichnung</th>
+        <td mat-cell *matCellDef="let order">{{ order.name }}</td>
+      </ng-container>
+      <ng-container matColumnDef="customer">
+        <th mat-header-cell *matHeaderCellDef scope="col">Kunde</th>
+        <td mat-cell *matCellDef="let order">{{ order.customer.name }}</td>
+      </ng-container>
+      <ng-container matColumnDef="bunchKey">
+        <th mat-header-cell *matHeaderCellDef scope="col">Bündel-ID</th>
+        <td mat-cell *matCellDef="let order">{{ order.bunchKey || '—' }}</td>
+      </ng-container>
+      <ng-container matColumnDef="deadline">
+        <th mat-header-cell *matHeaderCellDef scope="col">Deadline</th>
+        <td mat-cell *matCellDef="let order">{{ order.deadline ? (order.deadline | date: 'dd.MM.yyyy HH:mm') : '—' }}</td>
+      </ng-container>
+      <tr mat-header-row *matHeaderRowDef="columns"></tr>
+      <tr mat-row *matRowDef="let row; columns: columns"></tr>
+    </table>
+  </ng-template>
+</app-page-layout>

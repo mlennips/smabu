@@ -1,0 +1,49 @@
+<form [formGroup]="form" appUnsavedChanges (ngSubmit)="save()" novalidate>
+  <app-page-layout
+    eyebrow="Aufträge"
+    eyebrowLink="/orders"
+    title="Auftrag anlegen"
+    subtitle="Legen Sie einen Auftrag für einen Kunden an."
+    [isLoading]="loading()"
+    [error]="error()"
+    [hideBodyOnError]="!loaded()"
+    [retainBodyWhileLoading]="loaded()"
+  >
+    <ng-container pageHeaderActions>
+      <button mat-button type="button" [disabled]="loading()" (click)="loadCustomers()">Kunden aktualisieren</button>
+    </ng-container>
+    <ng-template appPageBody>
+      <div class="smabu-form-grid">
+        <mat-form-field appearance="outline">
+          <mat-label>Kunde</mat-label>
+          <mat-select formControlName="customerId" required>
+            @for (customer of customers(); track customer.id.value) {
+              <mat-option [value]="customer.id.value">{{ customer.name }}</mat-option>
+            }
+          </mat-select>
+          @if (form.controls.customerId.touched && form.controls.customerId.invalid) {
+            <mat-error>Bitte wählen Sie einen Kunden aus.</mat-error>
+          }
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Datum</mat-label>
+          <input matInput type="date" formControlName="orderDate" required>
+          @if (form.controls.orderDate.touched && form.controls.orderDate.invalid) {
+            <mat-error>Bitte geben Sie ein Datum an.</mat-error>
+          }
+        </mat-form-field>
+        <mat-form-field appearance="outline" class="smabu-field-wide">
+          <mat-label>Bezeichnung</mat-label>
+          <input matInput formControlName="name" required maxlength="200">
+          @if (form.controls.name.touched && form.controls.name.invalid) {
+            <mat-error>Bitte geben Sie eine Bezeichnung an.</mat-error>
+          }
+        </mat-form-field>
+      </div>
+    </ng-template>
+    <ng-container pageFooterActions>
+      <button mat-flat-button type="submit" [disabled]="loading() || !loaded() || created()">Auftrag anlegen</button>
+      <a mat-button routerLink="/orders">Zur Übersicht</a>
+    </ng-container>
+  </app-page-layout>
+</form>

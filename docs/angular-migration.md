@@ -200,12 +200,20 @@ Liste, Erstellen, Bearbeiten und Löschen von Angeboten sowie Positionen, Katalo
 
 ### AP 6 – Aufträge
 
-**Status:** Offen  
+**Status:** Abgenommen (2026-12-17)
 **Abhängigkeiten:** AP 3 und AP 5
 
-Aufträge einschließlich bestehender Verknüpfungen zu Angeboten und Rechnungen übertragen; API-Verträge und fachliche Abhängigkeiten prüfen.
+**Vertragsprüfung:** Die tatsächlichen Endpunkte in `Endpoints\Orders.cs` sind geschützt. Anlage liefert `200` mit der Auftrags-ID; Liste, Einzelabruf und Referenzabruf liefern `200`; Auftrags-Update, Löschen und Referenz-Update liefern `204`, fachliche Fehler `400`. Die NSwag-Methoden und DTOs bilden diese Antworten ab. Die Referenzabfrage stellt Angebote und Rechnungen desselben Kunden mit Auswahlstatus, Datum und Betrag bereit. Beim Löschen verknüpfter Belege kann die API einen fachlichen Fehler liefern.
 
-**Abschluss:** Aufträge und Verknüpfungen sind geprüft und zur persönlichen Abnahme bereit. Der vollständige übergreifende Ablauf wird nach AP 7 erneut geprüft.
+**Umsetzung:** Geschützte Auftragsliste und Anlage mit Kundenauswahl, Datum und Bezeichnung sowie Bearbeitung von Auftragsnummer, Kunde, Datum, Bündel-ID, Deadline und Beschreibung ergänzt. Änderungen verwenden die bestehenden API-Commands; nach Anlage wird die vom API-Aufruf zurückgegebene ID geöffnet. Angebots- und Rechnungsverknüpfungen lassen sich anzeigen, mit Beträgen zusammenfassen und getrennt speichern. Angebotsziele führen zur migrierten Angebotsansicht; Rechnungsdetails werden erst mit AP 7 navigierbar. Löschen erfordert Bestätigung; API-Fehler, einschließlich Löschfehlern, bleiben sichtbar. Unsaved-Changes-Schutz und Datumskonvertierung berücksichtigen die unterschiedlichen NSwag-Formate für Anlage, Update und Datums-/Zeitfelder.
+
+**Verifikation 2026-12-17:** 99 Angular-Tests, Lint und Produktionsbuild erfolgreich. API-Doubles prüfen Listenfelder, Erstellungs-Payload und Rückgabe-ID, Update-Payload, Referenz-IDs und Erhalt nicht gespeicherter Formularänderungen. Der Build meldet weiterhin eine initiale Bundlewarnung (658,26 kB bei 500 kB). Bei dieser Prüfung erfolgte kein Laufzeittest gegen die authentifizierte API oder im Browser; keine Daten geändert.
+
+**Nachtrag 2026-12-17:** Beim anschließenden Öffnen im Browser verwendete der Auftrags-Client fälschlich die OpenAPI-Generierungsadresse `127.0.0.1:5187`. Die API-Basisadresse wird nun zentral über den NSwag-Injection-Token für sämtliche generierten Clients bereitgestellt. Ein HTTP-Test prüft die konfigurierte Adresse und Tokenweitergabe für Aufträge, Kunden, Angebote und Rechnungen. Nach der Korrektur bestanden 100 Angular-Tests, Lint und Produktionsbuild; die Bundlewarnung bleibt bestehen.
+
+**Persönliche Abnahme:** Der Nutzer bestätigt am 2026-12-17, dass alles funktioniert, und schließt AP 6 ab. Die konkrete Testumgebung und einzelne geprüfte Abläufe wurden nicht gesondert benannt.
+
+**Abschluss:** Auftragsablauf einschließlich der bearbeitbaren Angebots- und Rechnungsverknüpfungen ist abgenommen. Rechnungsnavigation und der vollständige übergreifende Ablauf werden nach AP 7 erneut geprüft.
 
 ### AP 7 – Rechnungen
 
