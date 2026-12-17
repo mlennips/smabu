@@ -6,19 +6,15 @@ import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { PaymentDTO, SmabuPaymentsClient } from '../../../api/generated/smabu-api-client';
 import { PageBody, PageLayout } from '../../../shared/ui/page-layout/page-layout';
-import { ListSearch } from '../../../shared/ui/list-search/list-search';
-import { ListFilter, listDate, listNumber } from '../../../shared/ui/list-search/list-filter';
 
 @Component({
   selector: 'app-payment-list-page',
-  imports: [DatePipe, DecimalPipe, MatButtonModule, MatTableModule, RouterLink, PageBody, PageLayout, ListSearch, ListFilter],
+  imports: [DatePipe, DecimalPipe, MatButtonModule, MatTableModule, RouterLink, PageBody, PageLayout],
   templateUrl: './payment-list-page.html',
 })
 export class PaymentListPage implements OnInit {
   readonly columns = ['number', 'direction', 'status', 'payerPayee', 'dueDate', 'amount'];
   readonly payments = signal<PaymentDTO[]>([]);
-  readonly search = signal('');
-  readonly searchFields = (payment: PaymentDTO) => [payment.number?.displayName, payment.direction?.value === 'Incoming' ? 'Eingehend' : 'Ausgehend', payment.status?.value === 'Paid' ? 'Beglichen' : 'Ausstehend', payment.direction?.value === 'Incoming' ? payment.payer : payment.payee, listDate(payment.dueDate), listNumber(payment.amountDue), payment.currency?.isoCode];
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);
   private readonly client = inject(SmabuPaymentsClient);

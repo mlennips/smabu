@@ -12,11 +12,8 @@
   </ng-container>
 
   <ng-template appPageBody>
-    <app-list-search [(query)]="search" />
-    @let results = customers() | listFilter: search() : searchFields;
-    @if (results.length === 0) { <p role="status">Keine passenden Einträge gefunden.</p> }
     <div class="smabu-list-scroll" role="region" aria-label="Kundenliste" tabindex="0">
-    <table mat-table [dataSource]="results" aria-label="Kunden">
+    <table mat-table [dataSource]="customers()" aria-label="Kunden">
       <ng-container matColumnDef="number">
         <th mat-header-cell *matHeaderCellDef scope="col">Nummer</th>
         <td mat-cell *matCellDef="let customer"><a class="table-link" [routerLink]="['/customers', customer.id.value]">{{ customer.number.displayName }}</a></td>

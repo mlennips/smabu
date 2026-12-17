@@ -12,11 +12,8 @@
   </ng-container>
 
   <ng-template appPageBody>
-    <app-list-search [(query)]="search" />
-    @let results = offers() | listFilter: search() : searchFields;
-    @if (results.length === 0) { <p role="status">Keine passenden Einträge gefunden.</p> }
     <div class="smabu-list-scroll" role="region" aria-label="Angebotsliste" tabindex="0">
-    <table mat-table [dataSource]="results" aria-label="Angebote">
+    <table mat-table [dataSource]="offers()" aria-label="Angebote">
       <ng-container matColumnDef="number">
         <th mat-header-cell *matHeaderCellDef scope="col">Nummer</th>
         <td mat-cell *matCellDef="let offer">

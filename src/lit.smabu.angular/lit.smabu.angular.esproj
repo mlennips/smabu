@@ -5,4 +5,7 @@
     <ShouldRunBuildScript>false</ShouldRunBuildScript>
     <BuildOutputFolder>$(MSBuildProjectDirectory)\dist\smabu-angular</BuildOutputFolder>
   </PropertyGroup>
+  <ItemGroup>
+    <Folder Include="src\app\shared\ui\list-search\" />
+  </ItemGroup>
 </Project>

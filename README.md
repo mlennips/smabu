@@ -45,7 +45,7 @@ Run the Angular checks from its workspace: `npm run lint`, `npm test`, and `npm 
 
 ### Angular list pages
 
-The customer, offer, order, invoice, payment and annual-statement lists filter their already loaded records in the browser. Search is case-insensitive, matches the displayed column values and makes no additional API request. There is no pagination; the shared `.smabu-list-scroll` style provides vertical and horizontal scrolling and defaults to a maximum height of `36rem`, configurable through `--smabu-list-max-height`. Embedded tables are unaffected. Because all records are loaded and rendered client-side, very large datasets may require a future server-side solution.
+The customer, offer, order, invoice, payment and annual-statement lists display all loaded records without search or pagination. The shared `.smabu-list-scroll` style provides vertical and horizontal scrolling and defaults to a maximum height of `36rem`, configurable through `--smabu-list-max-height`. Embedded tables are unaffected. Because all records are loaded and rendered client-side, very large datasets may require a future server-side solution.
 
 The authenticated responsive/accessibility acceptance, the database hosting decision, and a verified backup and restore remain outstanding. Keep the migration notes until those items are resolved.
 

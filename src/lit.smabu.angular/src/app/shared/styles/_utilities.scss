@@ -64,7 +64,6 @@ a .material-icons-outlined {
 .table-link:hover { text-decoration: underline; }
 .table-link:focus-visible { outline: 2px solid var(--mat-sys-primary); outline-offset: 3px; }
 
-.smabu-list-search { max-width: 24rem; width: 100%; }
 .smabu-list-scroll { max-height: var(--smabu-list-max-height, 36rem); overflow: auto; }
 .smabu-list-scroll:focus-visible { outline: 2px solid var(--mat-sys-primary); outline-offset: 2px; }
 
