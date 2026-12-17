@@ -49,6 +49,23 @@ describe('CatalogItemSelectorComponent', () => {
     expect(unitValue).toBe('hour');
   });
 
+  it('restores a previously selected catalog item when editing a position', async () => {
+    const catalogs = {
+      getDefault: vi.fn().mockReturnValue(of(CatalogDTO.fromJS({ groups: [{ items: [{
+        id: { value: itemId }, name: 'Beratung', isActive: true, unit: { value: 'hour' },
+        currentPrice: { price: 100 }, customerPrices: [],
+      }] }] }))),
+    };
+    TestBed.configureTestingModule({
+      imports: [CatalogItemSelectorComponent],
+      providers: [{ provide: SmabuCatalogsClient, useValue: catalogs }],
+    });
+    const component = TestBed.createComponent(CatalogItemSelectorComponent).componentInstance;
+    component.initialItemId = itemId;
+    await component.ngOnInit();
+    expect(component.selectedItem()?.id.value).toBe(itemId);
+  });
+
   it('falls back to the current catalog price when there is no customer-specific price', async () => {
     const catalogs = {
       getDefault: vi.fn().mockReturnValue(of(CatalogDTO.fromJS({ groups: [{ items: [{

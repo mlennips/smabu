@@ -171,7 +171,7 @@ Katalog, Gruppen, Artikel und bestehende Preis- und Bearbeitungsfunktionen einsc
 
 **Startbefund (Codeprüfung, 2026-12-05):** `GET /catalogs/default` liefert Katalog, Gruppen und Artikel; Gruppe und Artikel sind einzeln abrufbar. Erstellen antwortet mit `200` ohne Body, Bearbeiten und Löschen mit `204`; der generierte NSwag-Client bildet diese leeren Antworten als `Observable<void>` ab. Die bisherigen React-Service-Typen erwarten bei Create/Update teilweise DTO-Antworten, die die API nicht liefert.
 
-**Umsetzung:** Geschützte Angular-Katalogansicht mit Umbenennen, Gruppen- und Artikelliste sowie Artikeldetails (Einheit, Aktivstatus, Standardpreise und Kundenpreise) ergänzt. Katalog, Gruppen und Artikel können nach Bestätigung gelöscht werden; Gruppen mit Artikeln sind nicht löschbar. Ein wiederverwendbarer Katalogartikel-Auswahlschritt übernimmt Beschreibung, kundenbezogenen Preis (sonst aktuellen Katalogpreis) und Einheit. Die Integration dieses Bausteins in Angebots-/Rechnungspositionen erfolgt mit den Host-Funktionen in AP 5 bzw. AP 7.
+**Umsetzung:** Geschützte Angular-Katalogansicht mit Umbenennen, Gruppen- und Artikelliste sowie Artikeldetails (Einheit, Aktivstatus, Standardpreise und Kundenpreise) ergänzt. Katalog, Gruppen und Artikel können nach Bestätigung gelöscht werden; Gruppen mit Artikeln sind nicht löschbar. Ein wiederverwendbarer Katalogartikel-Auswahlschritt übernimmt Beschreibung, kundenbezogenen Preis (sonst aktuellen Katalogpreis) und Einheit. Die Integration in Angebotspositionen wurde in AP 5 umgesetzt; Rechnungspositionen folgen in AP 7.
 
 **Verifikation:** 71 Angular-Tests, Lint, Produktionsbuild und Angular-Projektbuild in Visual Studio bestanden; automatisierte Tests verwenden API-Doubles. Der Nutzer bestätigt am 2026-12-05 Erstellen, Bearbeiten und Löschen sowie auf Nachfrage Standard- und Kundenpreise und die Löschsperre bei gefüllten Gruppen. Die konkrete Testumgebung und einzelne Validierungsfälle wurden nicht gesondert benannt. Der Produktionsbuild meldet weiterhin eine Bundle-Warnung (647,48 kB bei 500 kB).
 
@@ -183,16 +183,20 @@ Katalog, Gruppen, Artikel und bestehende Preis- und Bearbeitungsfunktionen einsc
 
 ### AP 5 – Angebote
 
-**Status:** In Arbeit
+**Status:** Abgenommen (2026-12-17, auf ausdrücklichen Nutzerwunsch)
 **Abhängigkeiten:** AP 3 und AP 4
 
 Liste, Erstellen, Bearbeiten und Löschen von Angeboten sowie Positionen, Katalogauswahl und PDF gemäß Bestandsaufnahme übertragen.
 
-**Zwischenstand:** Geschützte, zunächst schreibgeschützte Angebotsübersicht mit Nummer, Erstellungsdatum, Kunde und Summe implementiert. Die API liefert die Angebotsliste unter `GET /offers`; Erstellen, Bearbeiten, Löschen, Positionen, Katalogauswahl und PDF sind noch nicht übertragen. AP 4 ist abgenommen; die Integration der Katalogauswahl und deren Preisverhalten im Angebotsablauf bleiben in AP 5 zu prüfen.
+**Umsetzung:** Geschützte Angebotsübersicht, Anlage, Bearbeitung und Löschung sowie Angebotspositionen mit Katalogauswahl und PDF implementiert. Angebotsanlage navigiert zum erzeugten Angebot; Angebots- und Positionsänderungen werden über die bestehenden API-Verträge gespeichert. Das beim Update erforderliche Angebotsdatum bleibt erhalten; Fehler beim Löschen referenzierter Angebote werden angezeigt.
 
-**Verifikation:** Angular-Lint und Build erfolgreich; alle 23 Tests bestanden, darunter Darstellung, Fehler und erneutes Laden der Angebotsliste. Die Übersicht wurde noch nicht gegen die laufende API oder im Browser persönlich geprüft.
+**Planprüfung 2026-12-06:** AP 5 bleibt nach AP 3 und dem abgenommenen AP 4 sinnvoll. Die Umsetzung umfasst Angebotserstellung, Details/Bearbeitung und Löschschutz, Positionen mit Katalogauswahl sowie PDF. React zeigte beim Update das Ablaufdatum an, sendete aber das laut API erforderliche `OfferDate` nicht mit; Angular bewahrt das bestehende Angebotsdatum beim Speichern. Fehler beim Löschen referenzierter Angebote bleiben sichtbar. Schreibtests erfolgen ausschließlich mit isolierten Testdaten.
 
-**Abschluss:** Angebotsablauf einschließlich Positionen und PDF ist geprüft und zur persönlichen Abnahme bereit.
+**Verifikation 2026-12-06:** Alle 94 Angular-Tests, Lint, Produktionsbuild und Visual-Studio-Projektbuild erfolgreich. API-Doubles prüfen Vertragspayloads, Datumserhalt, Validierung, Fehler, PDF-Download, Löschschutz, Wiederholung, Katalogauswahl und Navigation. Der Produktionsbuild meldet weiterhin eine Bundlewarnung (653,04 kB bei 500 kB). Kein Laufzeittest gegen die authentifizierte API oder im Browser; keine Daten geändert.
+
+**Persönliche Abnahme:** Der Nutzer schließt AP 5 am 2026-12-17 ausdrücklich ab. Die fehlende Laufzeitprüfung ist dokumentiert; die Umsetzung wurde automatisiert und technisch geprüft.
+
+**Abschluss:** Angebotsablauf einschließlich Positionen, Katalogauswahl und PDF ist implementiert, automatisiert geprüft und auf Nutzerwunsch abgenommen.
 
 ### AP 6 – Aufträge
 

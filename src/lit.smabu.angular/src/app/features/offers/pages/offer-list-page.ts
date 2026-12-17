@@ -2,13 +2,14 @@ import { DatePipe, DecimalPipe } from '@angular/common';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatTableModule } from '@angular/material/table';
+import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { OfferDTO, SmabuOffersClient } from '../../../api/generated/smabu-api-client';
 import { PageBody, PageLayout } from '../../../shared/ui/page-layout/page-layout';
 
 @Component({
   selector: 'app-offer-list-page',
-  imports: [DatePipe, DecimalPipe, MatButtonModule, MatTableModule, PageBody, PageLayout],
+  imports: [DatePipe, DecimalPipe, MatButtonModule, MatTableModule, RouterLink, PageBody, PageLayout],
   templateUrl: './offer-list-page.html',
 })
 export class OfferListPage implements OnInit {

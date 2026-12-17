@@ -1,12 +1,13 @@
 <app-page-layout
   title="Angebote"
   eyebrow="Verwaltung"
-  subtitle="Die Angebotsübersicht ist verfügbar; Bearbeitung und PDF folgen im nächsten Schritt."
+  subtitle="Angebote verwalten, Positionen bearbeiten und PDFs herunterladen."
   [isLoading]="loading()"
   [error]="error()"
   [isEmpty]="offers().length === 0"
 >
   <ng-container pageHeaderActions>
+    <a mat-flat-button routerLink="/offers/new">Angebot anlegen</a>
     <button mat-button type="button" [disabled]="loading()" (click)="loadOffers()">
       Aktualisieren
     </button>
@@ -16,7 +17,9 @@
     <table mat-table [dataSource]="offers()" aria-label="Angebote">
       <ng-container matColumnDef="number">
         <th mat-header-cell *matHeaderCellDef scope="col">Nummer</th>
-        <td mat-cell *matCellDef="let offer">{{ offer.number.value }}</td>
+        <td mat-cell *matCellDef="let offer">
+          <a mat-button [routerLink]="['/offers', offer.id.value]">{{ offer.number.value }}</a>
+        </td>
       </ng-container>
       <ng-container matColumnDef="createdAt">
         <th mat-header-cell *matHeaderCellDef scope="col">Erstellt</th>

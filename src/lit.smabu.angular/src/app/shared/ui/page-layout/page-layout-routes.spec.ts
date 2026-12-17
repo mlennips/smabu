@@ -8,6 +8,7 @@ import {
   CatalogGroupDTO,
   CatalogItemDTO,
   CustomerDTO,
+  OfferDTO,
   SmabuCatalogsClient,
   SmabuCommonClient,
   SmabuCustomersClient,
@@ -28,6 +29,10 @@ describe('PageLayout route integration', () => {
     ['/catalogs/catalog-1/groups/group-1/items/new', 'Artikel anlegen'],
     ['/catalogs/catalog-1/items/item-1', 'Testartikel'],
     ['/offers', 'Angebote'],
+    ['/offers/new', 'Angebot anlegen'],
+    ['/offers/offer-1/items/new', 'Position anlegen'],
+    ['/offers/offer-1/items/item-1', 'Position 1'],
+    ['/offers/offer-1', 'Angebot bearbeiten'],
   ])('uses exactly one shared layout on %s', async (url, title) => {
     const customer = CustomerDTO.fromJS({
       id: { value: 'customer-1' },
@@ -74,7 +79,20 @@ describe('PageLayout route integration', () => {
             getByCatalogIdItemsByCatalogItemId: () => of(item),
           },
         },
-        { provide: SmabuOffersClient, useValue: { get: () => of([]) } },
+        {
+          provide: SmabuOffersClient,
+          useValue: {
+            get: () => of([]),
+            getByOfferId: () => of(OfferDTO.fromJS({
+              id: { value: 'offer-1' }, number: { value: '123' }, customer: { name: 'Testkunde', corporateDesign: { shortName: 'TK' } },
+              offerDate: '2026-12-01', expiresOn: '2026-12-31', amount: 0, currency: { isoCode: 'EUR' },
+              taxRate: { rate: 19, details: 'Umsatzsteuer' }, items: [{
+                id: { value: 'item-1' }, offerId: { value: 'offer-1' }, position: 1, details: 'Leistung',
+                quantity: { value: 1, unit: { value: 'hour', name: 'Stunde', shortName: 'Std.' } }, unitPrice: 100, totalPrice: 100,
+              }],
+            })),
+          },
+        },
       ],
     });
     const harness = await RouterTestingHarness.create();
@@ -88,7 +106,7 @@ describe('PageLayout route integration', () => {
     expect(element?.querySelector('app-page-layout header')).not.toBeNull();
     expect(element?.querySelector('app-page-layout footer')).not.toBeNull();
     expect(element?.querySelector('[role="alert"]')).toBeNull();
-    if (url.includes('/items/')) {
+    if (url.startsWith('/catalogs/') && url.includes('/items/')) {
       const links = Array.from(element?.querySelectorAll('nav[aria-label="Brotkrumennavigation"] a') ?? [], (link) => link.getAttribute('href'));
       expect(links).toEqual(['/catalogs', '/catalogs/catalog-1/groups/group-1']);
     }

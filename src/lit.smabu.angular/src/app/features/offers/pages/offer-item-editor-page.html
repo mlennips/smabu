@@ -1,0 +1,88 @@
+<form [formGroup]="form" appUnsavedChanges (ngSubmit)="save()" novalidate>
+  <app-page-layout
+    eyebrow="Angebote"
+    eyebrowLink="/offers"
+    [title]="isEdit() ? 'Position ' + item()?.position : 'Position anlegen'"
+    [subtitle]="offer()?.displayName || null"
+    [isLoading]="loading()"
+    [error]="error()"
+    [success]="success()"
+    [retainBodyWhileLoading]="loaded()"
+    [hideBodyOnError]="!loaded()"
+  >
+    <ng-container pageHeaderActions>
+      @if (!loaded() && !loading()) {
+        <button mat-button type="button" (click)="loadData()">Erneut laden</button>
+      }
+      @if (offer()) {
+        <a mat-button [routerLink]="['/offers', offer()!.id.value]">Zum Angebot</a>
+      }
+    </ng-container>
+    <ng-template appPageBody>
+      <div class="smabu-form-stack">
+        <section aria-labelledby="offer-item-catalog-heading">
+          <h2 id="offer-item-catalog-heading">Katalogartikel</h2>
+          @if (offer()) {
+            <app-catalog-item-selector
+              [customerId]="offer()!.customer.id.value"
+              [initialItemId]="selectedCatalogItemId()"
+              (itemSelected)="selectCatalogItem($event)"
+              (detailsApplied)="applyDetails($event)"
+              (priceApplied)="applyPrice($event)"
+              (unitApplied)="applyUnit($event)"
+            />
+          }
+        </section>
+        @if (units().length === 0) {
+          <app-status-message kind="info" message="Es sind keine Einheiten verfügbar. Prüfen Sie die Stammdaten, bevor Sie eine Position speichern." [compact]="true" />
+        }
+        <section aria-labelledby="offer-item-details-heading">
+          <h2 id="offer-item-details-heading">Details</h2>
+          <div class="smabu-form-grid">
+            <mat-form-field appearance="outline" class="smabu-field-wide">
+              <mat-label>Beschreibung</mat-label>
+              <textarea matInput formControlName="details" rows="4"></textarea>
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Menge</mat-label>
+              <input matInput type="number" formControlName="quantity" required>
+              @if (form.controls.quantity.touched && form.controls.quantity.invalid) {
+                <mat-error>Bitte geben Sie eine Menge an.</mat-error>
+              }
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Einheit</mat-label>
+              <mat-select formControlName="unit" required>
+                @for (unit of units(); track unit.value) {
+                  <mat-option [value]="unit.value">{{ unit.name || unit.shortName || unit.value }}</mat-option>
+                }
+              </mat-select>
+              @if (form.controls.unit.touched && form.controls.unit.invalid) {
+                <mat-error>Bitte wählen Sie eine Einheit.</mat-error>
+              }
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Einzelpreis</mat-label>
+              <input matInput type="number" formControlName="unitPrice" required>
+              @if (form.controls.unitPrice.touched && form.controls.unitPrice.invalid) {
+                <mat-error>Bitte geben Sie einen Einzelpreis an.</mat-error>
+              }
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Gesamt</mat-label>
+              <input matInput [value]="(totalPrice() | number: '1.2-2') + ' ' + (offer()?.currency?.isoCode || '')" disabled>
+            </mat-form-field>
+          </div>
+        </section>
+      </div>
+    </ng-template>
+    <ng-container pageFooterActions>
+      <button mat-flat-button type="submit" [disabled]="loading() || !loaded() || created()">
+        {{ isEdit() ? 'Änderungen speichern' : 'Position anlegen' }}
+      </button>
+      @if (offer()) {
+        <a mat-button [routerLink]="['/offers', offer()!.id.value]">Abbrechen</a>
+      }
+    </ng-container>
+  </app-page-layout>
+</form>

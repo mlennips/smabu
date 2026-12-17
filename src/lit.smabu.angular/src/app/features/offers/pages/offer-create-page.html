@@ -1,0 +1,43 @@
+<form [formGroup]="form" appUnsavedChanges (ngSubmit)="save()" novalidate>
+  <app-page-layout
+    title="Angebot anlegen"
+    eyebrow="Angebote"
+    eyebrowLink="/offers"
+    [isLoading]="loading()"
+    [error]="error()"
+    [retainBodyWhileLoading]="loaded()"
+    [hideBodyOnError]="!loaded()"
+  >
+    @if (!loaded() && !loading()) {
+      <button pageHeaderActions mat-button type="button" (click)="loadCustomers()">Erneut laden</button>
+    }
+    <ng-template appPageBody>
+      @if (customers().length === 0) {
+        <p>Es sind keine Kunden vorhanden. Legen Sie zuerst einen Kunden an.</p>
+        <a mat-button routerLink="/customers/new">Kunden anlegen</a>
+      } @else {
+        <div class="smabu-form-grid">
+          <mat-form-field appearance="outline">
+            <mat-label>Währung</mat-label>
+            <input matInput value="EUR" disabled>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Kunde</mat-label>
+            <mat-select formControlName="customerId" required>
+              @for (customer of customers(); track customer.id.value) {
+                <mat-option [value]="customer.id.value">{{ customer.name }}</mat-option>
+              }
+            </mat-select>
+            @if (form.controls.customerId.touched && form.controls.customerId.invalid) {
+              <mat-error>Bitte wählen Sie einen Kunden.</mat-error>
+            }
+          </mat-form-field>
+        </div>
+      }
+    </ng-template>
+    <ng-container pageFooterActions>
+      <button mat-flat-button type="submit" [disabled]="loading() || !loaded() || created() || customers().length === 0">Anlegen</button>
+      <a mat-button routerLink="/offers">{{ created() ? 'Zur Übersicht' : 'Abbrechen' }}</a>
+    </ng-container>
+  </app-page-layout>
+</form>

@@ -14,6 +14,7 @@ import { StatusMessage } from '../../../shared/ui/status-message/status-message'
 })
 export class CatalogItemSelectorComponent implements OnInit {
   @Input() customerId = '';
+  @Input() initialItemId = '';
   @Output() readonly itemSelected = new EventEmitter<CatalogItemDTO | null>();
   @Output() readonly detailsApplied = new EventEmitter<string>();
   @Output() readonly priceApplied = new EventEmitter<number>();
@@ -30,6 +31,7 @@ export class CatalogItemSelectorComponent implements OnInit {
     try {
       const catalog: CatalogDTO = await firstValueFrom(this.client.getDefault());
       this.items.set(catalog.groups.flatMap((group) => group.items));
+      this.selectedItemId.set(this.initialItemId);
     } catch (error: unknown) {
       this.error.set(error instanceof Error ? error.message : 'Katalogartikel konnten nicht geladen werden.');
     } finally {

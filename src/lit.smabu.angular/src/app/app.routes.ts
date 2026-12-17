@@ -80,5 +80,33 @@ export const routes: Routes = [
     loadComponent: () => import('./features/offers/pages/offer-list-page').then((page) => page.OfferListPage),
     title: 'Angebote | Smabu',
   },
+  {
+    path: 'offers/new',
+    canActivate: [authGuard],
+    canDeactivate: [unsavedChangesGuard],
+    loadComponent: () => import('./features/offers/pages/offer-create-page').then((page) => page.OfferCreatePage),
+    title: 'Angebot anlegen | Smabu',
+  },
+  {
+    path: 'offers/:offerId/items/new',
+    canActivate: [authGuard],
+    canDeactivate: [unsavedChangesGuard],
+    loadComponent: () => import('./features/offers/pages/offer-item-editor-page').then((page) => page.OfferItemEditorPage),
+    title: 'Angebotsposition anlegen | Smabu',
+  },
+  {
+    path: 'offers/:offerId/items/:itemId',
+    canActivate: [authGuard],
+    canDeactivate: [unsavedChangesGuard],
+    loadComponent: () => import('./features/offers/pages/offer-item-editor-page').then((page) => page.OfferItemEditorPage),
+    title: 'Angebotsposition bearbeiten | Smabu',
+  },
+  {
+    path: 'offers/:offerId',
+    canActivate: [authGuard],
+    canDeactivate: [unsavedChangesGuard],
+    loadComponent: () => import('./features/offers/pages/offer-detail-page').then((page) => page.OfferDetailPage),
+    title: 'Angebot bearbeiten | Smabu',
+  },
   { path: '**', redirectTo: 'dashboard' },
 ];
