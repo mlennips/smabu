@@ -1,0 +1,85 @@
+<form [formGroup]="form" appUnsavedChanges (ngSubmit)="save()" novalidate>
+  <app-page-layout
+    eyebrow="Finanzen"
+    eyebrowLink="/annual-statements"
+    [title]="statement()?.displayName || 'Jahresabschluss bearbeiten'"
+    [subtitle]="isCompleted() ? 'Abgeschlossen' : 'Offen'"
+    [isLoading]="loading()"
+    [error]="error()"
+    [success]="success()"
+    [retainBodyWhileLoading]="loaded()"
+    [hideBodyOnError]="!loaded()"
+  >
+    <ng-container pageHeaderActions>
+      @if (!isCompleted()) { <button mat-button type="button" [disabled]="loading() || !loaded() || form.dirty" (click)="complete()">Abschließen</button> }
+      @if (isCompleted()) { <button mat-button type="button" [disabled]="loading() || !loaded()" (click)="reopen()">Wieder öffnen</button> }
+      <button mat-button type="button" [disabled]="loading() || !loaded()" (click)="exportCsv()">CSV exportieren</button>
+      <button mat-button type="button" [disabled]="loading()" (click)="loadStatement()">Aktualisieren</button>
+    </ng-container>
+    <ng-template appPageBody>
+      <div class="smabu-form-grid">
+        <mat-form-field appearance="outline"><mat-label>Geschäftsjahr</mat-label><input matInput [value]="statement()?.fiscalYear || ''" disabled></mat-form-field>
+        <mat-form-field appearance="outline"><mat-label>Von</mat-label><input matInput type="date" [value]="statement()?.period?.from ? (statement()!.period.from.toISOString().slice(0, 10)) : ''" disabled></mat-form-field>
+        <mat-form-field appearance="outline"><mat-label>Bis</mat-label><input matInput type="date" [value]="statement()?.period?.to ? (statement()!.period.to!.toISOString().slice(0, 10)) : ''" disabled></mat-form-field>
+        <mat-form-field appearance="outline"><mat-label>Einnahmen</mat-label><input matInput [value]="(statement()?.totalIncome || 0).toFixed(2) + ' ' + (statement()?.currency?.isoCode || '')" disabled></mat-form-field>
+        <mat-form-field appearance="outline"><mat-label>Ausgaben</mat-label><input matInput [value]="(statement()?.totalExpenditure || 0).toFixed(2) + ' ' + (statement()?.currency?.isoCode || '')" disabled></mat-form-field>
+        <mat-form-field appearance="outline"><mat-label>Gewinn / Verlust</mat-label><input matInput [value]="(statement()?.netIncome || 0).toFixed(2) + ' ' + (statement()?.currency?.isoCode || '')" disabled></mat-form-field>
+      </div>
+
+      <section aria-label="Einnahmen">
+        <h2>Einnahmen</h2>
+        <button mat-button type="button" [disabled]="loading() || isCompleted()" (click)="importTransactions()"
+          [attr.aria-label]="newPaymentCount() > 0 && !isCompleted() ? 'Zahlungen importieren, ' + newPaymentCount() + (newPaymentCount() === 1 ? ' neue Zahlung' : ' neue Zahlungen') : null">
+          Zahlungen importieren
+          @if (newPaymentCount() > 0 && !isCompleted()) {
+            <span class="new-payment-count" aria-hidden="true">{{ newPaymentCount() }}</span>
+          }
+        </button>
+        <table class="annual-transactions" aria-label="Einnahmen">
+          <thead><tr><th>Aktion</th><th>Datum</th><th>Beschreibung</th><th>Kategorie</th><th>Betrag</th></tr></thead>
+          <tbody>
+            @for (control of incomes.controls; track $index) {
+              <tr [formGroup]="$any(control)">
+                <td><button mat-button type="button" [disabled]="control.get('isImported')?.value || isCompleted()" (click)="removeTransaction(incomes, $index)">Entfernen</button></td>
+                <td><mat-form-field appearance="outline"><input matInput type="date" formControlName="date"></mat-form-field></td>
+                <td><mat-form-field appearance="outline"><input matInput formControlName="description"></mat-form-field></td>
+                <td><mat-form-field appearance="outline"><mat-select formControlName="category"><mat-option [value]="''">Bitte wählen</mat-option>@for (category of incomeCategories(); track category.value) { <mat-option [value]="category.value">{{ category.name }}</mat-option> }</mat-select></mat-form-field></td>
+                <td><mat-form-field appearance="outline"><input matInput type="number" min="0.01" step="0.01" formControlName="amount"></mat-form-field></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+        <button mat-button type="button" [disabled]="loading() || isCompleted()" (click)="addIncome()">Einnahme hinzufügen</button>
+      </section>
+
+      <section aria-label="Ausgaben">
+        <h2>Ausgaben</h2>
+        <table class="annual-transactions" aria-label="Ausgaben">
+          <thead><tr><th>Aktion</th><th>Datum</th><th>Beschreibung</th><th>Kategorie</th><th>Betrag</th></tr></thead>
+          <tbody>
+            @for (control of expenditures.controls; track $index) {
+              <tr [formGroup]="$any(control)">
+                <td><button mat-button type="button" [disabled]="control.get('isImported')?.value || isCompleted()" (click)="removeTransaction(expenditures, $index)">Entfernen</button></td>
+                <td><mat-form-field appearance="outline"><input matInput type="date" formControlName="date"></mat-form-field></td>
+                <td><mat-form-field appearance="outline"><input matInput formControlName="description"></mat-form-field></td>
+                <td><mat-form-field appearance="outline"><mat-select formControlName="category"><mat-option [value]="''">Bitte wählen</mat-option>@for (category of expenditureCategories(); track category.value) { <mat-option [value]="category.value">{{ category.name }}</mat-option> }</mat-select></mat-form-field></td>
+                <td><mat-form-field appearance="outline"><input matInput type="number" min="0.01" step="0.01" formControlName="amount"></mat-form-field></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+        <button mat-button type="button" [disabled]="loading() || isCompleted()" (click)="addExpenditure()">Ausgabe hinzufügen</button>
+      </section>
+    </ng-template>
+    <ng-container pageFooterActions>
+      <button mat-flat-button type="submit" [disabled]="loading() || !loaded() || isCompleted() || !form.dirty || form.invalid">Änderungen speichern</button>
+      <button mat-button type="button" class="delete-action" [disabled]="loading() || !loaded()" (click)="confirmingDelete.set(true)">Jahresabschluss löschen</button>
+      <a mat-button routerLink="/annual-statements">Zur Übersicht</a>
+    </ng-container>
+    @if (confirmingDelete()) {
+      <app-delete-confirmation pageFooter label="Jahresabschluss löschen bestätigen" [busy]="loading()" (confirmed)="deleteStatement()" (cancelled)="confirmingDelete.set(false)">
+        Soll der Jahresabschluss „{{ statement()?.displayName }}“ wirklich gelöscht werden?
+      </app-delete-confirmation>
+    }
+  </app-page-layout>
+</form>

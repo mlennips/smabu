@@ -1,0 +1,25 @@
+<app-page-layout title="Profil" eyebrow="Microsoft" subtitle="Aktuelles Microsoft-365-Benutzerprofil">
+  <ng-template appPageBody>
+    @if (loading()) {
+      <p role="status">Profil wird geladen.</p>
+    } @else if (error()) {
+      <div class="status-panel" role="alert">
+        <p>{{ error() }}</p>
+        <button mat-button type="button" (click)="loadProfile()">Erneut laden</button>
+      </div>
+    } @else if (profile()) {
+      <mat-card appearance="outlined">
+        <mat-card-header><mat-card-title>{{ profile()?.displayName || 'Microsoft-Profil' }}</mat-card-title></mat-card-header>
+        <mat-card-content>
+          <mat-list>
+            <mat-list-item><span matListItemTitle>Name</span><span matListItemLine>{{ profile()?.displayName || 'Nicht angegeben' }}</span></mat-list-item>
+            <mat-list-item><span matListItemTitle>Tätigkeit</span><span matListItemLine>{{ profile()?.jobTitle || 'Nicht angegeben' }}</span></mat-list-item>
+            <mat-list-item><span matListItemTitle>E-Mail</span><span matListItemLine>{{ profile()?.mail || 'Nicht angegeben' }}</span></mat-list-item>
+            <mat-list-item><span matListItemTitle>Telefon</span><span matListItemLine>{{ profile()?.businessPhones?.[0] || 'Nicht angegeben' }}</span></mat-list-item>
+            <mat-list-item><span matListItemTitle>Büro</span><span matListItemLine>{{ profile()?.officeLocation || 'Nicht angegeben' }}</span></mat-list-item>
+          </mat-list>
+        </mat-card-content>
+      </mat-card>
+    }
+  </ng-template>
+</app-page-layout>

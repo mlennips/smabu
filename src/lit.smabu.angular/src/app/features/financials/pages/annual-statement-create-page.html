@@ -1,0 +1,23 @@
+<form [formGroup]="form" appUnsavedChanges (ngSubmit)="save()" novalidate>
+  <app-page-layout
+    eyebrow="Finanzen"
+    eyebrowLink="/annual-statements"
+    title="Jahresabschluss anlegen"
+    subtitle="Das Geschäftsjahr bestimmen."
+    [isLoading]="loading()"
+    [error]="error()"
+  >
+    <ng-template appPageBody>
+      <div class="smabu-form-grid">
+        <mat-form-field appearance="outline">
+          <mat-label>Geschäftsjahr</mat-label>
+          <input matInput type="number" [min]="currentYear - 2" [max]="currentYear" formControlName="fiscalYear" required>
+        </mat-form-field>
+      </div>
+    </ng-template>
+    <ng-container pageFooterActions>
+      <button mat-flat-button type="submit" [disabled]="loading() || !form.dirty || form.invalid">Jahresabschluss anlegen</button>
+      <a mat-button routerLink="/annual-statements">Zur Übersicht</a>
+    </ng-container>
+  </app-page-layout>
+</form>

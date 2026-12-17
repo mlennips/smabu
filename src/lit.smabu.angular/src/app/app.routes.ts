@@ -10,6 +10,18 @@ export const routes: Routes = [
     title: 'Übersicht | Smabu',
   },
   {
+    path: 'sales-dashboard',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/dashboard/pages/sales-dashboard-page').then((page) => page.SalesDashboardPage),
+    title: 'Umsatzübersicht | Smabu',
+  },
+  {
+    path: 'profile',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/profile/pages/profile-page').then((page) => page.ProfilePage),
+    title: 'Profil | Smabu',
+  },
+  {
     path: 'project-info',
     loadComponent: () => import('./features/project-info/pages/project-info-page').then((page) => page.ProjectInfoPage),
     title: 'Projektinfo | Smabu',
@@ -181,6 +193,26 @@ export const routes: Routes = [
     canDeactivate: [unsavedChangesGuard],
     loadComponent: () => import('./features/payments/pages/payment-detail-page').then((page) => page.PaymentDetailPage),
     title: 'Zahlung bearbeiten | Smabu',
+  },
+  {
+    path: 'annual-statements',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/financials/pages/annual-statement-list-page').then((page) => page.AnnualStatementListPage),
+    title: 'Jahresabschlüsse | Smabu',
+  },
+  {
+    path: 'annual-statements/new',
+    canActivate: [authGuard],
+    canDeactivate: [unsavedChangesGuard],
+    loadComponent: () => import('./features/financials/pages/annual-statement-create-page').then((page) => page.AnnualStatementCreatePage),
+    title: 'Jahresabschluss anlegen | Smabu',
+  },
+  {
+    path: 'annual-statements/:statementId',
+    canActivate: [authGuard],
+    canDeactivate: [unsavedChangesGuard],
+    loadComponent: () => import('./features/financials/pages/annual-statement-detail-page').then((page) => page.AnnualStatementDetailPage),
+    title: 'Jahresabschluss bearbeiten | Smabu',
   },
   { path: '**', redirectTo: 'dashboard' },
 ];

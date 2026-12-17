@@ -1,0 +1,39 @@
+<app-page-layout
+  title="Jahresabschlüsse"
+  eyebrow="Finanzen"
+  subtitle="Geschäftsjahre verwalten und abschließen."
+  [isLoading]="loading()"
+  [error]="error()"
+  [isEmpty]="statements().length === 0"
+>
+  <ng-container pageHeaderActions>
+    <a mat-flat-button routerLink="/annual-statements/new">Jahresabschluss anlegen</a>
+    <button mat-button type="button" [disabled]="loading()" (click)="loadStatements()">Aktualisieren</button>
+  </ng-container>
+  <ng-template appPageBody>
+    <table mat-table [dataSource]="statements()" aria-label="Jahresabschlüsse">
+      <ng-container matColumnDef="year">
+        <th mat-header-cell *matHeaderCellDef scope="col">Geschäftsjahr</th>
+        <td mat-cell *matCellDef="let statement"><a mat-button [routerLink]="['/annual-statements', statement.id.value]">{{ statement.fiscalYear }}</a></td>
+      </ng-container>
+      <ng-container matColumnDef="status">
+        <th mat-header-cell *matHeaderCellDef scope="col">Status</th>
+        <td mat-cell *matCellDef="let statement">{{ statement.status.value === 'Completed' ? 'Abgeschlossen' : 'Offen' }}</td>
+      </ng-container>
+      <ng-container matColumnDef="income">
+        <th mat-header-cell *matHeaderCellDef scope="col">Einnahmen</th>
+        <td mat-cell *matCellDef="let statement">{{ statement.totalIncome | number: '1.2-2' }} {{ statement.currency?.isoCode }}</td>
+      </ng-container>
+      <ng-container matColumnDef="expenditure">
+        <th mat-header-cell *matHeaderCellDef scope="col">Ausgaben</th>
+        <td mat-cell *matCellDef="let statement">{{ statement.totalExpenditure | number: '1.2-2' }} {{ statement.currency?.isoCode }}</td>
+      </ng-container>
+      <ng-container matColumnDef="net">
+        <th mat-header-cell *matHeaderCellDef scope="col">Gewinn / Verlust</th>
+        <td mat-cell *matCellDef="let statement">{{ statement.netIncome | number: '1.2-2' }} {{ statement.currency?.isoCode }}</td>
+      </ng-container>
+      <tr mat-header-row *matHeaderRowDef="columns"></tr>
+      <tr mat-row *matRowDef="let row; columns: columns"></tr>
+    </table>
+  </ng-template>
+</app-page-layout>

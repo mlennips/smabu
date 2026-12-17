@@ -2,6 +2,8 @@
 using LIT.Smabu.Domain.CatalogAggregate;
 using LIT.Smabu.Domain.Common;
 using LIT.Smabu.Domain.CustomerAggregate;
+using LIT.Smabu.Domain.InvoiceAggregate;
+using LIT.Smabu.Domain.OrderAggregate;
 using LIT.Smabu.Domain.PaymentAggregate;
 using LIT.Smabu.Domain.Services;
 using LIT.Smabu.Infrastructure.Caching;
@@ -103,6 +105,38 @@ namespace LIT.Smabu.InfrastructureTests.Caching
             var cachedCustomers = await testee.GetAllAsync<Customer>();
 
             Assert.IsFalse(cachedCustomers.Any(x => x.Id == customer1.Id));
+        }
+
+        [TestMethod]
+        public async Task ConcurrentReaders_WaitForCompleteInitialCache()
+        {
+            var invoice = Invoice.Create(new InvoiceId(Guid.NewGuid()), new CustomerId(Guid.NewGuid()), 2025,
+                new Address("Name", "", "Street", "1", "12345", "City", "DE"),
+                new DatePeriod(new DateOnly(2025, 1, 1), new DateOnly(2025, 1, 31)),
+                Currency.EUR, TaxRate.Default, PaymentCondition.Default);
+            var load = new TaskCompletionSource<Invoice[]>(TaskCreationOptions.RunContinuationsAsynchronously);
+            mockAggregateRepository.Setup(x => x.GetAllAsync<Invoice>()).Returns(load.Task);
+
+            var first = testee.GetAllAsync<Invoice>();
+            var second = testee.CountAsync<Invoice>();
+            Assert.IsFalse(second.IsCompleted, "A second reader must wait for the initial store load.");
+            load.SetResult([invoice]);
+
+            CollectionAssert.AreEqual(new[] { invoice }, await first);
+            Assert.AreEqual(1, await second);
+            mockAggregateRepository.Verify(x => x.GetAllAsync<Invoice>(), Times.Once);
+        }
+
+        [TestMethod]
+        public async Task FailedInitialLoad_IsNotCachedAndCanBeRetried()
+        {
+            mockAggregateRepository.SetupSequence(x => x.GetAllAsync<Order>())
+                .ThrowsAsync(new InvalidOperationException("store unavailable"))
+                .ReturnsAsync([]);
+
+            await Assert.ThrowsExactlyAsync<InvalidOperationException>(() => testee.GetAllAsync<Order>());
+            Assert.AreEqual(0, (await testee.GetAllAsync<Order>()).Length);
+            mockAggregateRepository.Verify(x => x.GetAllAsync<Order>(), Times.Exactly(2));
         }
 
         private static Customer CreateCustomer()

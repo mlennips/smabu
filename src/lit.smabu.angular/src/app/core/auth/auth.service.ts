@@ -112,6 +112,16 @@ export class AuthService {
     }
   }
 
+  async acquireGraphToken(): Promise<string> {
+    const client = this.requireClient();
+    const account = this.account();
+    if (!account) {
+      throw new Error('Bitte melden Sie sich an, bevor Sie das Microsoft-Profil laden.');
+    }
+    const result = await client.acquireTokenSilent({ account, scopes: [...environment.auth.loginScopes] });
+    return result.accessToken;
+  }
+
   async authorizeApi(): Promise<void> {
     const client = this.requireClient();
     const account = this.account();

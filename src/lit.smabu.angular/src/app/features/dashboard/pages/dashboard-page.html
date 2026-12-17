@@ -1,21 +1,69 @@
-<app-page-layout title="Übersicht" eyebrow="Smabu" subtitle="Wählen Sie einen Bereich für Ihre Arbeit.">
+<app-page-layout title="Übersicht" eyebrow="Smabu">
   <ng-template appPageBody>
-    <div class="page-grid">
-      <mat-card appearance="outlined">
-        <mat-card-header><mat-card-title>Kunden</mat-card-title></mat-card-header>
-        <mat-card-content><p>Kundenstammdaten anzeigen und verwalten.</p></mat-card-content>
-        <mat-card-actions><a mat-button routerLink="/customers">Zu den Kunden</a></mat-card-actions>
-      </mat-card>
-      <mat-card appearance="outlined">
-        <mat-card-header><mat-card-title>Katalog</mat-card-title></mat-card-header>
-        <mat-card-content><p>Gruppen, Artikel und Preise verwalten.</p></mat-card-content>
-        <mat-card-actions><a mat-button routerLink="/catalogs">Zum Katalog</a></mat-card-actions>
-      </mat-card>
-      <mat-card appearance="outlined">
-        <mat-card-header><mat-card-title>Angebote</mat-card-title></mat-card-header>
-        <mat-card-content><p>Vorhandene Angebote anzeigen.</p></mat-card-content>
-        <mat-card-actions><a mat-button routerLink="/offers">Zu den Angeboten</a></mat-card-actions>
-      </mat-card>
-    </div>
+    @if (auth.isAuthenticated()) {
+      <h2 class="welcome-title">Willkommen bei <strong>smabu</strong>!</h2>
+      @if (loading()) { <p role="status">Kennzahlen werden geladen …</p> }
+      @if (error()) {
+        <div class="status-panel" role="alert">
+          <p>{{ error() }}</p>
+          <button mat-button type="button" (click)="loadDashboard()">Erneut laden</button>
+        </div>
+      }
+      <div class="hero-grid">
+        <img class="hero-image" src="landing-desk.png" alt="" />
+        <article class="year-card">
+          <span>Letztes Jahr</span>
+          <h3>{{ welcome()?.lastYear ?? '–' }}</h3>
+          <p>Umsatz: <strong>{{ formatCurrency(welcome()?.salesVolumeLastYear) }}</strong></p>
+        </article>
+        <article class="year-card">
+          <span>Dieses Jahr</span>
+          <h3>{{ welcome()?.thisYear ?? '–' }}</h3>
+          <p>Umsatz: <strong>{{ formatCurrency(welcome()?.salesVolumeThisYear) }}</strong></p>
+        </article>
+      </div>
+      <div class="metric-grid">
+        <article class="metric-card"><mat-icon class="metric-icon" fontSet="material-icons-outlined" aria-hidden="true">groups</mat-icon><strong>{{ welcome()?.customerCount ?? '–' }}</strong><span>Kunden</span></article>
+        <article class="metric-card"><mat-icon class="metric-icon" fontSet="material-icons-outlined" aria-hidden="true">point_of_sale</mat-icon><strong>{{ welcome()?.invoiceCount ?? '–' }}</strong><span>Rechnungen</span></article>
+        <article class="metric-card"><mat-icon class="metric-icon" fontSet="material-icons-outlined" aria-hidden="true">attach_money</mat-icon><strong>{{ formatCurrency(welcome()?.totalSalesVolume) }}</strong><span>Umsatz</span></article>
+      </div>
+      <section aria-labelledby="features-title">
+        <h2 id="features-title" class="section-title">Bereiche</h2>
+        <div class="link-grid">
+          @for (feature of features; track feature.route) {
+            <a class="feature-card" [routerLink]="feature.route">
+              <span class="feature-icon"><mat-icon fontSet="material-icons-outlined" aria-hidden="true">{{ feature.icon }}</mat-icon></span>
+              <span class="feature-text"><strong>{{ feature.name }}</strong><small>{{ feature.group }}</small></span>
+              <mat-icon class="arrow" fontSet="material-icons-outlined" aria-hidden="true">chevron_right</mat-icon>
+            </a>
+          }
+        </div>
+      </section>
+      <section aria-labelledby="create-title">
+        <h2 id="create-title" class="section-title">Neu erstellen</h2>
+        <div class="link-grid">
+          @for (link of createLinks; track link.route) {
+            <a class="feature-card" [routerLink]="link.route">
+              <span class="feature-icon"><mat-icon fontSet="material-icons-outlined" aria-hidden="true">{{ link.icon }}</mat-icon></span>
+              <span class="feature-text"><strong>{{ link.name }}</strong><small>{{ link.group }}</small></span>
+              <mat-icon class="arrow" fontSet="material-icons-outlined" aria-hidden="true">add</mat-icon>
+            </a>
+          }
+        </div>
+      </section>
+    } @else {
+      <section class="landing">
+        <div>
+          <h2>Willkommen bei <strong>smabu</strong>!</h2>
+          <p>Die Lösung für Kleinunternehmer.</p>
+          @if (auth.state() === 'initializing') {
+            <p role="status">Anmeldung wird geprüft …</p>
+          } @else {
+            <a mat-flat-button routerLink="/login" [queryParams]="{ returnUrl: '/dashboard' }">Jetzt anmelden</a>
+          }
+        </div>
+        <img class="hero-image" src="landing-desk.png" alt="" />
+      </section>
+    }
   </ng-template>
 </app-page-layout>

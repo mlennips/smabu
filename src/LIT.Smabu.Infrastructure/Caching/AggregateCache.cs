@@ -5,6 +5,7 @@ using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
@@ -19,7 +20,8 @@ namespace LIT.Smabu.Infrastructure.Caching
             IRequestHandler<InformativeNotification.AggregateUpdatedEvent, VoidResult>,
             IRequestHandler<InformativeNotification.AggregateDeletedEvent, VoidResult>
     {
-        readonly static Dictionary<Type, Dictionary<Guid, IAggregateRoot>> _cache = [];
+        readonly static ConcurrentDictionary<Type, ConcurrentDictionary<Guid, IAggregateRoot>> _cache = new();
+        readonly static ConcurrentDictionary<Type, SemaphoreSlim> _cacheLocks = new();
 
         public async Task<TAggregate[]> GetAllAsync<TAggregate>()
             where TAggregate : class, IAggregateRoot<IEntityId<TAggregate>>
@@ -95,7 +97,7 @@ namespace LIT.Smabu.Infrastructure.Caching
                 throw new InvalidOperationException("Aggregate must implement IAggregateRoot<IEntityId>");
             }
             var cache = await EnsureCacheAsync(request.Aggregate.GetType());
-            cache.Remove(aggregate.Id.Value);
+            cache.TryRemove(aggregate.Id.Value, out _);
             return Result.Void();
         }
 
@@ -103,38 +105,43 @@ namespace LIT.Smabu.Infrastructure.Caching
 
         #region CacheHandling
 
-        private async Task<Dictionary<Guid, IAggregateRoot>> EnsureCacheAsync(Type aggregateType)
+        private async Task<ConcurrentDictionary<Guid, IAggregateRoot>> EnsureCacheAsync(Type aggregateType)
         {
             var method = typeof(AggregateCache).GetMethod(nameof(EnsureCacheAsync), BindingFlags.NonPublic | BindingFlags.Instance, []);
             var methodGeneric = method!.MakeGenericMethod(aggregateType);
-            var result = await (Task<Dictionary<Guid, IAggregateRoot>>)methodGeneric!.Invoke(this, null)!;
+            var result = await (Task<ConcurrentDictionary<Guid, IAggregateRoot>>)methodGeneric!.Invoke(this, null)!;
             return result;
         }
 
-        private async Task<Dictionary<Guid, IAggregateRoot>> EnsureCacheAsync<TAggregate>()
+        private async Task<ConcurrentDictionary<Guid, IAggregateRoot>> EnsureCacheAsync<TAggregate>()
             where TAggregate : class, IAggregateRoot<IEntityId<TAggregate>>
         {
-            Dictionary<Guid, IAggregateRoot>? cache;
-            if (!_cache.ContainsKey(typeof(TAggregate)))
+            var type = typeof(TAggregate);
+            if (_cache.TryGetValue(type, out var cache))
             {
-                logger.LogInformation("Creating cache for type {type}", typeof(TAggregate).Name);
-                cache = [];
-                _cache[typeof(TAggregate)] = cache;
-                var allItems = await LoadFromStoreAsync<TAggregate>();
-                foreach (var item in allItems)
+                return cache;
+            }
+
+            var cacheLock = _cacheLocks.GetOrAdd(type, _ => new SemaphoreSlim(1, 1));
+            await cacheLock.WaitAsync();
+            try
+            {
+                if (_cache.TryGetValue(type, out cache))
                 {
-                    cache.Add(item.Id.Value, item);
+                    return cache;
                 }
+
+                logger.LogInformation("Creating cache for type {type}", type.Name);
+                var allItems = await LoadFromStoreAsync<TAggregate>();
+                cache = new ConcurrentDictionary<Guid, IAggregateRoot>(
+                    allItems.Select(item => new KeyValuePair<Guid, IAggregateRoot>(item.Id.Value, item)));
+                _cache[type] = cache;
+                return cache;
             }
-            else
+            finally
             {
-                cache = _cache[typeof(TAggregate)];
+                cacheLock.Release();
             }
-            if (cache == null)
-            {
-                throw new InvalidOperationException($"Cache for type {typeof(TAggregate).Name} could not be created.");
-            }
-            return cache;
         }
 
         private async Task<TAggregate[]> LoadFromStoreAsync<TAggregate>() where TAggregate : class, IAggregateRoot<IEntityId<TAggregate>>

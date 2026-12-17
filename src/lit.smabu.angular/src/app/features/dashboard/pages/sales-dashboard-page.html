@@ -1,0 +1,73 @@
+<app-page-layout title="Umsatzübersicht" eyebrow="Smabu" subtitle="Umsätze und Kunden im Überblick">
+  <ng-template appPageBody>
+    @if (loading()) { <p role="status">Umsatzübersicht wird geladen …</p> }
+    @if (error()) {
+      <div class="status-panel" role="alert">
+        <p>{{ error() }}</p>
+        <button mat-button type="button" (click)="load()">Erneut laden</button>
+      </div>
+    }
+    @if (!loading() && !error() && sales(); as data) {
+      @if (charts(); as charts) {
+        <div class="summary-grid">
+          <article><span>Kunden</span><strong>{{ data.customerCount ?? '–' }}</strong></article>
+          <article><span>Rechnungen</span><strong>{{ data.invoiceCount ?? '–' }}</strong></article>
+          <article><span>Gesamtumsatz</span><strong>{{ formatCurrency(data.totalSales) }}</strong></article>
+        </div>
+        <div class="overview-grid">
+          <section class="chart-card" aria-labelledby="trend-title">
+            <h2 id="trend-title">Umsatzentwicklung</h2>
+            @if (data.salesByYear?.valueLabels?.length) {
+              <div class="chart-area"><app-dashboard-chart [config]="charts.trend" label="Jahresumsatz und kumulierter Gesamtumsatz nach Jahr" /></div>
+              <details><summary>Werte als Tabelle</summary>
+                <div class="table-scroll"><table>
+                  <thead><tr><th scope="col">Jahr</th><th scope="col">Jahresumsatz</th><th scope="col">Kumuliert</th></tr></thead>
+                  <tbody>@for (year of data.salesByYear?.valueLabels; track $index; let i = $index) {
+                    <tr><th scope="row">{{ year }}</th><td>{{ formatCurrency(yearValue(i, 'year')) }}</td><td>{{ formatCurrency(yearValue(i, 'total')) }}</td></tr>
+                  }</tbody>
+                </table></div>
+              </details>
+            } @else { <p>Keine Jahresumsätze vorhanden.</p> }
+          </section>
+          <section class="chart-card" aria-labelledby="share-title">
+            <h2 id="share-title">Umsatzanteile nach Jahr</h2>
+            @if (charts.hasPositiveYears) {
+              <div class="chart-area"><app-dashboard-chart [config]="charts.share" label="Anteile positiver Jahresumsätze" /></div>
+              @if (charts.hasNegativeYears) { <p>Negative Jahresumsätze sind im Kreisdiagramm nicht enthalten.</p> }
+            } @else { <p>Keine positiven Jahresumsätze vorhanden.</p> }
+          </section>
+        </div>
+        <div class="charts-grid">
+          <section class="chart-card" aria-labelledby="year-customer-title">
+            <h2 id="year-customer-title">Jahresumsatz pro Kunde</h2>
+            @if (data.salesByCustomer?.length && data.salesByYear?.valueLabels?.length) {
+              <div class="chart-area"><app-dashboard-chart [config]="charts.byYear" label="Jahresumsatz nach Kunden gestapelt" /></div>
+              <p class="chart-hint">Für Kunden und Beträge die Balken berühren oder mit der Maus auswählen.</p>
+              <details><summary>Werte als Tabelle</summary>
+                <div class="table-scroll"><table>
+                  <thead><tr><th scope="col">Kunde</th>@for (year of data.salesByYear?.valueLabels; track $index) {<th scope="col">{{ year }}</th>}</tr></thead>
+                  <tbody>@for (series of data.salesByYear?.series; track series.key) {
+                    @if (series.group === 'customer') {
+                      <tr><th scope="row">{{ series.label }}</th>@for (year of data.salesByYear?.valueLabels; track $index; let i = $index) {<td>{{ formatCurrency(series.values?.[i]) }}</td>}</tr>
+                    }
+                  }</tbody>
+                </table></div>
+              </details>
+            } @else { <p>Keine Kundenumsätze vorhanden.</p> }
+          </section>
+          <section class="chart-card" aria-labelledby="customer-title">
+            <h2 id="customer-title">Gesamtumsatz pro Kunde</h2>
+            @if (data.salesByCustomer?.length) {
+              <div class="customer-chart-scroll" tabindex="0" role="region" aria-label="Kundenumsatzdiagramm, scrollbar"><div [style.height.px]="customerChartHeight()"><app-dashboard-chart [config]="charts.byCustomer" label="Gesamtumsatz pro Kunde" /></div></div>
+              <details><summary>Werte als Tabelle</summary>
+                <div class="table-scroll"><table><thead><tr><th scope="col">Kunde</th><th scope="col">Umsatz</th></tr></thead>
+                  <tbody>@for (item of data.salesByCustomer; track item.key) {<tr><th scope="row">{{ item.name }}</th><td>{{ formatCurrency(item.total) }}</td></tr>}</tbody>
+                </table></div>
+              </details>
+            } @else { <p>Keine Kundenumsätze vorhanden.</p> }
+          </section>
+        </div>
+      }
+    }
+  </ng-template>
+</app-page-layout>

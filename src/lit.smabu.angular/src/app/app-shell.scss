@@ -66,14 +66,6 @@ mat-nav-list a.active {
   --mat-list-list-item-leading-icon-color: var(--mat-sys-on-secondary-container);
 }
 
-mat-nav-list svg {
-  fill: none;
-  stroke: currentColor;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 1.7;
-}
-
 .app-toolbar {
   --mat-button-text-label-text-color: white;
   --mat-icon-button-icon-color: white;
@@ -84,15 +76,6 @@ mat-nav-list svg {
   position: sticky;
   top: 0;
   z-index: 2;
-}
-
-.app-toolbar svg {
-  fill: none;
-  height: 1.5rem;
-  stroke: currentColor;
-  stroke-linecap: round;
-  stroke-width: 2;
-  width: 1.5rem;
 }
 
 .brand {
@@ -114,9 +97,7 @@ mat-nav-list svg {
   flex: 1;
 }
 
-.account-name {
-  font-size: 0.875rem;
-  margin-inline-end: 0.5rem;
+.account-link {
   max-width: 14rem;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -155,7 +136,7 @@ mat-nav-list svg {
 
 @include responsive.compact {
   .local-badge,
-  .account-name,
+  .account-link,
   .brand span {
     display: none;
   }

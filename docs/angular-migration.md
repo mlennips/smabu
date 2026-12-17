@@ -248,26 +248,49 @@ Bestehende Zahlungsarten, Erstellen, Bearbeiten, Löschen, Abschließen und Stat
 
 ### AP 9 – Jahresabschluss
 
-**Status:** Offen  
+**Status:** Abgenommen (2026-12-17)
 **Abhängigkeiten:** AP 3 und AP 8
 
 Erstellen und Bearbeiten, Transaktionsimport, CSV-Export, Abschließen und Wiederöffnen sowie bestehende Felder und Einschränkungen übertragen.
 
-**Abschluss:** Finanzabläufe einschließlich Import, Export und Statuswechsel sind geprüft und zur persönlichen Abnahme bereit.
+**Umsetzung:** Angular-Übersicht, Anlage, Detailbearbeitung, Einnahmen/Ausgaben, Import, CSV-Export, Statuswechsel und Löschung sind in der App verdrahtet und über geschützte Routen erreichbar.
+
+**Verifikation 2026-12-17:** 113 Angular-Tests in 31 Dateien, Lint und Produktionsbuild erfolgreich. Der Produktionsbuild meldet weiterhin die bestehende initiale Bundle-Budgetüberschreitung (674,03 kB bei 500 kB Warnschwelle). Keine authentifizierte Browserprüfung, keine API-/Cosmos-Laufzeitprüfung und keine Datenänderungen in dieser Runde.
+
+**Fehlerkorrektur 2026-12-17:** Beim Abschließen wurden eingehende und ausgehende Zahlungen gemeinsam geprüft, obwohl der Jahresabschluss nur eingehende Zahlungen importiert. Die gemeinsame Jahreszahlungs-Spezifikation filtert jetzt auf eingehende, bezahlte Zahlungen des Geschäftsjahrs. Ein Domain-Regressionstest prüft die Abgrenzung. 59 Domain-Tests bestehen.
+
+**Importhinweis 2026-12-17:** Die Jahresabschluss-Detailseite vergleicht bezahlte eingehende Zahlungen des Geschäftsjahrs mit den bereits importierten Zahlungs-IDs. Ein Badge innerhalb des Import-Buttons zeigt die Anzahl neuer Zahlungen; bei null wird es ausgeblendet. Tests prüfen Abgrenzung, Ausgabenzahlungsausschluss und bereits importierte Zahlungen.
+
+**Anlagefehler 2026-12-17:** Beim Anlegen erzeugte die Navigation `NG0408`, wenn die API-ID nicht als Route-Segment verfügbar war. Die Anlage verwendet jetzt die bereits an die API gesendete, lokal erzeugte Jahresabschluss-ID für die Navigation und meldet eine Navigation fehlgeschlagen getrennt von einem API-Anlegefehler.
+
+**Persönliche Abnahme:** Der Nutzer bestätigt am 2026-12-17, dass alles funktioniert, und schließt AP 9 ab. Die konkrete Testumgebung und die einzelnen geprüften Abläufe wurden nicht gesondert benannt.
+
+**Abschluss:** AP 9 ist persönlich abgenommen. Übergreifende Prüfungen bleiben Bestandteil von AP 11.
 
 ### AP 10 – Dashboards und Profil
 
-**Status:** Offen  
+**Status:** Abgenommen (2026-12-17)
 **Abhängigkeiten:** AP 3; Dashboard-Abnahme nach den relevanten Fachbereichen
 
 Vorhandene Kennzahlen, Diagramme und Profil-/Microsoft-Graph-Funktion übernehmen. Leere „Coming soon“-Platzhalter ausblenden; eine Chart-Bibliothek nur bei Bedarf auswählen.
 
-**Abschluss:** Vereinbarte bestehende Informationen werden korrekt angezeigt; Graph-Anbindung und Diagramme sind geprüft und zur persönlichen Abnahme bereit.
+**Umsetzung 2026-12-17:** Das Willkommens-Dashboard orientiert sich mit Bild, Jahreskarten, Kennzahlen und Schnellzugriffen an React. Die separate Umsatzübersicht zeigt Umsatzentwicklung, Jahresanteile, Jahresumsätze pro Kunde und Gesamtumsatz pro Kunde mit Chart.js und zugänglichen Datentabellen; Top-Rechnungen wurden auf Nutzerwunsch entfernt. Das Profil ist als geschützte Route mit Microsoft Graph erreichbar. Abgemeldet werden keine Dashboard-API-Anfragen gestellt; API- und Berechtigungsfehler werden unterschieden.
+
+**Startfehler:** Der zuvor generisch angezeigte API-Fehler ließ sich ohne HTTP-Status oder Serverprotokoll nicht eindeutig zuordnen. Ein möglicher Fehlerpfad wurde behoben: Parallele Leser sehen keinen teilweise geladenen Aggregate-Cache mehr; fehlgeschlagene Ladevorgänge können erneut versucht werden. Die Umsatzübersicht verarbeitet außerdem leere und zukünftige Geschäftsjahre. Die Endpunkte werden beim Aufruf der jeweiligen Ansicht unabhängig geladen.
+
+**Verifikation 2026-12-17:** 125 Angular-Tests, Lint, Angular-Produktionsbuild, acht gezielte Backend-Tests und API-Build erfolgreich. Die Chart-Komponententests verwenden einen Chart.js-Mock; ein authentifizierter Browser- oder Graph-Test der nachträglich ergänzten Diagramme wurde in dieser Runde nicht durchgeführt. Der Produktionsbuild meldet weiterhin die initiale Bundle-Budgetüberschreitung (676,62 kB bei 500 kB Warnschwelle). In Visual Studio liefen die Änderungen während des Debuggings nicht automatisch in die App ein; für die Backend-Änderungen ist ein Neustart erforderlich.
+
+**Persönliche Abnahme:** Der Nutzer bestätigt am 2026-12-17 „Ok passt soweit“ und wünscht den Abschluss von AP 10. Die konkreten geprüften Abläufe wurden nicht einzeln benannt; übergreifende Browser-, Graph- und Responsive-Prüfungen bleiben Teil von AP 11.
 
 ### AP 11 – Gesamtabnahme, Umstellung und Aufräumen
 
-**Status:** Offen  
+**Status:** In Arbeit (seit 2026-12-17)
+
 **Abhängigkeiten:** AP 0–10 technisch geprüft und persönlich abgenommen
+
+**Beginn:** Auf Nutzerhinweis wird die UI anhand der React-Vorlage überarbeitet. Als erster Schritt verwenden Navigation und Willkommens-Dashboard lokal gebündelte Material-Icons statt eigener SVG-Zeichnungen; Karten und Abstände des Dashboards sind kompakter. Die visuelle und responsive Browser-Abnahme sowie die systemweite Prüfung weiterer Ansichten stehen noch aus.
+
+**Verifikation des ersten Schritts:** 125 Angular-Tests, Lint und Produktionsbuild erfolgreich; die Icon-Schrift ist im Build enthalten. Das initiale Bundle überschreitet weiterhin die Warnschwelle (688,89 kB bei 500 kB). Keine authentifizierte Browser-, API-, Graph- oder Cosmos-Prüfung und keine Datenänderungen in dieser Runde.
 
 - Zentrale fachliche Abläufe, Direktlinks/Browser-Refresh, Fehlerfälle, responsive Darstellung und Tastaturbedienung lokal prüfen.
 - Ein systemweites Responsive-Konzept für Navigation, Seitenlayouts, Formulare und Tabellen erarbeiten und auf kleinen und großen Viewports einschließlich Tastaturbedienung prüfen. Nach Entfernung der bisherigen Tabellen-Scrollcontainer ist die Nutzbarkeit breiter Tabellen auf kleinen Bildschirmen bis dahin nicht zugesichert.
