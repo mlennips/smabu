@@ -1,5 +1,7 @@
 # Smabu Angular
 
+Die [Angular-Entwicklungsrichtlinien](../../docs/angular-entwicklungsrichtlinien.md) beschreiben die dauerhaft gültige Struktur und UI-Konventionen. Der historische Verlauf steht im [Migrationsprotokoll](../../docs/protokolle/angular-migration.md).
+
 ## Voraussetzungen
 
 - Node.js 24

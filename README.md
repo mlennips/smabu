@@ -47,7 +47,7 @@ Run the Angular checks from its workspace: `npm run lint`, `npm test`, and `npm 
 
 The customer, offer, order, invoice, payment and annual-statement lists display all loaded records without search or pagination. The shared `.smabu-list-scroll` style provides vertical and horizontal scrolling and defaults to a maximum height of `36rem`, configurable through `--smabu-list-max-height`. Embedded tables are unaffected. Because all records are loaded and rendered client-side, very large datasets may require a future server-side solution.
 
-The authenticated responsive/accessibility acceptance and a verified restore of the user's actual backup remain outstanding. Keep the migration notes until those items are resolved.
+The authenticated responsive/accessibility acceptance remains outstanding. Import and a verified restore are deferred for separate agreement. The historical [migration protocol](docs/protokolle/angular-migration.md) is retained; the current [Angular development guidelines](docs/angular-entwicklungsrichtlinien.md) are maintained separately.
 
 ### PostgreSQL data migration
 

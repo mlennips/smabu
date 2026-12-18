@@ -1,8 +1,10 @@
-# Temporärer Fahrplan: Migration von React zu Angular
+# Protokoll: Migration von React zu Angular
 
 ## Zweck und Verwendung
 
-Dieses Dokument ist ein vorübergehender Fahrplan und ein Notizbuch für die Migration. Es dient als Einstiegspunkt für spätere Chats und wird nach jedem Arbeitspaket um Ergebnisse, Entscheidungen, Tests und offene Punkte ergänzt. **Nach Abschluss der Migration und Übernahme dauerhaft relevanter Informationen in die reguläre Dokumentation wird dieses Dokument entfernt.**
+Dieses Protokoll bewahrt den ursprünglichen Fahrplan und die Arbeitsnotizen dauerhaft als historischen Verlauf. Zwischenstände, Ausgangslage, Entscheidungen und damalige offene Fragen beschreiben jeweils den Zeitpunkt ihres Eintrags und sind nicht automatisch der aktuelle Stand. Neuere Einträge können ältere Angaben ersetzen. Die [Angular-Entwicklungsrichtlinien](../angular-entwicklungsrichtlinien.md) und die regulären READMEs enthalten die dauerhaft gültigen Vorgaben und Startanweisungen.
+
+**Stand 2026-12-18:** AP 11 ist weiterhin in Arbeit; eine authentifizierte Gesamtabnahme einschließlich Responsive- und Tastaturprüfung steht noch aus. Der JSON-Sicherungsexport ist umgesetzt. Import, Wiederherstellung und eine Wiederherstellungsprobe werden separat abgestimmt und später behandelt. Das Protokoll bleibt auch nach Abschluss erhalten.
 
 Ein Arbeitspaket wird erst als abgeschlossen markiert, wenn seine Abschlusskriterien überprüft sind. Persönliche Abnahme und Tests mit einem echten Microsoft-Konto werden gesondert dokumentiert; nicht ausgeführte Tests werden ausdrücklich genannt. Keine Zugangsdaten, Tokens oder persönlichen Daten in dieses Dokument eintragen.
 
@@ -38,9 +40,9 @@ Diese Angaben sind die Ausgangsanalyse, keine vollständige Bestandsaufnahme. Ta
 
 Status je Paket: **Offen**, **In Arbeit**, **Technisch geprüft**, **Abgenommen** oder **Blockiert**. „Technisch geprüft“ ersetzt nicht die persönliche Abnahme.
 
-## Verbindliche Angular-Struktur- und Stilrichtlinien
+## Angular-Struktur- und Stilrichtlinien (historischer Stand)
 
-Diese Richtlinien gelten für alle weiteren Arbeitspakete und ergänzen die bestehende Planung; sie sind kein neues Arbeitspaket.
+Die nachfolgenden ursprünglichen Richtlinien bleiben als Teil des Protokolls erhalten. Für die laufende Entwicklung gelten die separat gepflegten [Angular-Entwicklungsrichtlinien](../angular-entwicklungsrichtlinien.md).
 
 - **Nach Fachbereich strukturieren:** Geroutete Ansichten liegen unter `src\app\features\<fachbereich>\pages`, fachbereichsinterne Formulare und UI-Bausteine unter `components`. Die Zuordnung folgt fachlichen Bereichen/Bounded Contexts aus der Domain, nicht einer globalen Sammlung aller Seiten oder einer mechanischen 1:1-Abbildung jeder Backend-Klasse.
 - **App-weite Zuständigkeiten trennen:** `core` enthält einmalig benötigte Infrastruktur wie Authentifizierung und App-weite Provider. `shared` enthält nur UI, Utilities oder Styles, die tatsächlich von mindestens zwei unabhängigen Features genutzt werden und fachlich neutral bleiben. Kein Feature darf in ein anderes Feature importieren; gemeinsame Funktionen gehen über `shared` oder eine explizite öffentliche API.
@@ -322,10 +324,10 @@ Vorhandene Kennzahlen, Diagramme und Profil-/Microsoft-Graph-Funktion übernehme
 - **PostgreSQL-Datenübernahme:** Erledigt. 448 Aggregate aus der Cosmos-Emulatorquelle sind in PostgreSQL vorhanden; Typverteilung und sämtliche JSONB-Dokumente wurden geprüft. Das ursprüngliche Emulator-Volume bleibt als unveränderte Quelle erhalten.
 - **Sicherung:** Die authentifizierte Seite **Einstellungen** ist über das Zahnrad im Header erreichbar. Sie bietet sämtliche gespeicherten Aggregate als versionierten, unverschlüsselten JSON-Download an. Die zuvor vorgeschlagenen PowerShell-Verwaltungsbefehle und der Aspire-Worker wurden verworfen. Wiederherstellen bleibt sichtbar, aber deaktiviert; Import und eine echte Wiederherstellungsprobe werden separat abgestimmt. Details und Schutzempfehlungen stehen im Haupt-README.
 - Dauerhaft relevante Start-, Konfigurations- und Generierungsanweisungen in der regulären Projektdokumentation hinterlegen.
-- Die auf später verschobenen Abnahmen sowie den separat vereinbarten PostgreSQL-Backup-/Restore-Weg nachholen.
-- Nach Abschluss der Arbeiten und Übernahme dauerhafter Informationen dieses temporäre Dokument entfernen.
+- Die auf später verschobenen Abnahmen nachholen. Import und Wiederherstellung werden separat vereinbart.
+- Das Migrationsprotokoll dauerhaft erhalten; gültige Entwicklungsrichtlinien separat pflegen.
 
-**Abschluss:** Angular ist persönlich abgenommen, die vereinbarte lokale Umstellung funktioniert und temporäre Migrationsunterlagen sind entfernt.
+**Abschlusskriterien:** Angular ist persönlich abgenommen und die vereinbarte lokale Umstellung funktioniert. AP 11 bleibt bis zur Überprüfung der noch offenen Abnahmepunkte in Arbeit.
 
 ## Qualitätsmaßstab pro Paket
 
@@ -349,7 +351,7 @@ Vorhandene Kennzahlen, Diagramme und Profil-/Microsoft-Graph-Funktion übernehme
 
 ### 2026-12-05 – AP 0 begonnen
 
-- Die separate Prüfergänzung wurde in diesen Fahrplan integriert; es gibt damit eine maßgebliche Migrationsnotiz. Sie ist nach Abschluss der Migration zusammen mit diesem temporären Fahrplan zu entfernen, nachdem dauerhaft relevante Informationen übernommen wurden.
+- Die separate Prüfergänzung wurde in diesen Fahrplan integriert; es gibt damit eine maßgebliche Migrationsnotiz. Damals war vorgesehen, sie nach Abschluss zu entfernen; seit 2026-12-18 wird sie auf Nutzerwunsch dauerhaft als Protokoll aufbewahrt.
 - React-Navigation, exemplarische Formulare/Dashboards, API-Endpunktgruppen, Aspire-Start und Repository-/Seeding-Code wurden statisch geprüft. Der AP-0-Zwischenstand oben hält den daraus gewonnenen Funktionsumfang und die Risiken fest.
 - Verfügbare Versionen geprüft: Node.js 24.11.0, npm 11.6.1, .NET-SDKs 10.0.400 und 11.0.100.
 - Keine Dienste gestartet, keine Tests ausgeführt, keine Cloud-Konfiguration oder Daten verändert. Cosmos-Nutzung und Weiterverwendung der bestehenden Datenbank sind vom Nutzer bestätigt; technische Verifikation der Konfiguration, Backup-/Restore-Konzept, Entra-Einstellungen und vollständige Feld-/Validierungsübersicht bleiben offen.
