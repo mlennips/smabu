@@ -28,17 +28,17 @@ dotnet user-secrets set "EntraApi:OwnerObjectId" "<Konto-Objekt-ID>" --project s
 
 Die End-to-End-Prüfung mit einem echten Konto steht noch aus. Für die Angular-Oberfläche allein muss die API nicht gestartet werden.
 
-## Lokaler Cosmos-Emulator mit Aspire
+## Lokales PostgreSQL mit Aspire
 
-Docker Desktop muss laufen. Aspire startet den Cosmos-Emulator als lokalen Container und verbindet die API ausschließlich mit diesem. Die API verwendet die lokale Datenbank `SmabuLocal` und den Container `Aggregates` mit Partitionsschlüssel `/partitionKey`. Das Docker-Volume `smabu-cosmos-emulator` erhält die Testdaten über Neustarts hinweg. Es enthält möglicherweise vertrauliche Daten; nicht veröffentlichen oder ohne Backup löschen. Der Emulator setzt keine Zugriffskontrolle durch und darf nicht ungeschützten Netzwerken ausgesetzt werden.
+Docker Desktop muss laufen. Aspire startet PostgreSQL in einem lokalen Container, erstellt die Datenbank `smabu` und verbindet die API über die Aspire-Connection-String-Referenz. Das Docker-Volume `smabu-postgres` erhält den PostgreSQL-Datenbestand über Neustarts hinweg; es ist kein Backup.
 
-Im Emulator-Modus bleiben automatisches Seeding und der Legacy-Import aus. Die API akzeptiert hierfür nur eine HTTPS-Loopback-Adresse und darf ausschließlich in `Development` gestartet werden; ein fehlender oder ungültiger Emulator-Anschluss verursacht einen Fehler statt eines Rückfalls auf Azure. Die lokale Zertifikatausnahme gilt nur für Loopback-Anfragen. Ein direkter API-Start ohne Emulator-Modus verwendet hingegen die bisherige Cosmos-Konfiguration und führt weiterhin Seeding und Legacy-Import aus. Deshalb vor einem solchen Start aktives Ziel, Backup und Wiederherstellungsweg prüfen.
+Beim API-Start wird die JSONB-Tabelle für Aggregate initialisiert und der Standardkatalog angelegt. Der vorhandene Legacy-Importer verarbeitet optional `Smabu\Import\Backup.json` aus dem persönlichen Benutzerordner. Die 448 Aggregate aus der lokalen Cosmos-Emulatorquelle wurden nach PostgreSQL übernommen und inhaltlich verglichen. Cosmos ist aus der Anwendung entfernt; das ursprüngliche Volume bleibt unverändert und gestoppt erhalten.
 
 ```powershell
 dotnet run --project src\LIT.Smabu.AppHost\LIT.Smabu.AppHost.csproj
 ```
 
-Für die Angular-App den `angular`-Link im Aspire-Dashboard verwenden. Einen separat gestarteten Angular-Server vorher beenden, da beide Port 4200 nutzen. Die Datenbank ist zunächst leer; der DMT-JSON-Export wird nicht automatisch importiert. Ein Import in `SmabuLocal` muss separat und nur nach Prüfung des Ziels erfolgen. Ein erfolgreicher lokaler Import beweist nicht die Wiederherstellung aller Azure-Einstellungen.
+Für die Angular-App den `angular`-Link im Aspire-Dashboard verwenden. Einen separat gestarteten Angular-Server vorher beenden, da beide Port 4200 nutzen.
 
 In Visual Studio ist Angular über `lit.smabu.angular.esproj` unter **1. Presentation** eingebunden. Für den gemeinsamen Start Aspire als Startprojekt verwenden. Das JavaScript-Projekt führt bei einem Projektmappen-Build weder `npm install` noch den Angular-Build aus. Abhängigkeiten und Build werden ausdrücklich mit `npm ci` und `npm run build` ausgeführt.
 

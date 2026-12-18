@@ -12,7 +12,7 @@ This project serves as a practical exercise to explore Domain-Driven Design (DDD
 - ASP.NET Core: A cross-platform framework for building modern web applications.
 - Minimal API: A simplified way to build APIs with ASP.NET Core.
 - Angular/TypeScript: Front-end SPA.
-- Azure CosmosDB: Database for persistence.
+- PostgreSQL: Local persistence through .NET Aspire; aggregates are stored as JSONB documents.
 
 ## Architecture
 The project follows a Clean Architecture pattern, which includes:
@@ -39,7 +39,7 @@ npm start
 
 Open `http://localhost:4200`; the configured API base URL is `http://localhost:5100`. To run Angular and the API through Aspire, use `dotnet run --project src\LIT.Smabu.AppHost\LIT.Smabu.AppHost.csproj`.
 
-**Data safety:** A direct API start outside emulator mode uses the configured Cosmos account and runs seeding and a legacy import. Do not start it against Azure until the target and a verified recovery path are agreed. Aspire explicitly starts the local Cosmos emulator without seeding or legacy import; its volume is not a backup. Starting Angular alone does not start the API. See `src\lit.smabu.angular\README.md` for emulator limitations.
+**Local database:** Aspire starts PostgreSQL with a persistent Docker volume and provides the `smabu` connection string to the API. The API initializes its JSONB table, seeds the default catalog, and runs the existing legacy `Smabu\Import\Backup.json` importer at startup. The 448 aggregates from the preserved Cosmos emulator dataset have been imported into PostgreSQL and verified. Cosmos is no longer an application dependency; the original local source volume remains untouched. Starting Angular alone does not start the API.
 
 Run the Angular checks from its workspace: `npm run lint`, `npm test`, and `npm run build`. Regenerate the API client from the repository root with `dotnet tool restore` and `scripts\generate-api-client.ps1` after building the API.
 
@@ -47,13 +47,11 @@ Run the Angular checks from its workspace: `npm run lint`, `npm test`, and `npm 
 
 The customer, offer, order, invoice, payment and annual-statement lists display all loaded records without search or pagination. The shared `.smabu-list-scroll` style provides vertical and horizontal scrolling and defaults to a maximum height of `36rem`, configurable through `--smabu-list-max-height`. Embedded tables are unaffected. Because all records are loaded and rendered client-side, very large datasets may require a future server-side solution.
 
-The authenticated responsive/accessibility acceptance, the database hosting decision, and a verified backup and restore remain outstanding. Keep the migration notes until those items are resolved.
+The authenticated responsive/accessibility acceptance and a verified PostgreSQL backup and restore remain outstanding. PostgreSQL is currently local through Aspire; backup/restore is intentionally deferred. Keep the migration notes until those items are resolved.
 
-### Database backup direction
+### PostgreSQL data migration and backup
 
-The choice between cloud and local storage remains open. Until a recovery test succeeds, existing data is not considered safely backed up. For any chosen database, define acceptable data loss and recovery time, automate encrypted backups to a separate location, retain multiple versions, monitor failures, and periodically restore into an isolated environment. An emulator volume alone is not an independent backup.
-
-If Azure Cosmos DB is retained, first inspect the account's existing backup mode and retention; evaluate continuous point-in-time recovery and its costs, permissions and limitations. A restore may require additional account configuration; see [Microsoft's continuous backup and restore documentation](https://learn.microsoft.com/en-us/azure/cosmos-db/continuous-backup-restore-introduction). If a local database is chosen, use its supported, consistent backup mechanism and an independent encrypted off-device copy. Do not change the database or import data until the destination and restore procedure are verified.
+The application targets local PostgreSQL through Aspire; aggregate payloads are stored as JSONB. The Cosmos emulator source contained 448 aggregates (2 annual statements, 1 catalog, 29 customers, 192 invoices, 32 offers and 192 payments). All 448 were imported in a transaction and each JSONB aggregate body was compared with its source. The original `smabu-cosmos-emulator` Docker volume was not modified and remains stopped; dated business backups were not used. Backup/restore is deferred by agreement; neither Aspire volume is a backup strategy.
 
 # Custom License Agreement for smabu
 

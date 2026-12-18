@@ -35,7 +35,7 @@ namespace LIT.Smabu.DomainTests.PaymentAggregate
         }
 
         [TestMethod]
-        public void Criteria_ShouldUseEnumerableContains_SoThatCosmosLinqCanTranslateIt()
+        public void Criteria_ShouldUseEnumerableContainsForInMemoryEvaluation()
         {
             var spec = new PaymentsWithInvoiceIdSpec([new InvoiceId(Guid.NewGuid())]);
 

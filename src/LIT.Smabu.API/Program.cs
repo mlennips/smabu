@@ -13,11 +13,6 @@ QuestPDF.Settings.License = LicenseType.Community;
 
 WebApplicationBuilder builder = WebApplication.CreateSlimBuilder(args);
 var openApiGenerationMode = builder.Configuration.GetValue<bool>("OpenApi:GenerationMode");
-var useLocalEmulator = builder.Configuration.GetValue<bool>("Smabu:UseLocalEmulator");
-if (useLocalEmulator && !builder.Environment.IsDevelopment())
-{
-    throw new InvalidOperationException("Smabu:UseLocalEmulator requires the Development environment.");
-}
 
 const string DevCorsPolicy = "DevCors";
 const string ProdCorsPolicy = "ProdCors";
@@ -107,15 +102,8 @@ if (openApiGenerationMode)
 
 if (!openApiGenerationMode)
 {
-    if (!useLocalEmulator)
-    {
-        await app.SeedDatabaseAsync();
-    }
-    else
-    {
-        LoggerMessage.Define(LogLevel.Information, new EventId(0, "LocalEmulator"),
-            "Local emulator mode: database seeding and legacy import are disabled.")(app.Logger, null);
-    }
+    await app.InitializePostgresDatabaseAsync();
+    await app.SeedDatabaseAsync();
 
     // CORS muss vor Auth/Endpoints bleiben
     app.UseCors(builder.Environment.IsDevelopment() ? DevCorsPolicy : ProdCorsPolicy);

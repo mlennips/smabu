@@ -314,15 +314,15 @@ Vorhandene Kennzahlen, Diagramme und Profil-/Microsoft-Graph-Funktion übernehme
 
 **Änderung der Listensuche (2026-12-17):** Auf Nutzerwunsch wurde die eigenständige Suchkomponente samt Filter aus den sechs Listen entfernt. Eine Suche soll künftig nur angeboten werden, wenn die Tabelle sie selbst bereitstellt. Die Scrollbereiche und der Verzicht auf Paginierung bleiben bestehen.
 
-**Geplanter Datenbankwechsel (2026-12-17):** Für den lokalen Betrieb soll der Wechsel von Cosmos DB zu PostgreSQL einschließlich Backup- und Wiederherstellungsstrategie umgesetzt werden. PostgreSQL, Migration und Sicherungen sind noch nicht eingerichtet oder geprüft. Der jüngste Import des Cosmos-Exports in den lokalen Emulator lief laut Nutzer erfolgreich; ein vollständiger Datenvergleich und ein Restore-Nachweis stehen noch aus. Bestehende Quelldaten und Exportdatei bis zur überprüften Übernahme erhalten.
+**PostgreSQL-Umstellung und Datenübernahme (2026-12-17):** Der Nutzer hat lokales PostgreSQL über Aspire und JSONB-Aggregate bestätigt. Der isoliert gestartete Cosmos-Emulator aus einer schreibgeschützten Kopie des Volumes `smabu-cosmos-emulator` lieferte 448 Aggregate: 2 Jahresabschlüsse, 1 Katalog, 29 Kunden, 192 Rechnungen, 32 Angebote und 192 Zahlungen. Alle Aggregate wurden typisiert deserialisiert, IDs geprüft, in einer PostgreSQL-Transaktion upsertet und anschließend dokumentweise inhaltlich gegen JSONB zurückgelesen; alle 448 Vergleiche bestanden. Das ursprüngliche Cosmos-Volume blieb unangetastet und ist gestoppt erhalten; die älteren `Backup.json`-Sicherungen wurden nicht verwendet. Die Cosmos-Anbindung ist aus der Anwendung entfernt. PostgreSQL-Backup/Restore bleibt wie vereinbart zurückgestellt. Build, 84 bestehende .NET-Tests und ein HTTP-200-Smoke-Test der API waren erfolgreich.
 
 - Zentrale fachliche Abläufe, Direktlinks/Browser-Refresh, Fehlerfälle, responsive Darstellung und Tastaturbedienung lokal prüfen.
 - Ein systemweites Responsive-Konzept für Navigation, Seitenlayouts, Formulare und Tabellen erarbeiten und auf kleinen und großen Viewports einschließlich Tastaturbedienung prüfen. Die eigenständigen Listen besitzen wieder horizontale Scrollbereiche; andere breite Tabellen sind noch nicht abgenommen.
 - Build, Lint, automatisierte Tests, API-Generierung und Aspire-Konfiguration überprüfen; nicht ausgeführte Prüfungen offenlegen.
-- **PostgreSQL-Migration:** Lokalen Betrieb über Visual Studio/Aspire oder Container planen, Datenzugriff anpassen und die Eignung von JSONB für bestehende Aggregate prüfen. Cosmos-Daten aus dem vorhandenen Export sicher migrieren und Datenbestand sowie zentrale Fachabläufe vergleichen. Seeding, Legacy-Import und die jeweilige Zielkonfiguration vor der Umstellung prüfen. Bis zur Klärung keine schreibenden Tests oder normalen API-Starts gegen Azure.
+- **PostgreSQL-Datenübernahme:** Erledigt. 448 Aggregate aus der Cosmos-Emulatorquelle sind in PostgreSQL vorhanden; Typverteilung und sämtliche JSONB-Dokumente wurden geprüft. Das ursprüngliche Emulator-Volume bleibt als unveränderte Quelle erhalten.
 - **Backup und Restore für PostgreSQL:** Konsistente, zeitgestempelte Sicherungen mit PostgreSQL-Werkzeugen und konfigurierbarem lokalem OneDrive-Ziel vorsehen; manuell und automatisch beim Start beziehungsweise regelmäßig während des Betriebs. Aufbewahrung, Fehleranzeige, Zugriffsschutz und Verschlüsselung festlegen. Lokale Sicherung und bestätigte OneDrive-Synchronisierung unterscheiden; bei geschlossener Anwendung wäre eine separate zeitgesteuerte Aufgabe und eine erreichbare Datenbank nötig. Wiederherstellung nur nach Prüfung und ausdrücklicher Bestätigung, zunächst in einer getrennten Datenbank testen; regelmäßige Restore-Proben und eine unabhängige Kopie vorsehen.
 - Dauerhaft relevante Start-, Konfigurations- und Generierungsanweisungen in der regulären Projektdokumentation hinterlegen.
-- Die auf später verschobenen Abnahmen sowie PostgreSQL-Migration und getesteten Backup-/Restore-Weg nachholen.
+- Die auf später verschobenen Abnahmen sowie den separat vereinbarten PostgreSQL-Backup-/Restore-Weg nachholen.
 - Nach Abschluss der Arbeiten und Übernahme dauerhafter Informationen dieses temporäre Dokument entfernen.
 
 **Abschluss:** Angular ist persönlich abgenommen, die vereinbarte lokale Umstellung funktioniert und temporäre Migrationsunterlagen sind entfernt.
@@ -338,9 +338,9 @@ Vorhandene Kennzahlen, Diagramme und Profil-/Microsoft-Graph-Funktion übernehme
 
 - **Entschieden:** Angular Material als bevorzugte Basis; optische Abweichungen von React sind erlaubt.
 - **Entschieden:** vorhandene Felder und nutzbare Funktionen übernehmen; leere Platzhalter vorerst ausblenden.
-- **Entschieden:** Angular als Frontend; React wird entfernt. Der Datenbankbetrieb lokal oder in Azure ist noch offen.
-- **Entschieden:** laut Nutzer wird derzeit nur die bestehende Cosmos-Datenbank verwendet; ihre Daten bleiben unverändert. Eine Backup- und Restore-Strategie ist vor einem Datenbankwechsel erforderlich.
-- **Anforderung:** Backup-Funktion für die Cosmos-Daten; Zeitpunkt, Sicherungsziel, Aufbewahrung und Restore-Ablauf sind noch festzulegen.
+- **Entschieden:** Angular als Frontend; React wird entfernt.
+- **Entschieden:** lokales PostgreSQL über Aspire. Geschäftsdaten wurden aus der Cosmos-Emulatorquelle übernommen und verifiziert; die Cosmos-Anbindung ist entfernt, das Quell-Volume bleibt unverändert erhalten.
+- **Zurückgestellt:** PostgreSQL-Backup und Restore; Umfang und Ablauf werden später festgelegt.
 - **Zu klären:** konkrete Entra-Registrierung, API-Berechtigung, Tokenvalidierung und gegebenenfalls erforderliche Änderungen.
 - **Zu klären:** tatsächliche Testdaten, Chart-/Tabellenanforderungen und endgültige lokale Ports.
 - **Aufwand:** Frühere Schätzung von 8–14 Wochen Vollzeit war lediglich eine grobe Orientierung, keine Zusage. Nach AP 3 anhand der tatsächlichen Ergebnisse neu einschätzen.
