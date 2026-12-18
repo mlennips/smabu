@@ -35,6 +35,7 @@ describe('App', () => {
     expect(root.querySelector('mat-nav-list a[href="/customers"] mat-icon')?.textContent?.trim()).toBe('groups');
     expect(root.querySelector('mat-nav-list svg')).toBeNull();
     expect(root.querySelector('h1')?.textContent).toContain('Willkommen bei smabu');
+    expect(root.querySelector('mat-toolbar a[href="/settings"]')).toBeNull();
   });
 
   it('navigates to project information', async () => {
@@ -107,6 +108,9 @@ describe('responsive navigation', () => {
     const element = fixture.nativeElement as HTMLElement;
     expect(element.querySelector('a[href="/dashboard"][aria-current="page"]')).toBeNull();
     expect(element.querySelector('a[href="/sales-dashboard"][aria-current="page"]')).not.toBeNull();
+    const settings = element.querySelector('mat-toolbar a[href="/settings"]');
+    expect(settings?.getAttribute('aria-label')).toBe('Einstellungen');
+    expect(settings?.querySelector('mat-icon')?.textContent?.trim()).toBe('settings');
     element.querySelector<HTMLButtonElement>('button[aria-label="Abmelden"]')?.click();
     expect(auth.logout).toHaveBeenCalledOnce();
   });

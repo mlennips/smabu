@@ -58,12 +58,16 @@ namespace LIT.Smabu.Infrastructure
 
         private static void RegisterAggregateRepository(IServiceCollection services, IConfiguration configuration)
         {
-            var connectionString = configuration.GetConnectionString("smabu")
-                ?? throw new InvalidOperationException("The PostgreSQL connection string 'smabu' is missing.");
-            services.AddSingleton(NpgsqlDataSource.Create(connectionString));
+            services.AddSingleton(_ =>
+            {
+                var connectionString = configuration.GetConnectionString("smabu")
+                    ?? throw new InvalidOperationException("The PostgreSQL connection string 'smabu' is missing.");
+                return NpgsqlDataSource.Create(connectionString);
+            });
             services.AddSingleton<PostgresDatabaseInitializer>();
             services.AddSingleton<IAggregateRepositoryFactory, AggregateRepositoryFactory>();
             services.AddScoped<IAggregateRepository, PostgresAggregateRepository>();
+            services.AddScoped<LIT.Smabu.UseCases.Backups.IBackupReader, PostgresBackupReader>();
         }
 
         private static void RegisterAggregateCache(IServiceCollection services)

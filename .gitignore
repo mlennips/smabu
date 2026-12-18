@@ -211,6 +211,8 @@ Generated_Code/
 # because we have git ;-)
 _UpgradeReport_Files/
 Backup*/
+!src/LIT.Smabu.UseCases/Backups/
+!tests/LIT.Smabu.InfrastructureTests/Backups/
 UpgradeLog*.XML
 UpgradeLog*.htm
 

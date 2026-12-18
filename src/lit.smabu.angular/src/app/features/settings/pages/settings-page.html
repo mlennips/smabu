@@ -1,0 +1,25 @@
+<app-page-layout title="Einstellungen" [error]="error()" [success]="success()" [hideBodyOnError]="false">
+  <ng-template appPageBody>
+    <mat-card appearance="outlined" aria-labelledby="backup-title">
+      <mat-card-header>
+        <mat-card-title id="backup-title">Sicherung</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <h2>Sicherung erstellen</h2>
+        <p>Alle gespeicherten Geschäftsdaten werden als JSON-Datei zum Download angeboten. Die Daten in der Anwendung bleiben unverändert.</p>
+        <p><strong>Die Datei ist unverschlüsselt.</strong> Sie enthält vertrauliche Kunden- und Finanzdaten. Speichern Sie sie an einem geschützten Ort.</p>
+        <p>Extern verlinkte Dateien und Zugangsdaten sind nicht enthalten. Ihr Browser bestimmt den Speicherort oder bietet eine Dateiauswahl an.</p>
+        <button mat-flat-button type="button" [disabled]="creating()" [attr.aria-busy]="creating()" (click)="createBackup()">
+          <mat-icon fontSet="material-icons-outlined" aria-hidden="true">download</mat-icon>
+          {{ creating() ? 'Sicherung wird erstellt …' : 'Sicherung erstellen' }}
+        </button>
+        <h2>Wiederherstellen</h2>
+        <p id="restore-info">Die Wiederherstellung wird später gemeinsam festgelegt und ist noch nicht verfügbar.</p>
+        <button mat-stroked-button type="button" disabled aria-describedby="restore-info">
+          <mat-icon fontSet="material-icons-outlined" aria-hidden="true">restore</mat-icon>
+          Wiederherstellen
+        </button>
+      </mat-card-content>
+    </mat-card>
+  </ng-template>
+</app-page-layout>

@@ -16,6 +16,12 @@ export const routes: Routes = [
     title: 'Umsatzübersicht | Smabu',
   },
   {
+    path: 'settings',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/settings/pages/settings-page').then((page) => page.SettingsPage),
+    title: 'Einstellungen | Smabu',
+  },
+  {
     path: 'profile',
     canActivate: [authGuard],
     loadComponent: () => import('./features/profile/pages/profile-page').then((page) => page.ProfilePage),

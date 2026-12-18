@@ -47,11 +47,21 @@ Run the Angular checks from its workspace: `npm run lint`, `npm test`, and `npm 
 
 The customer, offer, order, invoice, payment and annual-statement lists display all loaded records without search or pagination. The shared `.smabu-list-scroll` style provides vertical and horizontal scrolling and defaults to a maximum height of `36rem`, configurable through `--smabu-list-max-height`. Embedded tables are unaffected. Because all records are loaded and rendered client-side, very large datasets may require a future server-side solution.
 
-The authenticated responsive/accessibility acceptance and a verified PostgreSQL backup and restore remain outstanding. PostgreSQL is currently local through Aspire; backup/restore is intentionally deferred. Keep the migration notes until those items are resolved.
+The authenticated responsive/accessibility acceptance and a verified restore of the user's actual backup remain outstanding. Keep the migration notes until those items are resolved.
 
-### PostgreSQL data migration and backup
+### PostgreSQL data migration
 
-The application targets local PostgreSQL through Aspire; aggregate payloads are stored as JSONB. The Cosmos emulator source contained 448 aggregates (2 annual statements, 1 catalog, 29 customers, 192 invoices, 32 offers and 192 payments). All 448 were imported in a transaction and each JSONB aggregate body was compared with its source. The original `smabu-cosmos-emulator` Docker volume was not modified and remains stopped; dated business backups were not used. Backup/restore is deferred by agreement; neither Aspire volume is a backup strategy.
+The application targets local PostgreSQL through Aspire; aggregate payloads are stored as JSONB. The Cosmos emulator source contained 448 aggregates (2 annual statements, 1 catalog, 29 customers, 192 invoices, 32 offers and 192 payments). All 448 were imported in a transaction and each JSONB aggregate body was compared with its source. The original `smabu-cosmos-emulator` Docker volume was not modified and remains stopped; dated business backups were not used.
+
+### JSON backup download
+
+After signing in, use the gear icon in the header to open **Einstellungen** (`/settings`). Under **Sicherung**, select **Sicherung erstellen**. The browser offers a timestamped `smabu-backup-*.json` file; its download settings determine the save location or file dialog. The API and PostgreSQL must be running. Exporting does not modify application data.
+
+The UTF-8 JSON file contains `formatVersion` (currently `1`), `createdAtUtc`, `aggregateCount` and `aggregates`. Each aggregate includes `aggregateType`, `aggregateId` and its complete JSONB `body`, including nested data and unknown fields. All stored aggregate types are read directly from PostgreSQL in one consistent query, independently of the in-memory cache. The authenticated `GET /backups` endpoint sends an attachment with `Cache-Control: no-store`.
+
+**The download is unencrypted and contains confidential customer and financial data.** Save it in a protected location outside the database volume. External linked file contents, application credentials, PostgreSQL roles and server configuration are not included. This is a portable application-data export, not a PostgreSQL database dump. There are no scheduled backups or server-side backup files.
+
+**Wiederherstellen** is deliberately disabled. Import rules and compatibility with earlier backup formats will be agreed separately; this file is not yet a verified restore workflow. The original `smabu-cosmos-emulator` volume remains untouched. Neither it nor the PostgreSQL volume replaces an independent backup.
 
 # Custom License Agreement for smabu
 

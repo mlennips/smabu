@@ -121,6 +121,7 @@ app.RegisterOrdersEndpoints();
 app.RegisterOffersEndpoints();
 app.RegisterPaymentsEndpoints();
 app.RegisterFinancialEndpoints();
+app.RegisterBackupsEndpoints();
 
 app.Run();
 

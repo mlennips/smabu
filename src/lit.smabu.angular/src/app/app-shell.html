@@ -70,6 +70,9 @@
         @if (auth.apiInteractionRequired()) {
           <button mat-button type="button" (click)="authorizeApi()">API-Zugriff freigeben</button>
         }
+        <a mat-icon-button routerLink="/settings" aria-label="Einstellungen" matTooltip="Einstellungen">
+          <mat-icon fontSet="material-icons-outlined" aria-hidden="true">settings</mat-icon>
+        </a>
         <button mat-icon-button type="button" aria-label="Abmelden" matTooltip="Abmelden" (click)="signOut()">
           <mat-icon fontSet="material-icons-outlined" aria-hidden="true">logout</mat-icon>
         </button>

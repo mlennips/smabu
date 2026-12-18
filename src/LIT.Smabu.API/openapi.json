@@ -2603,6 +2603,31 @@
           }
         ]
       }
+    },
+    "/backups": {
+      "get": {
+        "tags": [
+          "Backups"
+        ],
+        "operationId": "Backups_Get",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FileContentHttpResult"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -5722,6 +5747,9 @@
     }
   },
   "tags": [
+    {
+      "name": "Backups"
+    },
     {
       "name": "Catalogs"
     },

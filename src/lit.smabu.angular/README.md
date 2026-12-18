@@ -38,7 +38,7 @@ Beim API-Start wird die JSONB-Tabelle für Aggregate initialisiert und der Stand
 dotnet run --project src\LIT.Smabu.AppHost\LIT.Smabu.AppHost.csproj
 ```
 
-Für die Angular-App den `angular`-Link im Aspire-Dashboard verwenden. Einen separat gestarteten Angular-Server vorher beenden, da beide Port 4200 nutzen.
+Für die Angular-App den `angular`-Link im Aspire-Dashboard verwenden. Einen separat gestarteten Angular-Server vorher beenden, da beide Port 4200 nutzen. Nach der Anmeldung öffnet das Zahnrad im Header die Seite **Einstellungen**. Unter **Sicherung** bietet **Sicherung erstellen** alle gespeicherten Aggregate als unverschlüsselte JSON-Datei zum Download an. Die Datei enthält vertrauliche Kunden- und Finanzdaten und muss geschützt gespeichert werden. Extern verlinkte Dateiinhalte und Zugangsdaten sind nicht enthalten. **Wiederherstellen** bleibt bis zur gesonderten Abstimmung deaktiviert. Details zum Dateiformat stehen im Haupt-README.
 
 In Visual Studio ist Angular über `lit.smabu.angular.esproj` unter **1. Presentation** eingebunden. Für den gemeinsamen Start Aspire als Startprojekt verwenden. Das JavaScript-Projekt führt bei einem Projektmappen-Build weder `npm install` noch den Angular-Build aus. Abhängigkeiten und Build werden ausdrücklich mit `npm ci` und `npm run build` ausgeführt.
 
