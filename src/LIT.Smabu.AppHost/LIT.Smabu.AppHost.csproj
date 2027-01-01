@@ -17,6 +17,7 @@
     <PackageReference Include="Microsoft.Extensions.Logging.Configuration" />
     <PackageReference Include="Polly.Core" />
     <PackageReference Include="Aspire.Hosting.JavaScript" />
+    <PackageReference Include="YamlDotNet" />
   </ItemGroup>
 
 </Project>
