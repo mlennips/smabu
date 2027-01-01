@@ -1,0 +1,122 @@
+@use './shared/styles/responsive';
+
+:host {
+  display: block;
+  min-height: 100dvh;
+}
+
+.app-shell {
+  height: 100dvh;
+  background: var(--mat-sys-surface-container-low);
+}
+
+mat-sidenav {
+  background: var(--mat-sys-surface-container-lowest);
+  border-right: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 0;
+  width: min(16rem, 85vw);
+}
+
+.navigation-brand {
+  align-items: center;
+  color: var(--mat-sys-on-surface);
+  display: flex;
+  font: var(--mat-sys-title-large);
+  height: 4rem;
+  padding: 0 var(--space-6);
+  text-decoration: none;
+}
+
+.navigation-label {
+  color: var(--mat-sys-on-surface-variant);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  margin: 1rem 1.5rem 0.5rem;
+  text-transform: uppercase;
+}
+
+mat-nav-list {
+  padding: 0 0.75rem;
+}
+
+mat-nav-list a {
+  border-radius: 0.6rem;
+  margin-block: 0.2rem;
+}
+
+mat-nav-list a.active {
+  background: var(--mat-sys-primary-container);
+  --mat-list-list-item-label-text-color: var(--mat-sys-on-primary-container);
+  --mat-list-list-item-leading-icon-color: var(--mat-sys-on-primary-container);
+}
+
+.app-toolbar {
+  background: var(--mat-sys-surface);
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+  color: var(--mat-sys-on-surface);
+  gap: var(--space-2);
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
+.brand {
+  color: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.toolbar-spacer {
+  flex: 1;
+}
+
+.account-link {
+  max-width: 14rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.auth-error {
+  color: var(--mat-sys-error);
+  margin: 0;
+  padding: 0.75rem clamp(1.25rem, 4vw, 3rem);
+}
+
+.local-badge {
+  background: var(--mat-sys-surface-container-high);
+  border-radius: var(--mat-sys-corner-full);
+  color: var(--mat-sys-on-surface-variant);
+  font: var(--mat-sys-label-small);
+  padding: var(--space-1) var(--space-3);
+  white-space: nowrap;
+}
+
+.main-content {
+  margin-inline: auto;
+  max-width: var(--page-max-width);
+  min-height: calc(100dvh - 4rem);
+  padding: var(--page-padding);
+  width: 100%;
+}
+
+@include responsive.compact {
+  .local-badge,
+  .account-link {
+    display: none;
+  }
+
+  .main-content {
+    padding: var(--space-4);
+  }
+}
+
+@include responsive.desktop {
+  mat-sidenav {
+    width: var(--sidebar-width);
+  }
+}

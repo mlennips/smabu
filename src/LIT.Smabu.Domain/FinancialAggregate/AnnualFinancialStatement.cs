@@ -46,7 +46,10 @@ namespace LIT.Smabu.Domain.FinancialAggregate
 
             var incomes = _incomes.ToList();
             incomes.RemoveAll(x => x.PaymentId != null);
-            incomes.AddRange(payments.Select(FinancialTransaction.CreateForPayment));
+            var incomingPayments = payments
+                .Where(x => x.Direction == PaymentDirection.Incoming)
+                .Select(FinancialTransaction.CreateForPayment).ToList();
+            incomes.AddRange(incomingPayments);
             return UpdateIncomes([.. incomes]);
         }
 

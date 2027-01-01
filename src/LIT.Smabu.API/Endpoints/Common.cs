@@ -1,7 +1,6 @@
 ﻿using LIT.Smabu.Domain.Common;
 using LIT.Smabu.Domain.FinancialAggregate;
 using LIT.Smabu.Domain.PaymentAggregate;
-using Microsoft.Azure.Cosmos.Serialization.HybridRow.Schemas;
 
 namespace LIT.Smabu.API.Endpoints
 {

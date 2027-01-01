@@ -37,7 +37,8 @@ namespace LIT.Smabu.API.Endpoints
                 await mediator.SendAndMatchAsync(command,
                     onSuccess: Results.Ok,
                     onFailure: Results.BadRequest))
-                .Produces<InvoiceId>();
+                .Produces<InvoiceId>()
+                .Produces<ErrorDetail>(StatusCodes.Status400BadRequest);
 
             api.MapGet("/", async (IMediator mediator, Guid? customerId) =>
                 await mediator.SendAndMatchAsync(new ListInvoicesQuery()
@@ -52,24 +53,25 @@ namespace LIT.Smabu.API.Endpoints
                 await mediator.SendAndMatchAsync(new GetInvoiceQuery(new(invoiceId)) { WithItems = withItems },
                     onSuccess: Results.Ok,
                     onFailure: Results.BadRequest))
-                .Produces<GetInvoiceDTO>();
+                .Produces<GetInvoiceDTO>()
+                .Produces<ErrorDetail>(StatusCodes.Status400BadRequest);
 
             api.MapGet("/{invoiceId}/report", async (IMediator mediator, Guid invoiceId) =>
-               await mediator.SendAndMatchAsync(new GetInvoiceReportQuery(new(invoiceId)),
+                await mediator.SendAndMatchAsync(new GetInvoiceReportQuery(new(invoiceId)),
                     onSuccess: (report) =>
                     {
                         var pdf = report.GeneratePdf();
                         return Results.File(pdf, "application/pdf");
                     },
                     onFailure: Results.BadRequest))
-            .Produces<IResult>()
-            .Produces<ErrorDetail>(StatusCodes.Status400BadRequest);
+                .Produces<Microsoft.AspNetCore.Http.HttpResults.FileContentHttpResult>(StatusCodes.Status200OK, contentType: "application/pdf")
+                .Produces<ErrorDetail>(StatusCodes.Status400BadRequest);
 
             api.MapPut("/{invoiceId}", async (IMediator mediator, Guid invoiceId, UpdateInvoiceCommand command) =>
                 await mediator.SendAndMatchAsync(command,
                     onSuccess: Results.NoContent,
                     onFailure: Results.BadRequest))
-                .Produces<InvoiceId>()
+                .Produces(StatusCodes.Status204NoContent)
                 .Produces<ErrorDetail>(StatusCodes.Status400BadRequest);
 
             api.MapPut("/{invoiceId}/release", async (IMediator mediator, Guid invoiceId, ReleaseInvoiceCommand command) =>
@@ -107,7 +109,8 @@ namespace LIT.Smabu.API.Endpoints
                 await mediator.SendAndMatchAsync(command,
                     onSuccess: Results.NoContent,
                     onFailure: Results.BadRequest))
-                .Produces<InvoiceItemId>();
+                .Produces(StatusCodes.Status204NoContent)
+                .Produces<ErrorDetail>(StatusCodes.Status400BadRequest);
 
             api.MapPut("/{invoiceId}/items/{invoiceItemId}/movedown", async (IMediator mediator, Guid invoiceId, Guid invoiceItemId) =>
                 await mediator.SendAndMatchAsync(new MoveInvoiceItemDownCommand(new(invoiceItemId), new(invoiceId)),

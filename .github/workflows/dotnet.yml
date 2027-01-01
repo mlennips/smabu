@@ -21,10 +21,36 @@ jobs:
     - name: Setup .NET
       uses: actions/setup-dotnet@3e891b0cb619bf60e2c25674b222b8940e2c1c25 # v4.1.0
       with:
-        dotnet-version: 8.0.x
+        dotnet-version: 11.0.x
     - name: Restore dependencies
       run: dotnet restore
     - name: Build
       run: dotnet build --no-restore
     - name: Test
       run: dotnet test --no-build --verbosity normal
+
+  angular:
+    runs-on: windows-latest
+
+    steps:
+    - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+    - name: Setup Node.js
+      uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+      with:
+        node-version: 24
+        cache: npm
+        cache-dependency-path: src/lit.smabu.angular/package-lock.json
+    - name: Install Angular dependencies
+      working-directory: src/lit.smabu.angular
+      run: npm ci
+    - name: Lint Angular
+      working-directory: src/lit.smabu.angular
+      run: npm run lint
+    - name: Test Angular
+      working-directory: src/lit.smabu.angular
+      run: npm test
+      env:
+        TZ: Europe/Berlin
+    - name: Build Angular
+      working-directory: src/lit.smabu.angular
+      run: npm run build

@@ -1,5 +1,4 @@
-﻿using LIT.Smabu.Domain.InvoiceAggregate;
-using MediatR;
+﻿using MediatR;
 using LIT.Smabu.Domain.OfferAggregate;
 using LIT.Smabu.UseCases.Offers;
 using LIT.Smabu.Domain.Base;
@@ -34,7 +33,8 @@ namespace LIT.Smabu.API.Endpoints
                 await mediator.SendAndMatchAsync(command,
                     onSuccess: Results.Ok,
                     onFailure: Results.BadRequest))
-                .Produces<OfferId>();
+                .Produces<OfferId>()
+                .Produces<ErrorDetail>(StatusCodes.Status400BadRequest);
 
             api.MapGet("/", async (IMediator mediator) =>
                 await mediator.SendAndMatchAsync(new ListOffersQuery(),
@@ -46,24 +46,25 @@ namespace LIT.Smabu.API.Endpoints
                 await mediator.SendAndMatchAsync(new GetOfferQuery(new(offerId)) { WithItems = withItems },
                     onSuccess: Results.Ok,
                     onFailure: Results.BadRequest))
-                .Produces<OfferDTO[]>();
+                .Produces<OfferDTO>()
+                .Produces<ErrorDetail>(StatusCodes.Status400BadRequest);
 
             api.MapGet("/{offerId}/report", async (IMediator mediator, Guid offerId) =>
-               await mediator.SendAndMatchAsync(new GetOfferReportQuery(new(offerId)),
+                await mediator.SendAndMatchAsync(new GetOfferReportQuery(new(offerId)),
                     onSuccess: (report) =>
                     {
                         var pdf = report.GeneratePdf();
                         return Results.File(pdf, "application/pdf");
                     },
                     onFailure: Results.BadRequest))
-            .Produces<IResult>()
-            .Produces<ErrorDetail>(StatusCodes.Status400BadRequest);
+                .Produces<Microsoft.AspNetCore.Http.HttpResults.FileContentHttpResult>(StatusCodes.Status200OK, contentType: "application/pdf")
+                .Produces<ErrorDetail>(StatusCodes.Status400BadRequest);
 
             api.MapPut("/{offerId}", async (IMediator mediator, Guid offerId, UpdateOfferCommand command) =>
                 await mediator.SendAndMatchAsync(command,
                     onSuccess: Results.NoContent,
                     onFailure: Results.BadRequest))
-                .Produces<OfferId>()
+                .Produces(StatusCodes.Status204NoContent)
                 .Produces<ErrorDetail>(StatusCodes.Status400BadRequest);
 
             api.MapDelete("/{offerId}", async (IMediator mediator, Guid offerId) =>
@@ -80,13 +81,15 @@ namespace LIT.Smabu.API.Endpoints
                 await mediator.SendAndMatchAsync(command,
                     onSuccess: Results.Ok,
                     onFailure: Results.BadRequest))
-                .Produces<InvoiceItemId>();
+                .Produces<OfferItemId>()
+                .Produces<ErrorDetail>(StatusCodes.Status400BadRequest);
 
             api.MapPut("/{offerId}/items/{itemId}", async (IMediator mediator, Guid offerId, Guid itemId, UpdateOfferItemCommand command) =>
                 await mediator.SendAndMatchAsync(command,
                     onSuccess: Results.NoContent,
                     onFailure: Results.BadRequest))
-                .Produces<InvoiceItemId>();
+                .Produces(StatusCodes.Status204NoContent)
+                .Produces<ErrorDetail>(StatusCodes.Status400BadRequest);
 
             api.MapDelete("/{offerId}/items/{itemId}", async (IMediator mediator, Guid offerId, Guid itemId) =>
                 await mediator.SendAndMatchAsync(new RemoveOfferItemCommand(new(itemId), new(offerId)),

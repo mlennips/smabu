@@ -1,11 +1,10 @@
 using LIT.Smabu.UseCases;
 using LIT.Smabu.Domain;
 using LIT.Smabu.Infrastructure;
-using Microsoft.OpenApi.Models;
+using Microsoft.OpenApi;
+using Scalar.AspNetCore;
 using LIT.Smabu.API.Endpoints;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.IdentityModel.Tokens;
-using System.Text;
 using LIT.Smabu.API.Middlewares;
 using QuestPDF.Infrastructure;
 using Microsoft.AspNetCore.Mvc.ModelBinding.Metadata;
@@ -13,78 +12,114 @@ using Microsoft.AspNetCore.Mvc.ModelBinding.Metadata;
 QuestPDF.Settings.License = LicenseType.Community;
 
 WebApplicationBuilder builder = WebApplication.CreateSlimBuilder(args);
+var openApiGenerationMode = builder.Configuration.GetValue<bool>("OpenApi:GenerationMode");
 
-var azureClientId = builder.Configuration["AzureAD:ClientId"]!;
-var azureClientSecret = builder.Configuration["AzureAD:ClientSecret"]!;
-var azureTenantId = builder.Configuration["AzureAD:TenantId"]!;
-var azureIssuer = builder.Configuration["AzureAD:Issuer"]!;
-var azureAudience = azureClientId;
+const string DevCorsPolicy = "DevCors";
+const string ProdCorsPolicy = "ProdCors";
 
 builder.Services.AddCors(options =>
 {
-    options.AddPolicy("AllowLocalhost",
-        builder =>
-        {
-            builder.WithOrigins("http://localhost", "http://localhost:5173", "http://localhost:*")
-                   .AllowAnyHeader()
-                   .AllowAnyMethod();
-        });
-});
-builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
-    .AddJwtBearer(options =>
+    if (builder.Environment.IsDevelopment())
     {
-        options.SaveToken = true;
-        options.RequireHttpsMetadata = false;
-        options.IncludeErrorDetails = true;
-        options.Audience = azureAudience;
-        options.Authority = azureIssuer;
-        options.TokenValidationParameters.ValidateIssuer = true;
-        options.TokenValidationParameters.ValidateAudience = true;
-        options.TokenValidationParameters.ValidIssuer = azureIssuer;
-        options.TokenValidationParameters.ValidAudience = azureAudience;
-        options.TokenValidationParameters.ValidateLifetime = true;
+        options.AddPolicy(DevCorsPolicy, policy =>
+            policy
+                .SetIsOriginAllowed(origin =>
+                {
+                    if (!Uri.TryCreate(origin, UriKind.Absolute, out var uri)) return false;
+                    if (!string.Equals(uri.Host, "localhost", StringComparison.OrdinalIgnoreCase)) return false;
+                    return uri.Scheme is "http" or "https";
+                })
+                .WithMethods("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS")
+                .WithHeaders("Authorization", "Content-Type", "Accept")
+                // Nur aktivieren falls du Cookies / SignalR / Authorization Header mit Credentials brauchst:
+                //.AllowCredentials()
+                .SetPreflightMaxAge(TimeSpan.FromMinutes(30))
+        );
+    }
+    else
+    {
+        // Produktion: Origins aus Konfiguration (appsettings / Secrets)
+        // Example in appsettings:
+        // "Cors": { "AllowedOrigins": [ "https://app.example.com", "https://portal.example.com" ] }
+        string[] allowed = builder.Configuration
+            .GetSection("Cors:AllowedOrigins")
+            .Get<string[]>() ?? [];
 
-        options.TokenHandlers.Clear();
-        options.TokenHandlers.Add(new CustomJwtSecurityTokenHandler());
-        options.UseSecurityTokenValidators = false;
-        options.TokenValidationParameters.ValidateIssuerSigningKey = true;
-        options.TokenValidationParameters.IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(azureClientSecret));
-        options.Validate();
-    });
+        options.AddPolicy(ProdCorsPolicy, policy =>
+        {
+            if (allowed.Length == 0)
+            {
+                // Failsafe: nichts freigeben, frühzeitig im Log warnen
+                policy.WithOrigins("http://invalid-origin.local");
+            }
+            else
+            {
+                policy.WithOrigins(allowed)
+                      .WithMethods("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS")
+                      .WithHeaders("Authorization", "Content-Type", "Accept");
+            }
+            // Kein AllowCredentials standardmäßig in Prod ohne Notwendigkeit
+            policy.SetPreflightMaxAge(TimeSpan.FromHours(1));
+        });
+    }
+});
+
+if (openApiGenerationMode)
+{
+    builder.Services.AddAuthentication(LIT.Smabu.API.EntraApiAuthentication.Scheme)
+        .AddJwtBearer(LIT.Smabu.API.EntraApiAuthentication.Scheme, _ => { });
+    builder.Services.AddAuthorization();
+}
+else
+{
+    LIT.Smabu.API.EntraApiAuthentication.AddEntraApiAuthentication(builder.Services, builder.Configuration);
+}
 
 builder.Services.AddMemoryCache();
-builder.Services.AddAuthorization();
-builder.Services.AddEndpointsApiExplorer();
-AddSwagger(builder, azureClientId);
+builder.Services.AddSingleton<RestoreRequestGate>();
+AddOpenApiDocument(builder);
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddInfrastructureServices(builder.Configuration);
 builder.Services.AddDomainServices();
 builder.Services.AddUseCasesServices();
 
-
 WebApplication app = builder.Build();
+
+if (app.Environment.IsDevelopment() || openApiGenerationMode)
+{
+    app.MapOpenApi();
+}
 
 if (app.Environment.IsDevelopment())
 {
-    app.UseSwagger(c =>
-    {
-        c.RouteTemplate = "swagger/{documentName}/swagger.{json|yaml}";
-    });
-    app.UseSwaggerUI(options =>
-    {
-        options.OAuthAppName("Swagger Client");
-        options.OAuthClientId(azureClientId);
-        options.OAuthClientSecret(azureClientSecret);
-        options.OAuthUseBasicAuthenticationWithAccessCodeGrant();
-    });
+    app.MapScalarApiReference(options => options.AddPreferredSecuritySchemes("Bearer"));
 }
 
-app.SeedDatabaseAsync().GetAwaiter();
+if (openApiGenerationMode)
+{
+    app.UseAuthentication();
+    app.UseAuthorization();
+}
 
-app.UseCors("AllowLocalhost");
-app.UseAuthentication();
-app.UseAuthorization();
-app.UseMiddleware<ExceptionHandlingMiddleware>();
+if (!openApiGenerationMode)
+{
+    await app.InitializePostgresDatabaseAsync();
+    await app.SeedDatabaseAsync();
+
+    // CORS muss vor Auth/Endpoints bleiben
+    app.UseCors(builder.Environment.IsDevelopment() ? DevCorsPolicy : ProdCorsPolicy);
+    app.UseAuthentication();
+    app.UseAuthorization();
+    app.UseMiddleware<ExceptionHandlingMiddleware>();
+    app.Use(async (context, next) =>
+    {
+        var gate = context.RequestServices.GetRequiredService<RestoreRequestGate>();
+        var path = context.Request.Path.Value?.TrimEnd('/');
+        var exclusive = HttpMethods.IsPost(context.Request.Method) && string.Equals(path, "/backups", StringComparison.OrdinalIgnoreCase);
+        using var lease = await gate.EnterAsync(exclusive, context.RequestAborted);
+        await next(context);
+    });
+}
 
 app.RegisterCommonEndpoints();
 app.RegisterDashboardEndpoints();
@@ -95,37 +130,67 @@ app.RegisterOrdersEndpoints();
 app.RegisterOffersEndpoints();
 app.RegisterPaymentsEndpoints();
 app.RegisterFinancialEndpoints();
+app.RegisterBackupsEndpoints();
 
 app.Run();
 
-static void AddSwagger(WebApplicationBuilder builder, string azureClientId)
+static void AddOpenApiDocument(WebApplicationBuilder builder)
 {
-    builder.Services.AddSwaggerGen(c =>
+    builder.Services.AddOpenApi(options =>
     {
-        Dictionary<string, string> scopes = builder.Configuration["DownstreamApi:Scopes"]?.Split(' ')?.ToDictionary(x => x) ?? [];
-        scopes.Add($"api://{azureClientId}/access_as_user", "Access application on user behalf");
-        c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+        options.AddDocumentTransformer((document, _, _) =>
         {
-            In = ParameterLocation.Header,
-            Description = "Please enter token",
-            Name = "Authorization",
-            Type = SecuritySchemeType.Http,
-            BearerFormat = "JWT",
-            Scheme = "bearer"
-        });
-        c.AddSecurityRequirement(new OpenApiSecurityRequirement
-        {
+            document.Components ??= new OpenApiComponents();
+            document.Components.SecuritySchemes = new Dictionary<string, IOpenApiSecurityScheme>
             {
-                new OpenApiSecurityScheme
+                ["Bearer"] = new OpenApiSecurityScheme
                 {
-                    Reference = new OpenApiReference
+                    Description = "Please enter token",
+                    Type = SecuritySchemeType.Http,
+                    BearerFormat = "JWT",
+                    Scheme = "bearer"
+                }
+            };
+
+            foreach (var path in document.Paths)
+            {
+                if (path.Value is not { } pathItem)
+                {
+                    continue;
+                }
+
+                if (pathItem.Operations is not { } operations)
+                {
+                    continue;
+                }
+
+                foreach (var operationEntry in operations)
+                {
+                    var operation = operationEntry.Value;
+                    var pathSegments = path.Key.Split('/', StringSplitOptions.RemoveEmptyEntries);
+                    var controllerName = $"{char.ToUpperInvariant(pathSegments[0][0])}{pathSegments[0][1..]}";
+                    var actionName = string.Concat(pathSegments.Skip(1).Select(segment =>
+                        segment.StartsWith('{') && segment.EndsWith('}')
+                            ? $"By{char.ToUpperInvariant(segment[1])}{segment[2..^1]}"
+                            : $"{char.ToUpperInvariant(segment[0])}{segment[1..]}"));
+                    var httpMethod = char.ToUpperInvariant(operationEntry.Key.ToString()[0])
+                        + operationEntry.Key.ToString()[1..].ToLowerInvariant();
+                    operation.OperationId ??= $"{controllerName}_{httpMethod}{actionName}";
+
+                    if (!path.Key.StartsWith("/common/", StringComparison.Ordinal))
                     {
-                        Type=ReferenceType.SecurityScheme,
-                        Id="Bearer"
+                        operation.Security =
+                        [
+                            new OpenApiSecurityRequirement
+                            {
+                                [new OpenApiSecuritySchemeReference("Bearer", document)] = []
+                            }
+                        ];
                     }
-                },
-                Array.Empty<string>()
+                }
             }
+
+            return Task.CompletedTask;
         });
     });
 }

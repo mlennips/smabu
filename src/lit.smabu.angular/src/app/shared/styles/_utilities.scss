@@ -1,0 +1,106 @@
+.toolbar,
+.actions,
+.section-heading {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.toolbar {
+  margin-block: 1.5rem;
+}
+
+.actions {
+  margin-block: 1rem;
+}
+
+.smabu-breadcrumbs a {
+  color: var(--mat-sys-primary);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.smabu-breadcrumbs a:hover {
+  text-decoration: underline;
+}
+
+.smabu-breadcrumbs a:focus-visible {
+  outline: 2px solid var(--mat-sys-primary);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+.delete-action {
+  --mat-button-text-label-text-color: var(--mat-sys-error);
+  color: var(--mat-sys-error);
+}
+
+button[mat-icon-button],
+a[mat-icon-button],
+a[mat-mini-fab] {
+  align-items: center;
+  display: inline-flex;
+  justify-content: center;
+}
+
+button .material-icons-outlined,
+a .material-icons-outlined {
+  align-items: center;
+  display: inline-flex;
+  height: 1.5rem;
+  justify-content: center;
+  line-height: 1;
+  vertical-align: middle;
+  width: 1.5rem;
+}
+
+.table-link {
+  color: var(--mat-sys-primary);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.table-link:hover { text-decoration: underline; }
+.table-link:focus-visible { outline: 2px solid var(--mat-sys-primary); outline-offset: 3px; }
+
+.smabu-list-scroll { max-height: var(--smabu-list-max-height, 36rem); overflow: auto; }
+.smabu-list-scroll:focus-visible { outline: 2px solid var(--mat-sys-primary); outline-offset: 2px; }
+
+button[mat-button] .material-icons-outlined,
+button[mat-flat-button] .material-icons-outlined,
+button[mat-stroked-button] .material-icons-outlined,
+a[mat-stroked-button] .material-icons-outlined {
+  font-size: 1.125rem;
+  margin-inline-end: var(--space-2);
+}
+
+.section-heading {
+  justify-content: space-between;
+  margin-block-end: var(--space-2);
+}
+
+.section-heading h2 {
+  margin-block: 0;
+}
+
+.status-panel {
+  border: 1px solid var(--mat-sys-error);
+  border-radius: var(--mat-sys-corner-small);
+  color: var(--mat-sys-error);
+  padding: var(--space-4);
+}
+
+.status-panel p {
+  margin: 0 0 var(--space-2);
+}
+
+.visually-hidden {
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  height: 1px;
+  overflow: hidden;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+}

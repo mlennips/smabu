@@ -1,0 +1,8 @@
+{
+  "appHost": {
+    "path": "src/LIT.Smabu.AppHost/LIT.Smabu.AppHost.csproj"
+  },
+  "sdk": {
+    "version": "17.0.2"
+  }
+}

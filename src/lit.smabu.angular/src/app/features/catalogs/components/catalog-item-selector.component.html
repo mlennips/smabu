@@ -1,0 +1,26 @@
+@if (loading()) {
+  <app-status-message kind="loading" message="Katalogartikel werden geladen" [compact]="true" />
+} @else if (error()) {
+  <app-status-message kind="error" [message]="error()" [compact]="true" />
+} @else if (items().length > 0) {
+  <div class="selector-row">
+    <mat-form-field appearance="outline">
+      <mat-label>Katalog durchsuchen</mat-label>
+      <mat-select [value]="selectedItemId()" (selectionChange)="selectItem($event.value)">
+        <mat-option value="">Bitte auswählen</mat-option>
+        @for (item of items(); track item.id.value) {
+          <mat-option [value]="item.id.value" [disabled]="!item.isActive">{{ item.groupName }} · {{ item.displayName }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    @if (selectedItem()) {
+      <div class="selector-actions">
+        <button mat-button type="button" (click)="applyDetails()">Beschreibung übernehmen</button>
+        <button mat-button type="button" (click)="applyPrice()">Preis übernehmen</button>
+        <button mat-button type="button" (click)="applyUnit()">Einheit übernehmen</button>
+      </div>
+    }
+  </div>
+} @else {
+  <app-status-message message="Im Katalog sind keine Artikel vorhanden." [compact]="true" />
+}
