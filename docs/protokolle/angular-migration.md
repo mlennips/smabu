@@ -4,9 +4,9 @@
 
 Dieses Protokoll bewahrt den ursprünglichen Fahrplan und die Arbeitsnotizen dauerhaft als historischen Verlauf. Zwischenstände, Ausgangslage, Entscheidungen und damalige offene Fragen beschreiben jeweils den Zeitpunkt ihres Eintrags und sind nicht automatisch der aktuelle Stand. Neuere Einträge können ältere Angaben ersetzen. Die [Angular-Entwicklungsrichtlinien](../angular-entwicklungsrichtlinien.md) und die regulären READMEs enthalten die dauerhaft gültigen Vorgaben und Startanweisungen.
 
-**Stand 2027-01-01:** AP 11 ist weiterhin in Arbeit; eine authentifizierte Gesamtabnahme einschließlich Responsive- und Tastaturprüfung steht noch aus. Export und vollständige Wiederherstellung des aktuellen JSON-Sicherungsformats sind umgesetzt. Eine isolierte PostgreSQL-Probe prüfte Austausch und Rollback; eine persönliche authentifizierte End-to-End-Abnahme steht aus. Das Protokoll bleibt auch nach Abschluss erhalten.
+**Stand 2027-01-01:** Die Migration ist auf ausdrücklichen Nutzerwunsch abgeschlossen. Angular ist das Frontend, die Datenübernahme nach lokalem PostgreSQL ist erfolgt und Export sowie vollständige Wiederherstellung des aktuellen JSON-Sicherungsformats sind umgesetzt. Noch nicht durchgeführte Prüfungen und bewusste Einschränkungen sind im Abschluss von AP 11 dokumentiert. Der Branch `feature/angular-migration` bleibt für spätere Tests und mögliche Nacharbeiten bestehen. Das Protokoll bleibt erhalten.
 
-Ein Arbeitspaket wird erst als abgeschlossen markiert, wenn seine Abschlusskriterien überprüft sind. Persönliche Abnahme und Tests mit einem echten Microsoft-Konto werden gesondert dokumentiert; nicht ausgeführte Tests werden ausdrücklich genannt. Keine Zugangsdaten, Tokens oder persönlichen Daten in dieses Dokument eintragen.
+Ursprünglich sollte ein Arbeitspaket erst nach Überprüfung seiner Abschlusskriterien abgeschlossen werden. Für den Gesamtabschluss am 2027-01-01 hat der Nutzer die unten ausdrücklich aufgeführten noch ausstehenden Prüfungen auf später verschoben; dies ist keine Bestätigung, dass sie bereits durchgeführt oder persönlich abgenommen wurden. Frühere Paketstatus bleiben als historische Einträge erhalten. Keine Zugangsdaten, Tokens oder persönlichen Daten in dieses Dokument eintragen.
 
 ## Ziel und vereinbarte Leitplanken
 
@@ -286,9 +286,9 @@ Vorhandene Kennzahlen, Diagramme und Profil-/Microsoft-Graph-Funktion übernehme
 
 ### AP 11 – Gesamtabnahme, Umstellung und Aufräumen
 
-**Status:** In Arbeit (seit 2026-12-17)
+**Status:** Abgeschlossen auf ausdrücklichen Nutzerwunsch (2027-01-01); nachstehende Prüfungen bleiben offen.
 
-**Abhängigkeiten:** AP 0–10 technisch geprüft und persönlich abgenommen
+**Ursprüngliche Abhängigkeiten:** AP 0–10 technisch geprüft und persönlich abgenommen. Nicht bestätigte Einzelabnahmen und Prüfungen bleiben als solche dokumentiert.
 
 **Frontend-Entscheidung:** Am 2026-12-17 wurde Angular als alleiniges Frontend gewählt. Das versionierte React-Projekt wurde entfernt und aus Solution und Aspire ausgetragen; lokale ignorierte Abhängigkeiten wurden nicht gelöscht. 23 gezielte Angular-Tests, Lint, Angular-Produktionsbuild und AppHost-Build bestanden. Der AppHost wurde nicht gestartet. Die Wahl der Datenbank-Hostingumgebung und ein überprüfter Backup-/Restore-Weg bleiben offen; es wurden keine Datenbankänderungen vorgenommen.
 
@@ -318,16 +318,22 @@ Vorhandene Kennzahlen, Diagramme und Profil-/Microsoft-Graph-Funktion übernehme
 
 **PostgreSQL-Umstellung und Datenübernahme (2026-12-17):** Der Nutzer hat lokales PostgreSQL über Aspire und JSONB-Aggregate bestätigt. Der isoliert gestartete Cosmos-Emulator aus einer schreibgeschützten Kopie des Volumes `smabu-cosmos-emulator` lieferte 448 Aggregate: 2 Jahresabschlüsse, 1 Katalog, 29 Kunden, 192 Rechnungen, 32 Angebote und 192 Zahlungen. Alle Aggregate wurden typisiert deserialisiert, IDs geprüft, in einer PostgreSQL-Transaktion upsertet und anschließend dokumentweise inhaltlich gegen JSONB zurückgelesen; alle 448 Vergleiche bestanden. Das ursprüngliche Cosmos-Volume blieb unangetastet und ist gestoppt erhalten; die älteren `Backup.json`-Sicherungen wurden nicht verwendet. Die Cosmos-Anbindung ist aus der Anwendung entfernt. PostgreSQL-Backup/Restore war zu diesem Zeitpunkt zurückgestellt. Build, 84 bestehende .NET-Tests und ein HTTP-200-Smoke-Test der API waren erfolgreich.
 
+**Abschluss und spätere Nacharbeiten (2027-01-01):** Der Nutzer schließt die Migration ab und behält den Branch für spätere Tests und gegebenenfalls nötige Korrekturen. Der Abschluss ersetzt keine der nachfolgend genannten Prüfungen. Die zuletzt dokumentierten Prüfungen umfassen Solution-Build, Angular-Lint und -Produktionsbuild, 15 gezielte Backup-Tests einschließlich Austausch und Rollback mit isoliertem PostgreSQL sowie 10 Tests der Einstellungsseite. Die API-Generierung war erfolgreich; der AppHost und ein authentifizierter End-to-End-Restore wurden in dieser Prüfrunde nicht gestartet bzw. durchgeführt. Das Angular-Initialbundle überschritt weiterhin das Warnbudget.
+
+**Offene Prüfungen und bewusste Einschränkungen:**
+
 - Zentrale fachliche Abläufe, Direktlinks/Browser-Refresh, Fehlerfälle, responsive Darstellung und Tastaturbedienung lokal prüfen.
 - Ein systemweites Responsive-Konzept für Navigation, Seitenlayouts, Formulare und Tabellen erarbeiten und auf kleinen und großen Viewports einschließlich Tastaturbedienung prüfen. Die eigenständigen Listen besitzen wieder horizontale Scrollbereiche; andere breite Tabellen sind noch nicht abgenommen.
 - Build, Lint, automatisierte Tests, API-Generierung und Aspire-Konfiguration überprüfen; nicht ausgeführte Prüfungen offenlegen.
 - **PostgreSQL-Datenübernahme:** Erledigt. 448 Aggregate aus der Cosmos-Emulatorquelle sind in PostgreSQL vorhanden; Typverteilung und sämtliche JSONB-Dokumente wurden geprüft. Das ursprüngliche Emulator-Volume bleibt als unveränderte Quelle erhalten.
 - **Sicherung:** Die authentifizierte Seite **Einstellungen** bietet den versionierten, unverschlüsselten JSON-Export und nach Warnung und Bestätigung die vollständige Wiederherstellung an. Nur das aktuelle Format wird unterstützt. Austausch und Rollback wurden mit isoliertem PostgreSQL geprüft; persönliche authentifizierte End-to-End-Abnahme steht aus. Details und Schutzempfehlungen stehen im Haupt-README.
 - Dauerhaft relevante Start-, Konfigurations- und Generierungsanweisungen in der regulären Projektdokumentation hinterlegen.
-- Die auf später verschobenen Abnahmen nachholen.
+- Die auf später verschobenen Abnahmen nachholen, einschließlich Screenreader- und authentifizierter Graph-Prüfung.
+- Listen bieten derzeit weder Suche noch interaktive Sortierung oder Paginierung; diese Funktionen sind nicht Teil des jetzigen Abschlusses. Die eigenständige Suche wurde auf Nutzerwunsch entfernt.
+- Automatische oder verschlüsselte Backups, Import älterer Sicherungsformate und instanzübergreifende Restore-Koordination sind nicht implementiert. Die Betriebsgrenzen des vorhandenen Restore stehen im README.
 - Das Migrationsprotokoll dauerhaft erhalten; gültige Entwicklungsrichtlinien separat pflegen.
 
-**Abschlusskriterien:** Angular ist persönlich abgenommen und die vereinbarte lokale Umstellung funktioniert. AP 11 bleibt bis zur Überprüfung der noch offenen Abnahmepunkte in Arbeit.
+**Abschlussentscheidung:** Die ursprünglich vorgesehene persönliche Gesamtabnahme und alle oben genannten Prüfungen sind nicht vollständig nachgewiesen. Der Nutzer schließt die Migration dennoch ab; mögliche Ergebnisse späterer Tests werden bei Bedarf auf dem erhaltenen Branch bearbeitet.
 
 ## Qualitätsmaßstab pro Paket
 
