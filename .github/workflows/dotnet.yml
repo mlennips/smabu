@@ -49,6 +49,8 @@ jobs:
     - name: Test Angular
       working-directory: src/lit.smabu.angular
       run: npm test
+      env:
+        TZ: Europe/Berlin
     - name: Build Angular
       working-directory: src/lit.smabu.angular
       run: npm run build
