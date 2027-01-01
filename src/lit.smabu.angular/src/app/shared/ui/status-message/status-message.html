@@ -1,0 +1,12 @@
+@if (kind === 'loading') {
+  <div class="state" [class.state--compact]="compact" role="status">
+    <mat-spinner [diameter]="compact ? 28 : 36" aria-hidden="true"></mat-spinner>
+    <span>{{ message }}</span>
+  </div>
+} @else if (compact || kind === 'success' || kind === 'info') {
+  <p [class.error-message]="kind === 'error'" [class.success-message]="kind === 'success'" [class.muted-message]="kind === 'empty' || kind === 'info'" [attr.role]="kind === 'error' ? 'alert' : 'status'">{{ message }}</p>
+} @else {
+  <mat-card appearance="outlined" class="state" [class.error-message]="kind === 'error'" [attr.role]="kind === 'error' ? 'alert' : 'status'">
+    <mat-card-content>{{ message }}</mat-card-content>
+  </mat-card>
+}

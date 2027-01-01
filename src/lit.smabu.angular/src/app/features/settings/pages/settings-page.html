@@ -1,0 +1,36 @@
+<app-page-layout title="Einstellungen" [error]="error()" [success]="success()" [hideBodyOnError]="false">
+  <ng-template appPageBody>
+    <mat-card appearance="outlined" aria-labelledby="backup-title">
+      <mat-card-header>
+        <mat-card-title id="backup-title">Sicherung</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <h2>Sicherung erstellen</h2>
+        <p>Alle gespeicherten Geschäftsdaten werden als JSON-Datei zum Download angeboten. Die Daten in der Anwendung bleiben unverändert.</p>
+        <p><strong>Die Datei ist unverschlüsselt.</strong> Sie enthält vertrauliche Kunden- und Finanzdaten. Speichern Sie sie an einem geschützten Ort.</p>
+        <p>Extern verlinkte Dateien und Zugangsdaten sind nicht enthalten. Ihr Browser bestimmt den Speicherort oder bietet eine Dateiauswahl an.</p>
+        <button mat-flat-button type="button" [disabled]="creating() || confirming() || restoring()" [attr.aria-busy]="creating()" (click)="createBackup()">
+          <mat-icon fontSet="material-icons-outlined" aria-hidden="true">download</mat-icon>
+          {{ creating() ? 'Sicherung wird erstellt …' : 'Sicherung erstellen' }}
+        </button>
+        <h2>Wiederherstellen</h2>
+        <p id="restore-info"><strong>Alle aktuellen Geschäftsdaten werden vollständig durch die Sicherung ersetzt.</strong> Erstellen und sichern Sie vorher eine aktuelle Sicherung. Schließen Sie andere geöffnete Ansichten und speichern Sie keine alten Eingaben nach der Wiederherstellung. Unterstützt wird nur das aktuelle JSON-Sicherungsformat.</p>
+        <label for="backup-file">Sicherungsdatei auswählen</label>
+        <input id="backup-file" type="file" accept="application/json,.json" [disabled]="creating() || confirming() || restoring()" (change)="selectFile($event)" aria-describedby="restore-info">
+        @if (selectedFile(); as file) { <p>Ausgewählt: {{ file.name }}</p> }
+        <button mat-stroked-button type="button" [disabled]="!selectedFile() || creating() || confirming() || restoring()" [attr.aria-busy]="restoring()" (click)="confirmRestore()">
+          <mat-icon fontSet="material-icons-outlined" aria-hidden="true">restore</mat-icon>
+          {{ restoring() ? 'Wiederherstellung läuft …' : 'Wiederherstellen' }}
+        </button>
+        <ng-template #confirmation>
+          <h2 mat-dialog-title>Wiederherstellung bestätigen</h2>
+          <mat-dialog-content>Alle aktuellen Geschäftsdaten werden durch „{{ selectedFile()?.name }}“ ersetzt. Nicht in der Sicherung enthaltene Daten gehen verloren. Fortfahren?</mat-dialog-content>
+          <mat-dialog-actions align="end">
+            <button mat-button type="button" [mat-dialog-close]="false">Abbrechen</button>
+            <button mat-flat-button type="button" [mat-dialog-close]="true">Daten endgültig ersetzen</button>
+          </mat-dialog-actions>
+        </ng-template>
+      </mat-card-content>
+    </mat-card>
+  </ng-template>
+</app-page-layout>

@@ -11,6 +11,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using LIT.Smabu.UseCases;
 using LIT.Smabu.Infrastructure.Caching;
+using Npgsql;
 
 namespace LIT.Smabu.Infrastructure
 {
@@ -21,7 +22,7 @@ namespace LIT.Smabu.Infrastructure
             RegisterMediatR(services);
             services.AddScoped<ICurrentUser, CurrentUserService>();
             services.AddScoped<IDomainEventDispatcher, DomainEventDispatcher>();
-            RegisterAggregateRepository(services);
+            RegisterAggregateRepository(services, configuration);
             RegisterAggregateCache(services);
             RegisterUnitOfWork(services);
             RegisterReportService(services, configuration);
@@ -37,6 +38,12 @@ namespace LIT.Smabu.Infrastructure
             services.AddScoped<IReportFactory, QuestReportFactory>();
         }
 
+        public static async Task InitializePostgresDatabaseAsync(this IApplicationBuilder app, CancellationToken cancellationToken = default)
+        {
+            var initializer = app.ApplicationServices.GetRequiredService<PostgresDatabaseInitializer>();
+            await initializer.InitializeAsync(cancellationToken);
+        }
+
         public static async Task SeedDatabaseAsync(this IApplicationBuilder app)
         {
             using var scope = app.ApplicationServices.CreateScope();
@@ -49,15 +56,25 @@ namespace LIT.Smabu.Infrastructure
             await legacyImporter.StartAsync();
         }
 
-        private static void RegisterAggregateRepository(IServiceCollection services)
+        private static void RegisterAggregateRepository(IServiceCollection services, IConfiguration configuration)
         {
+            services.AddSingleton(_ =>
+            {
+                var connectionString = configuration.GetConnectionString("smabu")
+                    ?? throw new InvalidOperationException("The PostgreSQL connection string 'smabu' is missing.");
+                return NpgsqlDataSource.Create(connectionString);
+            });
+            services.AddSingleton<PostgresDatabaseInitializer>();
             services.AddSingleton<IAggregateRepositoryFactory, AggregateRepositoryFactory>();
-            services.AddScoped<IAggregateRepository, CosmosAggregateRepository>();
+            services.AddScoped<IAggregateRepository, PostgresAggregateRepository>();
+            services.AddScoped<LIT.Smabu.UseCases.Backups.IBackupReader, PostgresBackupReader>();
+            services.AddScoped<LIT.Smabu.UseCases.Backups.IBackupRestorer, PostgresBackupRestorer>();
         }
 
         private static void RegisterAggregateCache(IServiceCollection services)
         {
-            services.AddSingleton<IAggregateCache, AggregateCache>();
+            services.AddSingleton<AggregateCache>();
+            services.AddSingleton<IAggregateCache>(provider => provider.GetRequiredService<AggregateCache>());
         }
 
         private static void RegisterUnitOfWork(IServiceCollection services)

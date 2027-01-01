@@ -59,8 +59,8 @@ namespace LIT.Smabu.UseCases.Dashboards.Sales
             private async Task SetSalesByYearDatasetAsync(GetSalesDashboardReadModel result, IReadOnlyList<Customer> customers)
             {
                 GetSalesByYear salesByYear = await salesStatisticsService.GetSalesByYearAsync();
-                var startYear = salesByYear.Items.Min(x => x.Year);
-                var endYear = DateTime.Now.Year;
+                var endYear = Math.Max(DateTime.Now.Year, salesByYear.Items.Select(x => x.Year).DefaultIfEmpty(DateTime.Now.Year).Max());
+                var startYear = salesByYear.Items.Select(x => x.Year).DefaultIfEmpty(endYear).Min();
 
                 var totalSerie = new Dataset.Serie("Total", "total");
                 var yearSerie = new Dataset.Serie("Jahr", "year");

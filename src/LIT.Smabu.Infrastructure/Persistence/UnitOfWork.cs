@@ -20,7 +20,7 @@ namespace LIT.Smabu.Infrastructure.Persistence
         public async Task CommitAsync(CancellationToken? cancellationToken = null)
         {
             var repository = (AggregateRepositoryWrapper)Repository;
-            var changes = repository.GetChanges();
+            var changes = repository.GetChanges().ToArray();
 
             if (cancellationToken == null || !cancellationToken.Value.IsCancellationRequested)
             {
@@ -29,6 +29,7 @@ namespace LIT.Smabu.Infrastructure.Persistence
             if (cancellationToken == null || !cancellationToken.Value.IsCancellationRequested)
             {
                 await SaveAggregatesAsync(changes);
+                repository.RemoveChanges(changes.Length);
                 await PublishEventsAsync(changes);
             }
         }
@@ -98,6 +99,8 @@ namespace LIT.Smabu.Infrastructure.Persistence
             readonly List<(ChangeReason Reason, IAggregateRoot Aggregate, Task Action)> changes = [];
 
             public IReadOnlyList<(ChangeReason Reason, IAggregateRoot Aggregate, Task Action)> GetChanges() => changes;
+
+            public void RemoveChanges(int count) => changes.RemoveRange(0, count);
 
             Task IAggregateRepository.CreateAsync<TAggregate>(TAggregate aggregate)
             {

@@ -14,6 +14,7 @@ using static LIT.Smabu.UseCases.Catalogs.RemoveCatalogItem;
 using static LIT.Smabu.UseCases.Catalogs.UpdateCatalog;
 using static LIT.Smabu.UseCases.Catalogs.UpdateCatalogGroup;
 using LIT.Smabu.Domain.CatalogAggregate;
+using LIT.Smabu.Core;
 
 namespace LIT.Smabu.API.Endpoints
 {
@@ -36,7 +37,8 @@ namespace LIT.Smabu.API.Endpoints
                 await mediator.SendAndMatchAsync(new GetCatalogQuery(),
                     onSuccess: Results.Ok,
                     onFailure: Results.BadRequest))
-                .Produces<CatalogDTO>();
+                .Produces<CatalogDTO>()
+                .Produces<ErrorDetail>(StatusCodes.Status400BadRequest);
 
             api.MapPut("/{catalogId}", async (IMediator mediator, Guid catalogId, UpdateCatalogCommand command) =>
                 await mediator.SendAndMatchAsync(command,
@@ -59,13 +61,15 @@ namespace LIT.Smabu.API.Endpoints
                 await mediator.SendAndMatchAsync(new GetCatalogGroupQuery(new(catalogGroupId), new(catalogId)),
                     onSuccess: Results.Ok,
                     onFailure: Results.BadRequest))
-                .Produces<CatalogDTO>();
+                .Produces<CatalogGroupDTO>()
+                .Produces<ErrorDetail>(StatusCodes.Status400BadRequest);
 
             api.MapPost("/{catalogId}/groups", async (IMediator mediator, Guid catalogId, AddCatalogGroupCommand command) =>
                 await mediator.SendAndMatchAsync(command,
                     onSuccess: () => Results.Ok(),
                     onFailure: Results.BadRequest))
-                .Produces<CustomerId>();
+                .Produces(StatusCodes.Status200OK)
+                .Produces<ErrorDetail>(StatusCodes.Status400BadRequest);
 
             api.MapPut("/{catalogId}/groups/{catalogGroupId}", async (IMediator mediator, Guid catalogId, Guid catalogGroupId,
                 UpdateCatalogGroupCommand command) =>
@@ -89,13 +93,15 @@ namespace LIT.Smabu.API.Endpoints
                 await mediator.SendAndMatchAsync(new GetCatalogItemQuery(new(catalogItemId), new(catalogId)),
                     onSuccess: Results.Ok,
                     onFailure: Results.BadRequest))
-                .Produces<CatalogDTO>();
+                .Produces<CatalogItemDTO>()
+                .Produces<ErrorDetail>(StatusCodes.Status400BadRequest);
 
             api.MapPost("/{catalogId}/items", async (IMediator mediator, Guid catalogId, AddCatalogItemCommand command) =>
                 await mediator.SendAndMatchAsync(command,
                     onSuccess: () => Results.Ok(),
                     onFailure: Results.BadRequest))
-                .Produces<CustomerId>();
+                .Produces(StatusCodes.Status200OK)
+                .Produces<ErrorDetail>(StatusCodes.Status400BadRequest);
 
             api.MapPut("/{catalogId}/items/{catalogItemId}", async (IMediator mediator, Guid catalogId, Guid catalogItemId,
                 UpdateCatalogItemCommand command) =>

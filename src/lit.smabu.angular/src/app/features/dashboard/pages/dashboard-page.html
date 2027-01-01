@@ -1,0 +1,66 @@
+<app-page-layout [title]="auth.isAuthenticated() ? 'Übersicht' : 'Willkommen bei smabu'" [subtitle]="auth.isAuthenticated() ? 'Willkommen zurück!' : null">
+  <ng-container pageHeaderActions>
+    @if (auth.isAuthenticated()) {
+      <button mat-flat-button type="button" [matMenuTriggerFor]="createMenu">
+        <mat-icon fontSet="material-icons-outlined" aria-hidden="true">add</mat-icon>Neu
+      </button>
+      <mat-menu #createMenu="matMenu">
+        @for (link of createLinks; track link.route) {
+          <a mat-menu-item [routerLink]="link.route">
+            <mat-icon fontSet="material-icons-outlined" aria-hidden="true">{{ link.icon }}</mat-icon>
+            <span>{{ link.name }}</span>
+          </a>
+        }
+      </mat-menu>
+    }
+  </ng-container>
+  <ng-template appPageBody>
+    @if (auth.isAuthenticated()) {
+      @if (loading()) { <p role="status">Kennzahlen werden geladen …</p> }
+      @if (error()) {
+        <div class="status-panel" role="alert">
+          <p>{{ error() }}</p>
+          <button mat-button type="button" (click)="loadDashboard()">Erneut laden</button>
+        </div>
+      }
+      <div class="metric-grid">
+        <mat-card appearance="outlined" class="metric-card"><mat-card-content><mat-icon fontSet="material-icons-outlined" aria-hidden="true">groups</mat-icon><span>Kunden</span><strong>{{ welcome()?.customerCount ?? '–' }}</strong></mat-card-content></mat-card>
+        <mat-card appearance="outlined" class="metric-card"><mat-card-content><mat-icon fontSet="material-icons-outlined" aria-hidden="true">point_of_sale</mat-icon><span>Rechnungen</span><strong>{{ welcome()?.invoiceCount ?? '–' }}</strong></mat-card-content></mat-card>
+        <mat-card appearance="outlined" class="metric-card"><mat-card-content><mat-icon fontSet="material-icons-outlined" aria-hidden="true">attach_money</mat-icon><span>Gesamtumsatz</span><strong>{{ formatCurrency(welcome()?.totalSalesVolume) }}</strong></mat-card-content></mat-card>
+        <mat-card appearance="outlined" class="metric-card"><mat-card-content><mat-icon fontSet="material-icons-outlined" aria-hidden="true">calendar_today</mat-icon><span>Umsatz dieses Jahr ({{ welcome()?.thisYear ?? '–' }})</span><strong>{{ formatCurrency(welcome()?.salesVolumeThisYear) }}</strong></mat-card-content></mat-card>
+        <mat-card appearance="outlined" class="metric-card"><mat-card-content><mat-icon fontSet="material-icons-outlined" aria-hidden="true">calendar_today</mat-icon><span>Umsatz letztes Jahr ({{ welcome()?.lastYear ?? '–' }})</span><strong>{{ formatCurrency(welcome()?.salesVolumeLastYear) }}</strong></mat-card-content></mat-card>
+      </div>
+      <section class="areas" aria-labelledby="areas-heading">
+        <h2 id="areas-heading">Bereiche</h2>
+        <div class="area-grid">
+          @for (link of areaLinks; track link.route) {
+            <a class="area-link" [routerLink]="link.route">
+              <mat-icon fontSet="material-icons-outlined" aria-hidden="true">{{ link.icon }}</mat-icon>
+              <span><strong>{{ link.name }}</strong><span>{{ link.description }}</span></span>
+              <mat-icon class="area-arrow" fontSet="material-icons-outlined" aria-hidden="true">arrow_forward</mat-icon>
+            </a>
+          }
+        </div>
+      </section>
+    } @else {
+      <section class="landing" aria-label="smabu kennenlernen">
+        <div class="landing-copy">
+          <p class="landing-intro">Ihr Büro. Klar im Blick.</p>
+          <h2>Von Kunden bis Rechnungen – alles an einem Ort.</h2>
+          <p>Verwalten Sie Ihre Geschäftsabläufe als Kleinunternehmer einfach und übersichtlich.</p>
+          @if (auth.state() === 'initializing') {
+            <p role="status">Anmeldung wird geprüft …</p>
+          } @else {
+            <a mat-flat-button routerLink="/login" [queryParams]="{ returnUrl: '/dashboard' }"><mat-icon fontSet="material-icons-outlined" aria-hidden="true">login</mat-icon>Jetzt anmelden</a>
+          }
+        </div>
+        <img class="hero-image" src="landing-desk.png" alt="" />
+      </section>
+      <div class="landing-features" aria-label="Funktionen">
+        <mat-card appearance="outlined"><mat-card-content><mat-icon fontSet="material-icons-outlined" aria-hidden="true">groups</mat-icon><div><h3>Kunden verwalten</h3><p>Stammdaten und Kontakte im Überblick.</p></div></mat-card-content></mat-card>
+        <mat-card appearance="outlined"><mat-card-content><mat-icon fontSet="material-icons-outlined" aria-hidden="true">description</mat-icon><div><h3>Angebote &amp; Rechnungen</h3><p>Belege und Positionen einfach verwalten.</p></div></mat-card-content></mat-card>
+        <mat-card appearance="outlined"><mat-card-content><mat-icon fontSet="material-icons-outlined" aria-hidden="true">analytics</mat-icon><div><h3>Finanzen im Blick</h3><p>Zahlungen und Umsätze übersichtlich verfolgen.</p></div></mat-card-content></mat-card>
+      </div>
+    }
+  </ng-template>
+</app-page-layout>

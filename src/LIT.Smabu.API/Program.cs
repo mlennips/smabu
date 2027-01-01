@@ -5,8 +5,6 @@ using Microsoft.OpenApi;
 using Scalar.AspNetCore;
 using LIT.Smabu.API.Endpoints;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.IdentityModel.Tokens;
-using System.Text;
 using LIT.Smabu.API.Middlewares;
 using QuestPDF.Infrastructure;
 using Microsoft.AspNetCore.Mvc.ModelBinding.Metadata;
@@ -14,12 +12,7 @@ using Microsoft.AspNetCore.Mvc.ModelBinding.Metadata;
 QuestPDF.Settings.License = LicenseType.Community;
 
 WebApplicationBuilder builder = WebApplication.CreateSlimBuilder(args);
-
-var azureClientId = builder.Configuration["AzureAD:ClientId"]!;
-var azureClientSecret = builder.Configuration["AzureAD:ClientSecret"]!;
-var azureTenantId = builder.Configuration["AzureAD:TenantId"]!;
-var azureIssuer = builder.Configuration["AzureAD:Issuer"]!;
-var azureAudience = azureClientId;
+var openApiGenerationMode = builder.Configuration.GetValue<bool>("OpenApi:GenerationMode");
 
 const string DevCorsPolicy = "DevCors";
 const string ProdCorsPolicy = "ProdCors";
@@ -71,30 +64,19 @@ builder.Services.AddCors(options =>
     }
 });
 
-builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
-    .AddJwtBearer(options =>
-    {
-        options.SaveToken = true;
-        options.RequireHttpsMetadata = false;
-        options.IncludeErrorDetails = true;
-        options.Audience = azureAudience;
-        options.Authority = azureIssuer;
-        options.TokenValidationParameters.ValidateIssuer = true;
-        options.TokenValidationParameters.ValidateAudience = true;
-        options.TokenValidationParameters.ValidIssuer = azureIssuer;
-        options.TokenValidationParameters.ValidAudience = azureAudience;
-        options.TokenValidationParameters.ValidateLifetime = true;
-
-        options.TokenHandlers.Clear();
-        options.TokenHandlers.Add(new CustomJwtSecurityTokenHandler());
-        options.UseSecurityTokenValidators = false;
-        options.TokenValidationParameters.ValidateIssuerSigningKey = true;
-        options.TokenValidationParameters.IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(azureClientSecret));
-        options.Validate();
-    });
+if (openApiGenerationMode)
+{
+    builder.Services.AddAuthentication(LIT.Smabu.API.EntraApiAuthentication.Scheme)
+        .AddJwtBearer(LIT.Smabu.API.EntraApiAuthentication.Scheme, _ => { });
+    builder.Services.AddAuthorization();
+}
+else
+{
+    LIT.Smabu.API.EntraApiAuthentication.AddEntraApiAuthentication(builder.Services, builder.Configuration);
+}
 
 builder.Services.AddMemoryCache();
-builder.Services.AddAuthorization();
+builder.Services.AddSingleton<RestoreRequestGate>();
 AddOpenApiDocument(builder);
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddInfrastructureServices(builder.Configuration);
@@ -103,19 +85,41 @@ builder.Services.AddUseCasesServices();
 
 WebApplication app = builder.Build();
 
-if (app.Environment.IsDevelopment())
+if (app.Environment.IsDevelopment() || openApiGenerationMode)
 {
     app.MapOpenApi();
+}
+
+if (app.Environment.IsDevelopment())
+{
     app.MapScalarApiReference(options => options.AddPreferredSecuritySchemes("Bearer"));
 }
 
-app.SeedDatabaseAsync().GetAwaiter();
+if (openApiGenerationMode)
+{
+    app.UseAuthentication();
+    app.UseAuthorization();
+}
 
-// CORS muss vor Auth/Endpoints bleiben
-app.UseCors(builder.Environment.IsDevelopment() ? DevCorsPolicy : ProdCorsPolicy);
-app.UseAuthentication();
-app.UseAuthorization();
-app.UseMiddleware<ExceptionHandlingMiddleware>();
+if (!openApiGenerationMode)
+{
+    await app.InitializePostgresDatabaseAsync();
+    await app.SeedDatabaseAsync();
+
+    // CORS muss vor Auth/Endpoints bleiben
+    app.UseCors(builder.Environment.IsDevelopment() ? DevCorsPolicy : ProdCorsPolicy);
+    app.UseAuthentication();
+    app.UseAuthorization();
+    app.UseMiddleware<ExceptionHandlingMiddleware>();
+    app.Use(async (context, next) =>
+    {
+        var gate = context.RequestServices.GetRequiredService<RestoreRequestGate>();
+        var path = context.Request.Path.Value?.TrimEnd('/');
+        var exclusive = HttpMethods.IsPost(context.Request.Method) && string.Equals(path, "/backups", StringComparison.OrdinalIgnoreCase);
+        using var lease = await gate.EnterAsync(exclusive, context.RequestAborted);
+        await next(context);
+    });
+}
 
 app.RegisterCommonEndpoints();
 app.RegisterDashboardEndpoints();
@@ -126,6 +130,7 @@ app.RegisterOrdersEndpoints();
 app.RegisterOffersEndpoints();
 app.RegisterPaymentsEndpoints();
 app.RegisterFinancialEndpoints();
+app.RegisterBackupsEndpoints();
 
 app.Run();
 
@@ -146,13 +151,45 @@ static void AddOpenApiDocument(WebApplicationBuilder builder)
                     Scheme = "bearer"
                 }
             };
-            document.Security =
-            [
-                new OpenApiSecurityRequirement
+
+            foreach (var path in document.Paths)
+            {
+                if (path.Value is not { } pathItem)
                 {
-                    [new OpenApiSecuritySchemeReference("Bearer", document)] = []
+                    continue;
                 }
-            ];
+
+                if (pathItem.Operations is not { } operations)
+                {
+                    continue;
+                }
+
+                foreach (var operationEntry in operations)
+                {
+                    var operation = operationEntry.Value;
+                    var pathSegments = path.Key.Split('/', StringSplitOptions.RemoveEmptyEntries);
+                    var controllerName = $"{char.ToUpperInvariant(pathSegments[0][0])}{pathSegments[0][1..]}";
+                    var actionName = string.Concat(pathSegments.Skip(1).Select(segment =>
+                        segment.StartsWith('{') && segment.EndsWith('}')
+                            ? $"By{char.ToUpperInvariant(segment[1])}{segment[2..^1]}"
+                            : $"{char.ToUpperInvariant(segment[0])}{segment[1..]}"));
+                    var httpMethod = char.ToUpperInvariant(operationEntry.Key.ToString()[0])
+                        + operationEntry.Key.ToString()[1..].ToLowerInvariant();
+                    operation.OperationId ??= $"{controllerName}_{httpMethod}{actionName}";
+
+                    if (!path.Key.StartsWith("/common/", StringComparison.Ordinal))
+                    {
+                        operation.Security =
+                        [
+                            new OpenApiSecurityRequirement
+                            {
+                                [new OpenApiSecuritySchemeReference("Bearer", document)] = []
+                            }
+                        ];
+                    }
+                }
+            }
+
             return Task.CompletedTask;
         });
     });
