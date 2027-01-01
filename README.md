@@ -47,7 +47,7 @@ Run the Angular checks from its workspace: `npm run lint`, `npm test`, and `npm 
 
 The customer, offer, order, invoice, payment and annual-statement lists display all loaded records without search or pagination. The shared `.smabu-list-scroll` style provides vertical and horizontal scrolling and defaults to a maximum height of `36rem`, configurable through `--smabu-list-max-height`. Embedded tables are unaffected. Because all records are loaded and rendered client-side, very large datasets may require a future server-side solution.
 
-The authenticated responsive/accessibility acceptance remains outstanding. Import and a verified restore are deferred for separate agreement. The historical [migration protocol](docs/protokolle/angular-migration.md) is retained; the current [Angular development guidelines](docs/angular-entwicklungsrichtlinien.md) are maintained separately.
+The authenticated responsive/accessibility acceptance remains outstanding. The historical [migration protocol](docs/protokolle/angular-migration.md) is retained; the current [Angular development guidelines](docs/angular-entwicklungsrichtlinien.md) are maintained separately.
 
 ### PostgreSQL data migration
 
@@ -61,7 +61,13 @@ The UTF-8 JSON file contains `formatVersion` (currently `1`), `createdAtUtc`, `a
 
 **The download is unencrypted and contains confidential customer and financial data.** Save it in a protected location outside the database volume. External linked file contents, application credentials, PostgreSQL roles and server configuration are not included. This is a portable application-data export, not a PostgreSQL database dump. There are no scheduled backups or server-side backup files.
 
-**Wiederherstellen** is deliberately disabled. Import rules and compatibility with earlier backup formats will be agreed separately; this file is not yet a verified restore workflow. The original `smabu-cosmos-emulator` volume remains untouched. Neither it nor the PostgreSQL volume replaces an independent backup.
+### Restore a JSON backup
+
+Under **Einstellungen → Sicherung**, select a JSON file and choose **Wiederherstellen**, then confirm the replacement. **All current aggregate documents are replaced, including records absent from the file; an empty valid backup deletes all records.** First download and securely store a fresh backup. Close other browser tabs and do not save forms containing pre-restore data afterwards.
+
+Only version 1 of the current export is supported; legacy `Backup.json` files are not. Restore checks metadata, counts, duplicate keys, recognized aggregate types, required top-level fields, deserialization and matching IDs before writing. Unknown fields in recognized aggregates are preserved; unknown aggregate types are rejected. Validation cannot prove that the file is complete, trustworthy or semantically consistent. Test recovery with an isolated database before relying on it.
+
+Replacement occurs in one PostgreSQL transaction, followed by invalidation of the current API instance's aggregate cache. The API waits for its in-flight requests and blocks its other requests during restore. This coordination is local to one API process: stop other API instances and direct database writers during restore. If the connection fails around commit, the result may be uncertain; inspect the data before retrying. No external files or configuration are restored. An isolated PostgreSQL integration test verifies replacement and rollback, but a personal authenticated end-to-end restore remains to be accepted. Neither the original `smabu-cosmos-emulator` volume nor the PostgreSQL volume replaces an independent backup.
 
 # Custom License Agreement for smabu
 

@@ -2627,6 +2627,42 @@
             "Bearer": [ ]
           }
         ]
+      },
+      "post": {
+        "tags": [
+          "Backups"
+        ],
+        "operationId": "Backups_Post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BackupResponse"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
       }
     }
   },
@@ -2927,6 +2963,63 @@
           "value": {
             "type": "string",
             "format": "uuid"
+          }
+        }
+      },
+      "BackupAggregate": {
+        "required": [
+          "aggregateType",
+          "aggregateId",
+          "body"
+        ],
+        "type": "object",
+        "properties": {
+          "aggregateType": {
+            "type": "string"
+          },
+          "aggregateId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "body": {
+            "$ref": "#/components/schemas/JsonElement"
+          }
+        }
+      },
+      "BackupResponse": {
+        "required": [
+          "formatVersion",
+          "createdAtUtc",
+          "aggregateCount",
+          "aggregates"
+        ],
+        "type": "object",
+        "properties": {
+          "formatVersion": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "createdAtUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "aggregateCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "aggregates": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BackupAggregate"
+            }
           }
         }
       },
@@ -4385,6 +4478,7 @@
           }
         }
       },
+      "JsonElement": { },
       "ListInvoicesDTO": {
         "type": "object",
         "properties": {

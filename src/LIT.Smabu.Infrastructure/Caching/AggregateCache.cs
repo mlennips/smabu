@@ -23,6 +23,8 @@ namespace LIT.Smabu.Infrastructure.Caching
         readonly static ConcurrentDictionary<Type, ConcurrentDictionary<Guid, IAggregateRoot>> _cache = new();
         readonly static ConcurrentDictionary<Type, SemaphoreSlim> _cacheLocks = new();
 
+        public void Clear() => _cache.Clear();
+
         public async Task<TAggregate[]> GetAllAsync<TAggregate>()
             where TAggregate : class, IAggregateRoot<IEntityId<TAggregate>>
         {

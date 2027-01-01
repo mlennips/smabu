@@ -3895,6 +3895,65 @@ export class SmabuBackupsClient {
         }
         return _observableOf(null as any);
     }
+
+    /**
+     * @return No Content
+     */
+    post(body: BackupResponse): Observable<void> {
+        let url_ = this.baseUrl + "/backups";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_ : any = {
+            body: content_,
+            observe: "response",
+            responseType: "blob",
+            headers: new HttpHeaders({
+                "Content-Type": "application/json",
+            })
+        };
+
+        return this.http.request("post", url_, options_).pipe(_observableMergeMap((response_ : any) => {
+            return this.processPost(response_);
+        })).pipe(_observableCatch((response_: any) => {
+            if (response_ instanceof HttpResponseBase) {
+                try {
+                    return this.processPost(response_ as any);
+                } catch (e) {
+                    return _observableThrow(e) as any as Observable<void>;
+                }
+            } else
+                return _observableThrow(response_) as any as Observable<void>;
+        }));
+    }
+
+    protected processPost(response: HttpResponseBase): Observable<void> {
+        const status = response.status;
+        const responseBlob =
+            response instanceof HttpResponse ? response.body :
+            (response as any).error instanceof Blob ? (response as any).error : undefined;
+
+        let _headers: any = {}; if (response.headers) { for (let key of response.headers.keys()) { _headers[key] = response.headers.get(key); }}
+        if (status === 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return _observableOf(null as any);
+            }));
+        } else if (status === 400) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            let result400: any = null;
+            let resultData400 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+                result400 = resultData400 !== undefined ? resultData400 : null as any;
+    
+            return throwException("Bad Request", status, _responseText, _headers, result400);
+            }));
+        } else if (status !== 200 && status !== 204) {
+            return blobToText(responseBlob).pipe(_observableMergeMap((_responseText: string) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            }));
+        }
+        return _observableOf(null as any);
+    }
 }
 
 export class AddCatalogGroupCommand implements IAddCatalogGroupCommand {
@@ -4480,6 +4539,136 @@ export class AnnualFinancialStatementId implements IAnnualFinancialStatementId {
 
 export interface IAnnualFinancialStatementId {
     value: string;
+
+    [key: string]: any;
+}
+
+export class BackupAggregate implements IBackupAggregate {
+    aggregateType!: string;
+    aggregateId!: string;
+    body!: JsonElement;
+
+    [key: string]: any;
+
+    constructor(data?: IBackupAggregate) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+        if (!data) {
+            this.body = new JsonElement();
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.aggregateType = _data["aggregateType"];
+            this.aggregateId = _data["aggregateId"];
+            this.body = _data["body"] ? JsonElement.fromJS(_data["body"]) : new JsonElement();
+        }
+    }
+
+    static fromJS(data: any): BackupAggregate {
+        data = typeof data === 'object' ? data : {};
+        let result = new BackupAggregate();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["aggregateType"] = this.aggregateType;
+        data["aggregateId"] = this.aggregateId;
+        data["body"] = this.body ? this.body.toJSON() : undefined as any;
+        return data;
+    }
+}
+
+export interface IBackupAggregate {
+    aggregateType: string;
+    aggregateId: string;
+    body: JsonElement;
+
+    [key: string]: any;
+}
+
+export class BackupResponse implements IBackupResponse {
+    formatVersion!: number;
+    createdAtUtc!: Date;
+    aggregateCount!: number;
+    aggregates!: BackupAggregate[];
+
+    [key: string]: any;
+
+    constructor(data?: IBackupResponse) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+        if (!data) {
+            this.aggregates = [];
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.formatVersion = _data["formatVersion"];
+            this.createdAtUtc = _data["createdAtUtc"] ? new Date(_data["createdAtUtc"].toString()) : undefined as any;
+            this.aggregateCount = _data["aggregateCount"];
+            if (Array.isArray(_data["aggregates"])) {
+                this.aggregates = [] as any;
+                for (let item of _data["aggregates"])
+                    this.aggregates!.push(BackupAggregate.fromJS(item));
+            }
+        }
+    }
+
+    static fromJS(data: any): BackupResponse {
+        data = typeof data === 'object' ? data : {};
+        let result = new BackupResponse();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["formatVersion"] = this.formatVersion;
+        data["createdAtUtc"] = this.createdAtUtc ? this.createdAtUtc.toISOString() : undefined as any;
+        data["aggregateCount"] = this.aggregateCount;
+        if (Array.isArray(this.aggregates)) {
+            data["aggregates"] = [];
+            for (let item of this.aggregates)
+                data["aggregates"].push(item ? item.toJSON() : undefined as any);
+        }
+        return data;
+    }
+}
+
+export interface IBackupResponse {
+    formatVersion: number;
+    createdAtUtc: Date;
+    aggregateCount: number;
+    aggregates: BackupAggregate[];
 
     [key: string]: any;
 }
@@ -7359,6 +7548,50 @@ export interface IInvoiceNumber {
     isTemporary?: boolean;
     displayName?: string;
     value: number;
+
+    [key: string]: any;
+}
+
+export class JsonElement implements IJsonElement {
+
+    [key: string]: any;
+
+    constructor(data?: IJsonElement) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+        }
+    }
+
+    static fromJS(data: any): JsonElement {
+        data = typeof data === 'object' ? data : {};
+        let result = new JsonElement();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        return data;
+    }
+}
+
+export interface IJsonElement {
 
     [key: string]: any;
 }

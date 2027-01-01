@@ -4,7 +4,7 @@
 
 Dieses Protokoll bewahrt den ursprünglichen Fahrplan und die Arbeitsnotizen dauerhaft als historischen Verlauf. Zwischenstände, Ausgangslage, Entscheidungen und damalige offene Fragen beschreiben jeweils den Zeitpunkt ihres Eintrags und sind nicht automatisch der aktuelle Stand. Neuere Einträge können ältere Angaben ersetzen. Die [Angular-Entwicklungsrichtlinien](../angular-entwicklungsrichtlinien.md) und die regulären READMEs enthalten die dauerhaft gültigen Vorgaben und Startanweisungen.
 
-**Stand 2026-12-18:** AP 11 ist weiterhin in Arbeit; eine authentifizierte Gesamtabnahme einschließlich Responsive- und Tastaturprüfung steht noch aus. Der JSON-Sicherungsexport ist umgesetzt. Import, Wiederherstellung und eine Wiederherstellungsprobe werden separat abgestimmt und später behandelt. Das Protokoll bleibt auch nach Abschluss erhalten.
+**Stand 2027-01-01:** AP 11 ist weiterhin in Arbeit; eine authentifizierte Gesamtabnahme einschließlich Responsive- und Tastaturprüfung steht noch aus. Export und vollständige Wiederherstellung des aktuellen JSON-Sicherungsformats sind umgesetzt. Eine isolierte PostgreSQL-Probe prüfte Austausch und Rollback; eine persönliche authentifizierte End-to-End-Abnahme steht aus. Das Protokoll bleibt auch nach Abschluss erhalten.
 
 Ein Arbeitspaket wird erst als abgeschlossen markiert, wenn seine Abschlusskriterien überprüft sind. Persönliche Abnahme und Tests mit einem echten Microsoft-Konto werden gesondert dokumentiert; nicht ausgeführte Tests werden ausdrücklich genannt. Keine Zugangsdaten, Tokens oder persönlichen Daten in dieses Dokument eintragen.
 
@@ -322,9 +322,9 @@ Vorhandene Kennzahlen, Diagramme und Profil-/Microsoft-Graph-Funktion übernehme
 - Ein systemweites Responsive-Konzept für Navigation, Seitenlayouts, Formulare und Tabellen erarbeiten und auf kleinen und großen Viewports einschließlich Tastaturbedienung prüfen. Die eigenständigen Listen besitzen wieder horizontale Scrollbereiche; andere breite Tabellen sind noch nicht abgenommen.
 - Build, Lint, automatisierte Tests, API-Generierung und Aspire-Konfiguration überprüfen; nicht ausgeführte Prüfungen offenlegen.
 - **PostgreSQL-Datenübernahme:** Erledigt. 448 Aggregate aus der Cosmos-Emulatorquelle sind in PostgreSQL vorhanden; Typverteilung und sämtliche JSONB-Dokumente wurden geprüft. Das ursprüngliche Emulator-Volume bleibt als unveränderte Quelle erhalten.
-- **Sicherung:** Die authentifizierte Seite **Einstellungen** ist über das Zahnrad im Header erreichbar. Sie bietet sämtliche gespeicherten Aggregate als versionierten, unverschlüsselten JSON-Download an. Die zuvor vorgeschlagenen PowerShell-Verwaltungsbefehle und der Aspire-Worker wurden verworfen. Wiederherstellen bleibt sichtbar, aber deaktiviert; Import und eine echte Wiederherstellungsprobe werden separat abgestimmt. Details und Schutzempfehlungen stehen im Haupt-README.
+- **Sicherung:** Die authentifizierte Seite **Einstellungen** bietet den versionierten, unverschlüsselten JSON-Export und nach Warnung und Bestätigung die vollständige Wiederherstellung an. Nur das aktuelle Format wird unterstützt. Austausch und Rollback wurden mit isoliertem PostgreSQL geprüft; persönliche authentifizierte End-to-End-Abnahme steht aus. Details und Schutzempfehlungen stehen im Haupt-README.
 - Dauerhaft relevante Start-, Konfigurations- und Generierungsanweisungen in der regulären Projektdokumentation hinterlegen.
-- Die auf später verschobenen Abnahmen nachholen. Import und Wiederherstellung werden separat vereinbart.
+- Die auf später verschobenen Abnahmen nachholen.
 - Das Migrationsprotokoll dauerhaft erhalten; gültige Entwicklungsrichtlinien separat pflegen.
 
 **Abschlusskriterien:** Angular ist persönlich abgenommen und die vereinbarte lokale Umstellung funktioniert. AP 11 bleibt bis zur Überprüfung der noch offenen Abnahmepunkte in Arbeit.
@@ -342,7 +342,7 @@ Vorhandene Kennzahlen, Diagramme und Profil-/Microsoft-Graph-Funktion übernehme
 - **Entschieden:** vorhandene Felder und nutzbare Funktionen übernehmen; leere Platzhalter vorerst ausblenden.
 - **Entschieden:** Angular als Frontend; React wird entfernt.
 - **Entschieden:** lokales PostgreSQL über Aspire. Geschäftsdaten wurden aus der Cosmos-Emulatorquelle übernommen und verifiziert; die Cosmos-Anbindung ist entfernt, das Quell-Volume bleibt unverändert erhalten.
-- **Umgesetzt:** Unverschlüsselter JSON-Sicherungsexport unter **Einstellungen → Sicherung**, modular getrennt in Oberfläche, Use Case, PostgreSQL-Leser und API-Endpunkt. Wiederherstellen und Importkompatibilität sind noch abzustimmen.
+- **Umgesetzt:** JSON-Sicherungsexport und vollständige Wiederherstellung des aktuellen Formats unter **Einstellungen → Sicherung**. Ein isolierter PostgreSQL-Test prüft Ersatz und Rollback; die persönliche authentifizierte Abnahme bleibt offen.
 - **Zu klären:** konkrete Entra-Registrierung, API-Berechtigung, Tokenvalidierung und gegebenenfalls erforderliche Änderungen.
 - **Zu klären:** tatsächliche Testdaten, Chart-/Tabellenanforderungen und endgültige lokale Ports.
 - **Aufwand:** Frühere Schätzung von 8–14 Wochen Vollzeit war lediglich eine grobe Orientierung, keine Zusage. Nach AP 3 anhand der tatsächlichen Ergebnisse neu einschätzen.

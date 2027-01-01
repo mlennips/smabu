@@ -15,6 +15,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\LIT.Smabu.Infrastructure\LIT.Smabu.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\LIT.Smabu.API\LIT.Smabu.API.csproj" />
   </ItemGroup>
 
   <ItemGroup>

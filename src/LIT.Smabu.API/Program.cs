@@ -76,6 +76,7 @@ else
 }
 
 builder.Services.AddMemoryCache();
+builder.Services.AddSingleton<RestoreRequestGate>();
 AddOpenApiDocument(builder);
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddInfrastructureServices(builder.Configuration);
@@ -110,6 +111,14 @@ if (!openApiGenerationMode)
     app.UseAuthentication();
     app.UseAuthorization();
     app.UseMiddleware<ExceptionHandlingMiddleware>();
+    app.Use(async (context, next) =>
+    {
+        var gate = context.RequestServices.GetRequiredService<RestoreRequestGate>();
+        var path = context.Request.Path.Value?.TrimEnd('/');
+        var exclusive = HttpMethods.IsPost(context.Request.Method) && string.Equals(path, "/backups", StringComparison.OrdinalIgnoreCase);
+        using var lease = await gate.EnterAsync(exclusive, context.RequestAborted);
+        await next(context);
+    });
 }
 
 app.RegisterCommonEndpoints();

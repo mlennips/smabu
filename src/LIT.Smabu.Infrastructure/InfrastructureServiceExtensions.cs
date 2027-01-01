@@ -68,11 +68,13 @@ namespace LIT.Smabu.Infrastructure
             services.AddSingleton<IAggregateRepositoryFactory, AggregateRepositoryFactory>();
             services.AddScoped<IAggregateRepository, PostgresAggregateRepository>();
             services.AddScoped<LIT.Smabu.UseCases.Backups.IBackupReader, PostgresBackupReader>();
+            services.AddScoped<LIT.Smabu.UseCases.Backups.IBackupRestorer, PostgresBackupRestorer>();
         }
 
         private static void RegisterAggregateCache(IServiceCollection services)
         {
-            services.AddSingleton<IAggregateCache, AggregateCache>();
+            services.AddSingleton<AggregateCache>();
+            services.AddSingleton<IAggregateCache>(provider => provider.GetRequiredService<AggregateCache>());
         }
 
         private static void RegisterUnitOfWork(IServiceCollection services)

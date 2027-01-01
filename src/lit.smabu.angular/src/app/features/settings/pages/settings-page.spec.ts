@@ -1,7 +1,10 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRouteSnapshot, Router, RouterStateSnapshot } from '@angular/router';
 import { Subject, of, throwError } from 'rxjs';
-import { FileResponse, SmabuBackupsClient } from '../../../api/generated/smabu-api-client';
+import { API_BASE_URL, FileResponse, SmabuBackupsClient } from '../../../api/generated/smabu-api-client';
 import { routes } from '../../../app.routes';
 import { authGuard } from '../../../core/auth/auth.guard';
 import { AuthService } from '../../../core/auth/auth.service';
@@ -21,7 +24,9 @@ describe('SettingsPage', () => {
     downloads = [];
     TestBed.configureTestingModule({
       imports: [SettingsPage],
-      providers: [{ provide: SmabuBackupsClient, useValue: client }],
+      providers: [provideHttpClient(), provideHttpClientTesting(),
+        { provide: API_BASE_URL, useValue: 'http://localhost:5100' },
+        { provide: SmabuBackupsClient, useValue: client }],
     });
     vi.stubGlobal('URL', class extends URL {
       static override createObjectURL = vi.fn().mockReturnValue('blob:backup-test');
@@ -38,7 +43,7 @@ describe('SettingsPage', () => {
     vi.unstubAllGlobals();
   });
 
-  it('explains the unencrypted download and keeps restore disabled without loading data', async () => {
+  it('warns about replacement and requires a file before restoring', async () => {
     const fixture = TestBed.createComponent(SettingsPage);
     await fixture.whenStable();
     const element = fixture.nativeElement as HTMLElement;
@@ -46,9 +51,71 @@ describe('SettingsPage', () => {
     expect(element.textContent).toContain('Die Datei ist unverschlüsselt.');
     expect(element.textContent).toContain('Kunden- und Finanzdaten');
     expect(element.textContent).toContain('Extern verlinkte Dateien und Zugangsdaten sind nicht enthalten.');
+    expect(element.textContent).toContain('Alle aktuellen Geschäftsdaten werden vollständig');
     expect(buttons.find((button) => button.textContent?.includes('Wiederherstellen'))?.disabled).toBe(true);
     expect(buttons.find((button) => button.textContent?.includes('Sicherung erstellen'))?.disabled).toBe(false);
     expect(client.get).not.toHaveBeenCalled();
+  });
+
+  it('sends the original file only after explicit confirmation', async () => {
+    const fixture = TestBed.createComponent(SettingsPage);
+    fixture.detectChanges();
+    const page = fixture.componentInstance;
+    const upload = new File(['{"formatVersion":1}'], 'backup.json', { type: 'application/json' });
+    page.selectedFile.set(upload);
+    const restore = page.confirmRestore();
+    const dialog = TestBed.inject(MatDialog).openDialogs[0];
+    await page.confirmRestore();
+    expect(TestBed.inject(MatDialog).openDialogs).toHaveLength(1);
+    expect(document.body.textContent).toContain('Alle aktuellen Geschäftsdaten');
+    TestBed.inject(HttpTestingController).expectNone('http://localhost:5100/backups');
+    dialog.close(true);
+    await vi.waitFor(() => expect(page.restoring()).toBe(true));
+    const request = TestBed.inject(HttpTestingController).expectOne('http://localhost:5100/backups');
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toBe(upload);
+    request.flush(null, { status: 204, statusText: 'No Content' });
+    await restore;
+    expect(page.success()).toContain('wiederhergestellt');
+    expect(page.selectedFile()).toBeNull();
+  });
+
+  it('does not send a cancelled restore', async () => {
+    const fixture = TestBed.createComponent(SettingsPage);
+    fixture.detectChanges();
+    fixture.componentInstance.selectedFile.set(new File(['{}'], 'backup.json'));
+    const restore = fixture.componentInstance.confirmRestore();
+    TestBed.inject(MatDialog).openDialogs[0].close(false);
+    await restore;
+    TestBed.inject(HttpTestingController).expectNone('http://localhost:5100/backups');
+  });
+
+  it('reports an invalid backup and permits retry with the selected file', async () => {
+    const fixture = TestBed.createComponent(SettingsPage);
+    fixture.detectChanges();
+    const page = fixture.componentInstance;
+    const upload = new File(['{}'], 'backup.json');
+    page.selectedFile.set(upload);
+    const restore = page.confirmRestore();
+    TestBed.inject(MatDialog).openDialogs[0].close(true);
+    await vi.waitFor(() => expect(page.restoring()).toBe(true));
+    TestBed.inject(HttpTestingController).expectOne('http://localhost:5100/backups')
+      .flush('Ungültiges Sicherungsformat.', { status: 400, statusText: 'Bad Request' });
+    await restore;
+    expect(page.error()).toContain('Ungültiges Sicherungsformat.');
+    expect(page.selectedFile()).toBe(upload);
+    expect(page.restoring()).toBe(false);
+  });
+
+  it('clears the file input so the same file can be selected again', () => {
+    const fixture = TestBed.createComponent(SettingsPage);
+    fixture.detectChanges();
+    const input = fixture.nativeElement.querySelector('#backup-file') as HTMLInputElement;
+    const upload = new File(['{}'], 'backup.json');
+    Object.defineProperty(input, 'files', { configurable: true, value: { item: () => upload } });
+    input.dispatchEvent(new Event('change'));
+    expect(fixture.componentInstance.selectedFile()).toBe(upload);
+    expect(input.value).toBe('');
   });
 
   it('offers the exact server blob as a JSON download and releases the temporary URL', async () => {
