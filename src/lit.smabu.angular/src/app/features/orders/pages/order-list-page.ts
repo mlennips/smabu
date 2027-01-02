@@ -19,6 +19,21 @@ export class OrderListPage implements OnInit {
   readonly error = signal<string | null>(null);
   private readonly client = inject(SmabuOrdersClient);
 
+  formatDeadline(deadline: Date): string {
+    const parts = new Intl.DateTimeFormat('de-DE', {
+      timeZone: 'Europe/Berlin',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23',
+    }).formatToParts(deadline);
+    const value = (type: Intl.DateTimeFormatPartTypes) => parts.find(part => part.type === type)?.value ?? '';
+
+    return `${value('day')}.${value('month')}.${value('year')} ${value('hour')}:${value('minute')}`;
+  }
+
   async ngOnInit(): Promise<void> {
     await this.loadOrders();
   }
