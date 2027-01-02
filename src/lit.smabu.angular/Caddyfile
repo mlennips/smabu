@@ -1,0 +1,22 @@
+{
+  admin off
+  auto_https off
+}
+
+:8080 {
+  encode zstd gzip
+
+  handle_path /api/* {
+    reverse_proxy {$SMABU_API_UPSTREAM:smabu-api:8080}
+  }
+
+  handle {
+    root * /srv
+    header X-Content-Type-Options nosniff
+    header X-Frame-Options SAMEORIGIN
+    try_files {path} /index.html
+    @page not path *.js *.css *.woff *.woff2 *.ico *.png
+    header @page Cache-Control no-cache
+    file_server
+  }
+}

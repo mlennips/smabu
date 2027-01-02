@@ -4,6 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { firstValueFrom } from 'rxjs';
 import { AuthService } from './auth.service';
 import { apiAuthInterceptor } from './api-auth.interceptor';
+import { API_BASE_URL } from '../../api/generated/smabu-api-client';
 
 describe('apiAuthInterceptor', () => {
   let http: HttpClient;
@@ -20,6 +21,7 @@ describe('apiAuthInterceptor', () => {
         provideHttpClient(withInterceptors([apiAuthInterceptor])),
         provideHttpClientTesting(),
         { provide: AuthService, useValue: auth },
+        { provide: API_BASE_URL, useValue: 'http://localhost:5100' },
       ],
     });
     http = TestBed.inject(HttpClient);

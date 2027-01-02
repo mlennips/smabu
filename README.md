@@ -69,6 +69,10 @@ Only version 1 of the current export is supported; legacy `Backup.json` files ar
 
 Replacement occurs in one PostgreSQL transaction, followed by invalidation of the current API instance's aggregate cache. The API waits for its in-flight requests and blocks its other requests during restore. This coordination is local to one API process: stop other API instances and direct database writers during restore. If the connection fails around commit, the result may be uncertain; inspect the data before retrying. No external files or configuration are restored. An isolated PostgreSQL integration test verifies replacement and rollback, but a personal authenticated end-to-end restore remains to be accepted. Neither the original `smabu-cosmos-emulator` volume nor the PostgreSQL volume replaces an independent backup.
 
+## Homelab deployment
+
+Setup, releases, updates and data transfer are described in [deploy/homelab](deploy/homelab/README.md).
+
 # Custom License Agreement for smabu
 
 ## License Terms
