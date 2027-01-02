@@ -224,7 +224,10 @@ namespace LIT.Smabu.Domain.InvoiceAggregate
             {
                 PerformancePeriod = DatePeriod.Create(PerformancePeriod.From.ToDateTime(TimeOnly.MinValue), DateTime.Now);
             }
-            InvoiceDate ??= DateOnly.FromDateTime(ReleasedAt.Value);
+            var invoiceDateTime = ReleasedAt.Value.Kind == DateTimeKind.Utc
+                ? TimeZoneInfo.ConvertTimeFromUtc(ReleasedAt.Value, TimeZoneInfo.FindSystemTimeZoneById("Europe/Berlin"))
+                : ReleasedAt.Value;
+            InvoiceDate ??= DateOnly.FromDateTime(invoiceDateTime);
 
             AddDomainEvent(new InvoiceReleasedEvent(Id));
             return Result.Success();
