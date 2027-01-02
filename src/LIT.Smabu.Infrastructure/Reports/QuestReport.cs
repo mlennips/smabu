@@ -1,4 +1,5 @@
-﻿using LIT.Smabu.Core;
+﻿using System.Globalization;
+using LIT.Smabu.Core;
 using QuestPDF.Fluent;
 using QuestPDF.Infrastructure;
 
@@ -10,7 +11,16 @@ namespace LIT.Smabu.Infrastructure.Reports
 
         public byte[] GeneratePdf()
         {
-            return Document.GeneratePdf();
+            var originalCulture = CultureInfo.CurrentCulture;
+            try
+            {
+                CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("de-DE");
+                return Document.GeneratePdf();
+            }
+            finally
+            {
+                CultureInfo.CurrentCulture = originalCulture;
+            }
         }
     }
 }

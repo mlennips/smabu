@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using LIT.Smabu.Domain.CatalogAggregate;
 using LIT.Smabu.Domain.CustomerAggregate;
 using LIT.Smabu.Domain.FinancialAggregate;
@@ -31,7 +32,7 @@ namespace LIT.Smabu.Infrastructure.Persistence
             [nameof(Invoice)] = ["Id", "CustomerId", "FiscalYear", "Number", "CustomerAddress", "PerformancePeriod", "Currency", "TaxRate", "Items", "PaymentCondition"],
             [nameof(Offer)] = ["Id", "CustomerId", "Number", "CustomerAddress", "OfferDate", "ExpiresOn", "Currency", "TaxRate", "Items"],
             [nameof(Order)] = ["Id", "Number", "CustomerId", "Name", "Description", "OrderDate", "BunchKey", "References"],
-            [nameof(Payment)] = ["Id", "Number", "Direction", "Details", "Payer", "Payee", "ReferenceNr", "AmountDue", "AmountPaid", "Currency", "Status", "PaymentMethod", "PaymentCondition"]
+            [nameof(Payment)] = ["Id", "Number", "Direction", "Details", "Payer", "Payee", "ReferenceNr", "AmountDue", "AmountPaid", "Currency", "Status", "PaymentCondition"]
         };
 
         public static IReadOnlyList<BackupAggregate> Validate(JsonElement root)
@@ -60,21 +61,40 @@ namespace LIT.Smabu.Infrastructure.Persistence
                     throw new InvalidBackupException("Die Sicherung enthält ungültige, unbekannte oder doppelte Datensätze.");
                 }
 
-                if (RequiredFields[type.Name].Any(field => !body.TryGetProperty(field, out var value) || value.ValueKind == JsonValueKind.Null))
+                var normalizedBody = NormalizeLegacyPaymentMethod(type, body);
+                if (RequiredFields[type.Name].Any(field => !normalizedBody.TryGetProperty(field, out var value) || value.ValueKind == JsonValueKind.Null))
                     throw new InvalidBackupException("Ein Datensatz enthält nicht alle erforderlichen Felder.");
 
                 try
                 {
-                    if (AggregateJsonConverter.ConvertFromBackup(type, body.GetRawText()).DisplayId != id)
+                    if (AggregateJsonConverter.ConvertFromBackup(type, normalizedBody.GetRawText()).DisplayId != id)
                         throw new InvalidBackupException("Eine Datensatz-ID stimmt nicht mit ihrem Inhalt überein.");
                 }
                 catch (Newtonsoft.Json.JsonException)
                 {
                     throw new InvalidBackupException("Ein Datensatz kann nicht gelesen werden.");
                 }
-                result.Add(new BackupAggregate(type.Name, id, body));
+                result.Add(new BackupAggregate(type.Name, id, normalizedBody));
             }
             return result;
+        }
+
+        private static JsonElement NormalizeLegacyPaymentMethod(Type aggregateType, JsonElement body)
+        {
+            if (aggregateType != typeof(Payment) ||
+                (body.TryGetProperty("PaymentMethod", out var paymentMethod) && paymentMethod.ValueKind != JsonValueKind.Null))
+            {
+                return body;
+            }
+
+            var normalizedBody = JsonNode.Parse(body.GetRawText())!.AsObject();
+            normalizedBody["PaymentMethod"] = new JsonObject
+            {
+                ["Name"] = "Unbekannt",
+                ["Value"] = "Unknown",
+                ["ShortName"] = ""
+            };
+            return JsonSerializer.SerializeToElement(normalizedBody);
         }
 
         private static void RejectDuplicateProperties(JsonElement element)

@@ -125,6 +125,22 @@ namespace LIT.Smabu.InfrastructureTests.Backups
             Assert.ThrowsExactly<InvalidBackupException>(() => BackupValidator.Validate(Backup(incomplete)));
         }
 
+        [TestMethod]
+        public void Validate_DefaultsMissingPaymentMethodToUnknown()
+        {
+            var payment = Payment.CreateOutgoing(new PaymentId(Guid.NewGuid()), new PaymentNumber(1), "", "", "", "", null, 10, null,
+                PaymentMethod.Default, PaymentCondition.Default);
+            var body = JsonNode.Parse(AggregateJsonConverter.ConvertToJson(payment))!.AsObject();
+            body.Remove("PaymentMethod");
+            var item = new { aggregateType = "Payment", aggregateId = payment.Id.Value, body };
+
+            var validated = BackupValidator.Validate(Backup(item));
+            var restoredPayment = (Payment)AggregateJsonConverter.ConvertFromBackup(typeof(Payment), validated[0].Body.GetRawText());
+
+            Assert.AreEqual("Unknown", restoredPayment.PaymentMethod.Value);
+            Assert.AreEqual("Unknown", validated[0].Body.GetProperty("PaymentMethod").GetProperty("Value").GetString());
+        }
+
         private static JsonElement Backup(params object[] aggregates) => JsonSerializer.SerializeToElement(new
         {
             formatVersion = 1,

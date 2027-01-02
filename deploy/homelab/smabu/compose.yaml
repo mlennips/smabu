@@ -1,0 +1,36 @@
+name: smabu
+
+services:
+  smabu-api:
+    image: ghcr.io/mlennips/smabu-api:${SMABU_VERSION:?SMABU_VERSION fehlt}
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      TZ: Europe/Berlin
+      LANG: de_DE.UTF-8
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080 && printf 'GET /health HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n' >&3 && grep -q Healthy <&3"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    networks:
+      - default
+      - datenbank
+
+  smabu-web:
+    image: ghcr.io/mlennips/smabu-web:${SMABU_VERSION:?SMABU_VERSION fehlt}
+    restart: unless-stopped
+    depends_on:
+      smabu-api:
+        condition: service_healthy
+    networks:
+      - default
+      - proxy
+
+networks:
+  datenbank:
+    external: true
+    name: ${DATENBANK_NETZWERK:-datenbank_default}
+  proxy:
+    external: true

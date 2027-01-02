@@ -76,6 +76,7 @@ else
 }
 
 builder.Services.AddMemoryCache();
+builder.Services.AddHealthChecks();
 builder.Services.AddSingleton<RestoreRequestGate>();
 AddOpenApiDocument(builder);
 builder.Services.AddHttpContextAccessor();
@@ -131,6 +132,7 @@ app.RegisterOffersEndpoints();
 app.RegisterPaymentsEndpoints();
 app.RegisterFinancialEndpoints();
 app.RegisterBackupsEndpoints();
+app.MapHealthChecks("/health").AllowAnonymous();
 
 app.Run();
 

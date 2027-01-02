@@ -1,0 +1,33 @@
+name: proxy
+
+services:
+  caddy:
+    image: homelab/caddy-cloudflare:2
+    build:
+      dockerfile_inline: |
+        FROM caddy:2-builder-alpine AS builder
+        RUN xcaddy build --with github.com/caddy-dns/cloudflare
+        FROM caddy:2-alpine
+        COPY --from=builder /usr/bin/caddy /usr/bin/caddy
+    restart: unless-stopped
+    environment:
+      HOME_DOMAIN: ${HOME_DOMAIN:?HOME_DOMAIN fehlt}
+      CF_API_TOKEN: ${CF_API_TOKEN:?CF_API_TOKEN fehlt}
+      ACME_EMAIL: ${ACME_EMAIL:?ACME_EMAIL fehlt}
+    ports:
+      - "${LAN_IP:?LAN_IP fehlt}:80:80"
+      - "${LAN_IP:?LAN_IP fehlt}:443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      - proxy
+
+networks:
+  proxy:
+    name: proxy
+
+volumes:
+  caddy_data:
+  caddy_config:

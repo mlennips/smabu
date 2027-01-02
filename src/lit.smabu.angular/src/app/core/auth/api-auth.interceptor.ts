@@ -2,10 +2,10 @@ import { HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { from, switchMap } from 'rxjs';
 import { AuthService } from './auth.service';
-import { environment } from '../../environments/environment';
+import { API_BASE_URL } from '../../api/generated/smabu-api-client';
 
 export const apiAuthInterceptor: HttpInterceptorFn = (request, next) => {
-  const apiBase = new URL(environment.apiBaseUrl);
+  const apiBase = new URL(inject(API_BASE_URL));
   const requestUrl = new URL(request.url, globalThis.location.origin);
   const basePath = apiBase.pathname.replace(/\/+$/, '');
   const isApiRequest =
